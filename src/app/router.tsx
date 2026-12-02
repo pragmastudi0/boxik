@@ -1,19 +1,38 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import {
+  BrowserRouter,
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useParams,
+} from "react-router";
 import { toast } from "sonner";
 import { z } from "zod";
 import { useAppTheme } from "@/app/theme-context";
+import { AcceptInvitationPage } from "@/features/auth/AcceptInvitationPage";
+import { ForgotPasswordPage } from "@/features/auth/ForgotPasswordPage";
+import { LoginPage } from "@/features/auth/LoginPage";
+import { ProfilePage } from "@/features/auth/ProfilePage";
+import { ResetPasswordPage } from "@/features/auth/ResetPasswordPage";
+import { useAuth } from "@/features/auth/useAuth";
+import { MembersPage } from "@/features/members/MembersPage";
+import { AuditLogsPage } from "@/features/settings/AuditLogsPage";
+import { WorkspaceSettingsPage } from "@/features/settings/WorkspaceSettingsPage";
+import { NoWorkspacePage } from "@/features/workspaces/NoWorkspacePage";
+import { SuspendedWorkspacePage } from "@/features/workspaces/SuspendedWorkspacePage";
+import { WorkspaceOverviewPage } from "@/features/workspaces/WorkspaceOverviewPage";
+import { WorkspaceSelectorPage } from "@/features/workspaces/WorkspaceSelectorPage";
+import { useWorkspace } from "@/features/workspaces/useWorkspace";
 import { AppShell, type ShellNavGroup } from "@/shared/components/AppShell";
 import { BoxikIcon } from "@/shared/components/BoxikIcons";
-import { ConfirmDialog } from "@/shared/components/ConfirmDialog";
-import { EmptyState } from "@/shared/components/EmptyState";
-import { ErrorState } from "@/shared/components/ErrorState";
 import { LoadingSkeleton } from "@/shared/components/LoadingSkeleton";
 import { StatusChip } from "@/shared/components/StatusChip";
 import { useOnlineStatus } from "@/shared/hooks/useOnlineStatus";
-import { env, isSupabaseConfigured } from "@/shared/lib/env";
 import { formatMoneyFromMinor, parseUserMoneyInput } from "@/shared/lib/money";
 import { normalizePhoneToE164 } from "@/shared/lib/phone";
 import { validateAndNormalizePlate } from "@/shared/lib/plate";
@@ -24,16 +43,161 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { FormField } from "@/shared/ui/form";
 import { Input } from "@/shared/ui/input";
 
-const NAV_GROUPS: ShellNavGroup[] = [
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "BX";
+  const first = parts[0]?.[0] ?? "B";
+  const second = parts[1]?.[0] ?? parts[0]?.[1] ?? "X";
+  return `${first}${second}`.toUpperCase();
+}
+
+function HomeEntryRedirect() {
+  const { user, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="p-8 max-w-[720px] mx-auto">
+        <LoadingSkeleton rows={4} />
+      </div>
+    );
+  }
+  return <Navigate to={user ? "/espacios" : "/login"} replace />;
+}
+
+function RequireAuth() {
+  const { user, loading } = useAuth();
+  const location = useLocation();
+
+  if (loading) {
+    return (
+      <div className="p-8 max-w-[720px] mx-auto">
+        <LoadingSkeleton rows={4} />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+  }
+
+  return <Outlet />;
+}
+
+function WorkspaceRouteShell() {
+  const { slug = "" } = useParams();
+  const navigate = useNavigate();
+  const { signOut } = useAuth();
+  const { theme, toggleTheme } = useAppTheme();
+  const {
+    workspaces,
+    workspacesLoading,
+    activeWorkspace,
+    setActiveSlug,
+    hasPermission,
+  } = useWorkspace();
+
+  useEffect(() => {
+    setActiveSlug(slug || null);
+  }, [slug, setActiveSlug]);
+
+  if (workspacesLoading) {
+    return (
+      <div className="p-8 max-w-[960px] mx-auto">
+        <LoadingSkeleton rows={5} />
+      </div>
+    );
+  }
+
+  const matched = workspaces.find((w) => w.slug === slug);
+  if (!matched) {
+    return <Navigate to="/espacios" replace />;
+  }
+
+  if (matched.status !== "active") {
+    return (
+      <SuspendedWorkspacePage
+        workspace={matched}
+        canSwitchWorkspace={workspaces.length > 1}
+      />
+    );
+  }
+
+  const basePath = `/w/${matched.slug}`;
+  const navItems: ShellNavGroup["items"] = [
+    { to: basePath, label: "Inicio", shortLabel: "Inicio", icon: "turno" },
+  ];
+
+  if (hasPermission("members.read")) {
+    navItems.push({
+      to: `${basePath}/equipo`,
+      label: "Equipo y roles",
+      shortLabel: "Equipo",
+      icon: "equipo",
+    });
+  }
+  if (hasPermission("workspace.settings.manage")) {
+    navItems.push({
+      to: `${basePath}/configuracion`,
+      label: "Configuración",
+      shortLabel: "Ajustes",
+      icon: "ajustes",
+    });
+  }
+  if (hasPermission("audit.read")) {
+    navItems.push({
+      to: `${basePath}/auditoria`,
+      label: "Auditoría",
+      shortLabel: "Auditoría",
+      icon: "reportes",
+    });
+  }
+
+  navItems.push({
+    to: `${basePath}/pwa`,
+    label: "PWA y red",
+    shortLabel: "PWA",
+    icon: "box",
+  });
+
+  const navGroups: ShellNavGroup[] = [
+    { title: matched.role_name.toUpperCase(), items: navItems },
+  ];
+
+  return (
+    <AppShell
+      workspaceTitle={activeWorkspace?.name ?? matched.name}
+      workspaceSubtitle={matched.role_name}
+      workspaceInitials={getInitials(matched.name)}
+      homePath={basePath}
+      navGroups={navGroups}
+      theme={theme}
+      onToggleTheme={toggleTheme}
+      primaryActionLabel="Perfil y sesión"
+      onPrimaryAction={() => {
+        void navigate("/perfil");
+      }}
+      onSwitchWorkspace={
+        workspaces.length > 1
+          ? () => {
+              void navigate("/espacios");
+            }
+          : undefined
+      }
+      profilePath="/perfil"
+      onSignOut={() => {
+        void signOut().then(() => {
+          void navigate("/login", { replace: true });
+        });
+      }}
+    >
+      <Outlet />
+    </AppShell>
+  );
+}
+
+const DIAGNOSTIC_NAV: ShellNavGroup[] = [
   {
-    title: "FUNDACIÓN",
+    title: "DIAGNÓSTICO",
     items: [
-      {
-        to: "/",
-        label: "Estado del entorno",
-        shortLabel: "Estado",
-        icon: "turno",
-      },
       {
         to: "/sistema",
         label: "Validadores",
@@ -47,126 +211,36 @@ const NAV_GROUPS: ShellNavGroup[] = [
         icon: "box",
       },
       { to: "/pwa", label: "PWA y red", shortLabel: "PWA", icon: "ajustes" },
+      {
+        to: "/login",
+        label: "Iniciar sesión",
+        shortLabel: "Entrar",
+        icon: "cliente",
+      },
     ],
   },
 ];
 
-function FoundationLayout({ children }: { children: React.ReactNode }) {
+function DiagnosticLayout({ children }: { children: React.ReactNode }) {
   const { theme, toggleTheme } = useAppTheme();
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const navigate = useNavigate();
 
   return (
-    <>
-      <AppShell
-        workspaceTitle="Boxik"
-        workspaceSubtitle="Fase 1 · Fundación"
-        workspaceInitials="BX"
-        navGroups={NAV_GROUPS}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        primaryActionLabel="Verificar estado"
-        onPrimaryAction={() => {
-          setDialogOpen(true);
-        }}
-      >
-        {children}
-      </AppShell>
-
-      <ConfirmDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        title="Base operativa en Fase 1"
-        description="Los módulos comerciales (turnos, clientes, caja, CRM) se habilitan de forma incremental entre las Fases 2 y 7 sobre esta fundación."
-        confirmLabel="Entendido"
-        onConfirm={() => {
-          setDialogOpen(false);
-          toast.info(
-            "Fundación local lista. Próxima etapa: Fase 2 (Multi-workspace y RBAC).",
-          );
-        }}
-      />
-    </>
-  );
-}
-
-function EnvironmentOverviewPage() {
-  const isOnline = useOnlineStatus();
-  const supabaseConfigured = isSupabaseConfigured();
-
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-[24px] leading-[32px]">
-          Fundación local de Boxik
-        </h1>
-        <p className="text-[13px] text-[var(--texto-3)] mt-1">
-          Fase 1 completada sobre Vite, React, TypeScript estricto, Tailwind
-          CSS, shadcn/ui y Supabase local.
-        </p>
-      </div>
-
-      <Alert variant={supabaseConfigured ? "success" : "warning"}>
-        <BoxikIcon name={supabaseConfigured ? "listo" : "alerta"} size={18} />
-        <div>
-          <strong>Entorno:</strong> {env.VITE_APP_ENV} ·{" "}
-          {supabaseConfigured
-            ? `Supabase configurado en ${env.VITE_SUPABASE_URL}`
-            : "VITE_SUPABASE_ANON_KEY aún no configurada en .env.local (revisá docs/LOCAL_DEVELOPMENT.md)."}
-        </div>
-      </Alert>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="p-5 space-y-2">
-          <div className="text-[12px] font-medium text-[var(--texto-3)]">
-            Conectividad
-          </div>
-          <div className="font-display text-[22px]">
-            {isOnline ? "En línea" : "Sin conexión"}
-          </div>
-          <p className="text-[13px] text-[var(--texto-2)]">
-            Las escrituras se bloquean automáticamente cuando no hay red.
-          </p>
-        </Card>
-
-        <Card className="p-5 space-y-2">
-          <div className="text-[12px] font-medium text-[var(--texto-3)]">
-            Superficies
-          </div>
-          <div className="font-display text-[22px]">2 entrypoints</div>
-          <p className="text-[13px] text-[var(--texto-2)]">
-            App operativa con PWA y consola{" "}
-            <a
-              href="/platform.html"
-              className="underline font-medium text-[var(--acero)]"
-            >
-              platform.html
-            </a>{" "}
-            aislada del Service Worker.
-          </p>
-        </Card>
-
-        <Card className="p-5 space-y-2">
-          <div className="text-[12px] font-medium text-[var(--texto-3)]">
-            Módulos de negocio
-          </div>
-          <div className="font-display text-[22px]">Fases 2 a 7</div>
-          <p className="text-[13px] text-[var(--texto-2)]">
-            Sin datos ficticios ni lógica de negocio adelantada.
-          </p>
-        </Card>
-      </div>
-
-      <Card className="p-5">
-        <EmptyState
-          title="Todavía no hay módulos operativos activos"
-          description="Esta es la fundación técnica de la Fase 1. En la Fase 2 se incorporan autenticación, workspaces, RBAC y aislamiento RLS."
-          actionLabel="Probar aviso del sistema"
-          onAction={() => {
-            toast.success("Sistema de notificaciones operativo.");
-          }}
-        />
-      </Card>
-    </div>
+    <AppShell
+      workspaceTitle="Boxik"
+      workspaceSubtitle="Diagnóstico local"
+      workspaceInitials="BX"
+      homePath="/sistema"
+      navGroups={DIAGNOSTIC_NAV}
+      theme={theme}
+      onToggleTheme={toggleTheme}
+      primaryActionLabel="Ir a iniciar sesión"
+      onPrimaryAction={() => {
+        void navigate("/login");
+      }}
+    >
+      {children}
+    </AppShell>
   );
 }
 
@@ -188,11 +262,7 @@ function ValidatorsPage() {
     formState: { errors },
   } = useForm<ValidatorFormValues>({
     resolver: zodResolver(validatorFormSchema),
-    defaultValues: {
-      plate: "",
-      phone: "",
-      amount: "",
-    },
+    defaultValues: { plate: "", phone: "", amount: "" },
   });
 
   const onSubmit = (values: ValidatorFormValues) => {
@@ -201,13 +271,11 @@ function ValidatorsPage() {
       setError("plate", { message: plate.error ?? "Patente inválida." });
       return;
     }
-
     const phone = normalizePhoneToE164(values.phone, "AR");
     if (!phone.valid || !phone.e164) {
       setError("phone", { message: phone.error ?? "Teléfono inválido." });
       return;
     }
-
     const minor = parseUserMoneyInput(values.amount);
     if (minor === null || minor < 0) {
       setError("amount", {
@@ -229,11 +297,10 @@ function ValidatorsPage() {
           Validadores de dominio
         </h1>
         <p className="text-[13px] text-[var(--texto-3)] mt-1">
-          Verificación real de normalización de patentes argentinas, teléfonos
-          E.164 e importes en centavos.
+          Verificación de normalización de patentes argentinas, teléfonos E.164
+          e importes en centavos.
         </p>
       </div>
-
       <Card>
         <CardHeader>
           <CardTitle>Formulario base (React Hook Form + Zod)</CardTitle>
@@ -258,7 +325,6 @@ function ValidatorsPage() {
                 {...register("plate")}
               />
             </FormField>
-
             <FormField
               label="Teléfono"
               htmlFor="val-phone"
@@ -271,7 +337,6 @@ function ValidatorsPage() {
                 {...register("phone")}
               />
             </FormField>
-
             <FormField
               label="Importe (ARS)"
               htmlFor="val-amount"
@@ -284,12 +349,10 @@ function ValidatorsPage() {
                 {...register("amount")}
               />
             </FormField>
-
             <Button type="submit" disabled={!isOnline}>
               Validar formato
             </Button>
           </form>
-
           {resultSummary && (
             <Alert variant="info" className="mt-4">
               <span className="font-mono-data text-[12px]">
@@ -305,9 +368,6 @@ function ValidatorsPage() {
 
 function DesignSystemPage() {
   const { theme, toggleTheme } = useAppTheme();
-  const [showSkeleton, setShowSkeleton] = useState(false);
-  const [showError, setShowError] = useState(false);
-
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -316,8 +376,7 @@ function DesignSystemPage() {
             Sistema visual
           </h1>
           <p className="text-[13px] text-[var(--texto-3)]">
-            Tokens, tipografía Archivo + IBM Plex Mono, estados y componentes
-            base de Boxik.
+            Tokens, tipografía Archivo + IBM Plex Mono y estados base.
           </p>
         </div>
         <Button type="button" variant="secondary" onClick={toggleTheme}>
@@ -325,11 +384,7 @@ function DesignSystemPage() {
           {theme === "claro" ? "Probar modo oscuro" : "Probar modo claro"}
         </Button>
       </div>
-
       <Card className="p-5 space-y-4">
-        <h2 className="text-[15px] font-semibold">
-          Estados operativos y etiquetas
-        </h2>
         <div className="flex flex-wrap gap-2">
           <StatusChip status="reserved" />
           <StatusChip status="received" />
@@ -340,46 +395,6 @@ function DesignSystemPage() {
           <StatusChip status="no_show" />
           <Badge variant="accent">Acento de marca</Badge>
         </div>
-      </Card>
-
-      <Card className="p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[15px] font-semibold">
-            Estados de carga y error
-          </h2>
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              onClick={() => {
-                setShowSkeleton((s) => !s);
-              }}
-            >
-              {showSkeleton ? "Ocultar skeleton" : "Ver skeleton"}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              onClick={() => {
-                setShowError((s) => !s);
-              }}
-            >
-              {showError ? "Ocultar error" : "Ver error"}
-            </Button>
-          </div>
-        </div>
-
-        {showSkeleton && <LoadingSkeleton rows={3} />}
-        {showError && (
-          <ErrorState
-            onRetry={() => {
-              setShowError(false);
-              toast.info("Reintento ejecutado.");
-            }}
-          />
-        )}
       </Card>
     </div>
   );
@@ -397,7 +412,7 @@ function PwaStatusPage() {
     const reg = await navigator.serviceWorker.getRegistration();
     if (!reg) {
       setSwState(
-        "Sin registro activo (en dev Vite SW solo se activa en build/preview)",
+        "Sin registro activo (en dev Vite SW solo se activa en preview)",
       );
       return;
     }
@@ -413,11 +428,10 @@ function PwaStatusPage() {
           PWA y conectividad
         </h1>
         <p className="text-[13px] text-[var(--texto-3)] mt-1">
-          Manifest, Service Worker Workbox (solo shell estática, NetworkOnly
-          para APIs) y aislamiento de platform.html.
+          Manifest, Service Worker Workbox (NetworkOnly para APIs) y aislamiento
+          de platform.html.
         </p>
       </div>
-
       <Card className="p-5 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-[14px] font-medium">Estado de red</span>
@@ -446,15 +460,56 @@ function PwaStatusPage() {
 export function AppRouter() {
   return (
     <BrowserRouter>
-      <FoundationLayout>
-        <Routes>
-          <Route path="/" element={<EnvironmentOverviewPage />} />
-          <Route path="/sistema" element={<ValidatorsPage />} />
-          <Route path="/componentes" element={<DesignSystemPage />} />
-          <Route path="/pwa" element={<PwaStatusPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </FoundationLayout>
+      <Routes>
+        <Route path="/" element={<HomeEntryRedirect />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/recuperar-clave" element={<ForgotPasswordPage />} />
+        <Route path="/restablecer-clave" element={<ResetPasswordPage />} />
+        <Route path="/invitacion/:token" element={<AcceptInvitationPage />} />
+
+        {/* Rutas públicas de diagnóstico de fundación (preserva tests PWA de Fase 1) */}
+        <Route
+          path="/sistema"
+          element={
+            <DiagnosticLayout>
+              <ValidatorsPage />
+            </DiagnosticLayout>
+          }
+        />
+        <Route
+          path="/componentes"
+          element={
+            <DiagnosticLayout>
+              <DesignSystemPage />
+            </DiagnosticLayout>
+          }
+        />
+        <Route
+          path="/pwa"
+          element={
+            <DiagnosticLayout>
+              <PwaStatusPage />
+            </DiagnosticLayout>
+          }
+        />
+
+        {/* Rutas autenticadas */}
+        <Route element={<RequireAuth />}>
+          <Route path="/espacios" element={<WorkspaceSelectorPage />} />
+          <Route path="/sin-espacio" element={<NoWorkspacePage />} />
+          <Route path="/perfil" element={<ProfilePage />} />
+
+          <Route path="/w/:slug" element={<WorkspaceRouteShell />}>
+            <Route index element={<WorkspaceOverviewPage />} />
+            <Route path="equipo" element={<MembersPage />} />
+            <Route path="configuracion" element={<WorkspaceSettingsPage />} />
+            <Route path="auditoria" element={<AuditLogsPage />} />
+            <Route path="pwa" element={<PwaStatusPage />} />
+          </Route>
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </BrowserRouter>
   );
 }

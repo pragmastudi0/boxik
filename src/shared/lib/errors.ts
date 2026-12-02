@@ -5,6 +5,47 @@ export interface PostgresErrorLike {
   hint?: string;
 }
 
+const DOMAIN_ERROR_MESSAGES: Record<string, string> = {
+  last_owner_protected:
+    "El espacio debe conservar al menos un Propietario activo.",
+  cannot_change_own_role:
+    "No podés modificar tu propio rol desde la lista de integrantes.",
+  cannot_revoke_self_use_leave:
+    "Para salir de un espacio usá la opción abandonar espacio.",
+  cannot_modify_superior_member:
+    "No podés modificar a un integrante con mayores permisos que los tuyos.",
+  cannot_grant_higher_permissions: "No podés otorgar permisos que no poseés.",
+  only_owner_can_invite_owner:
+    "Solo un Propietario activo puede invitar a otro Propietario.",
+  only_owner_can_assign_owner:
+    "Solo un Propietario activo puede asignar el rol Propietario.",
+  member_already_active:
+    "Ese correo ya pertenece a un integrante activo de este espacio.",
+  pending_invitation_exists:
+    "Ya existe una invitación pendiente vigente para ese correo en este espacio.",
+  invitation_already_used: "Esta invitación ya fue utilizada anteriormente.",
+  invitation_revoked: "Esta invitación fue revocada por el administrador.",
+  invitation_expired:
+    "Esta invitación venció. Pedí al administrador que envíe una nueva.",
+  invitation_email_mismatch:
+    "El correo de tu sesión actual no coincide con el correo invitado.",
+  email_not_confirmed:
+    "Confirmá tu dirección de correo electrónico antes de aceptar la invitación.",
+  invalid_invitation_token: "El enlace de invitación no es válido.",
+  workspace_not_active:
+    "El espacio se encuentra suspendido o inactivo en este momento.",
+  mfa_required:
+    "Se requiere verificación MFA TOTP (aal2) para operar la consola de plataforma.",
+  platform_admin_required:
+    "Esta operación requiere privilegios de SUPERADMIN de plataforma.",
+  suspension_reason_required:
+    "Indicá un motivo de al menos 5 caracteres para suspender el espacio.",
+  last_platform_admin_protected:
+    "La plataforma debe conservar al menos un SUPERADMIN activo.",
+  owner_required_for_export:
+    "Solo un Propietario activo del espacio puede exportar sus datos.",
+};
+
 export function mapDatabaseErrorMessage(err: unknown): string {
   if (!err || typeof err !== "object") {
     return "Ocurrió un error inesperado. Probá de nuevo en unos segundos.";
@@ -13,8 +54,18 @@ export function mapDatabaseErrorMessage(err: unknown): string {
   const pgErr = err as PostgresErrorLike;
   const code = pgErr.code ?? "";
   const hint = pgErr.hint ?? "";
+  const rawMessage = pgErr.message ?? "";
+
+  for (const [key, friendly] of Object.entries(DOMAIN_ERROR_MESSAGES)) {
+    if (rawMessage.includes(key)) {
+      return friendly;
+    }
+  }
 
   if (code === "23505") {
+    if (rawMessage.includes("slug")) {
+      return "Ya existe un lavadero registrado con ese identificador (slug).";
+    }
     return "Ya existe un registro con esos datos en tu espacio.";
   }
   if (code === "23P01") {
@@ -28,7 +79,7 @@ export function mapDatabaseErrorMessage(err: unknown): string {
   }
   if (code === "P0001") {
     if (hint) return hint;
-    return pgErr.message || "La operación no cumple las reglas del negocio.";
+    return rawMessage || "La operación no cumple las reglas del negocio.";
   }
 
   return "No pudimos completar la operación. Revisá tu conexión e intentá de nuevo.";

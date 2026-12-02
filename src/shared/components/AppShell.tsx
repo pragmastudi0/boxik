@@ -40,21 +40,29 @@ export function AppShell({
   workspaceTitle,
   workspaceSubtitle,
   workspaceInitials,
+  homePath = "/",
   navGroups,
   theme,
   onToggleTheme,
   primaryActionLabel,
   onPrimaryAction,
+  onSwitchWorkspace,
+  profilePath,
+  onSignOut,
   children,
 }: {
   workspaceTitle: string;
   workspaceSubtitle: string;
   workspaceInitials: string;
+  homePath?: string;
   navGroups: ShellNavGroup[];
   theme: BoxikTheme;
   onToggleTheme: () => void;
   primaryActionLabel: string;
   onPrimaryAction: () => void;
+  onSwitchWorkspace?: () => void;
+  profilePath?: string;
+  onSignOut?: () => void;
   children: React.ReactNode;
 }) {
   const { pathname } = useLocation();
@@ -140,7 +148,7 @@ export function AppShell({
         >
           <div className="flex items-center justify-between gap-1 mb-2">
             <Link
-              to="/"
+              to={homePath}
               className={`flex items-center gap-2.5 p-2 rounded-[10px] transition-colors min-w-0 ${
                 isLight ? "hover:bg-black/[0.04]" : "hover:bg-white/[0.04]"
               } ${isExpanded ? "flex-1" : "mx-auto"}`}
@@ -250,6 +258,41 @@ export function AppShell({
           </nav>
 
           <div className="pt-2 space-y-1">
+            {onSwitchWorkspace && (
+              <button
+                type="button"
+                onClick={onSwitchWorkspace}
+                title="Cambiar de espacio"
+                className={`focus-boxik w-full flex items-center ${
+                  isExpanded ? "justify-start" : "justify-center"
+                } gap-2.5 h-9 px-2.5 rounded-[6px] text-[14px] font-medium cursor-pointer whitespace-nowrap ${
+                  isLight
+                    ? "text-[#2A3138] hover:bg-black/[0.04] hover:text-[#101418]"
+                    : "text-[#A9B0B6] hover:bg-white/[0.04] hover:text-[#F5F6F6]"
+                }`}
+              >
+                <BoxikIcon name="empresa" size={20} />
+                {isExpanded && <span>Cambiar espacio</span>}
+              </button>
+            )}
+
+            {profilePath && (
+              <Link
+                to={profilePath}
+                title="Mi perfil"
+                className={`focus-boxik w-full flex items-center ${
+                  isExpanded ? "justify-start" : "justify-center"
+                } gap-2.5 h-9 px-2.5 rounded-[6px] text-[14px] font-medium whitespace-nowrap ${
+                  isLight
+                    ? "text-[#2A3138] hover:bg-black/[0.04] hover:text-[#101418]"
+                    : "text-[#A9B0B6] hover:bg-white/[0.04] hover:text-[#F5F6F6]"
+                }`}
+              >
+                <BoxikIcon name="cliente" size={20} />
+                {isExpanded && <span>Mi perfil</span>}
+              </Link>
+            )}
+
             <button
               type="button"
               onClick={onToggleTheme}
@@ -267,6 +310,24 @@ export function AppShell({
                 <span>{isLight ? "Modo oscuro" : "Modo claro"}</span>
               )}
             </button>
+
+            {onSignOut && (
+              <button
+                type="button"
+                onClick={onSignOut}
+                title="Cerrar sesión"
+                className={`focus-boxik w-full flex items-center ${
+                  isExpanded ? "justify-start" : "justify-center"
+                } gap-2.5 h-9 px-2.5 rounded-[6px] text-[14px] font-medium cursor-pointer whitespace-nowrap ${
+                  isLight
+                    ? "text-[#2A3138] hover:bg-black/[0.04] hover:text-[#101418]"
+                    : "text-[#A9B0B6] hover:bg-white/[0.04] hover:text-[#F5F6F6]"
+                }`}
+              >
+                <BoxikIcon name="salir" size={20} />
+                {isExpanded && <span>Cerrar sesión</span>}
+              </button>
+            )}
 
             <div
               className={`flex items-center ${
@@ -307,7 +368,7 @@ export function AppShell({
             borderColor: "var(--borde)",
           }}
         >
-          <Link to="/" className="flex items-center gap-2.5 min-w-0">
+          <Link to={homePath} className="flex items-center gap-2.5 min-w-0">
             <div
               className="w-8 h-8 rounded-[8px] flex items-center justify-center font-semibold text-[13px] shrink-0"
               style={{
@@ -380,6 +441,44 @@ export function AppShell({
                   <span>{item.label}</span>
                 </Link>
               ))}
+              {onSwitchWorkspace && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMoreMenuOpen(false);
+                    onSwitchWorkspace();
+                  }}
+                  className="w-full flex items-center gap-2.5 h-11 px-3 rounded-[8px] text-[14px] font-medium hover:bg-black/5 cursor-pointer"
+                >
+                  <BoxikIcon name="empresa" size={18} />
+                  <span>Cambiar espacio</span>
+                </button>
+              )}
+              {profilePath && (
+                <Link
+                  to={profilePath}
+                  onClick={() => {
+                    setMoreMenuOpen(false);
+                  }}
+                  className="flex items-center gap-2.5 h-11 px-3 rounded-[8px] text-[14px] font-medium hover:bg-black/5"
+                >
+                  <BoxikIcon name="cliente" size={18} />
+                  <span>Mi perfil</span>
+                </Link>
+              )}
+              {onSignOut && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMoreMenuOpen(false);
+                    onSignOut();
+                  }}
+                  className="w-full flex items-center gap-2.5 h-11 px-3 rounded-[8px] text-[14px] font-medium text-[var(--peligro)] hover:bg-black/5 cursor-pointer"
+                >
+                  <BoxikIcon name="salir" size={18} />
+                  <span>Cerrar sesión</span>
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -405,7 +504,7 @@ export function AppShell({
             active={pathname === item.to}
           />
         ))}
-        <div className="flex items-center justify-center">
+        <div className="col-start-3 flex items-center justify-center">
           <button
             type="button"
             onClick={onPrimaryAction}

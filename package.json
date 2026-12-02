@@ -8,13 +8,15 @@
     "build": "node scripts/check-env.mjs && tsc -b && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc -b --noEmit",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"tests/**/*.ts\"",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:db": "supabase test db",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "playwright test",
-    "db:types": "supabase gen types typescript --local > src/shared/types/database.ts"
+    "bootstrap:superadmin": "node scripts/bootstrap-superadmin.mjs",
+    "db:types": "supabase gen types typescript --local > src/shared/types/database.ts && npx prettier --write src/shared/types/database.ts"
   },
   "dependencies": {
     "@date-fns/tz": "1.5.0",

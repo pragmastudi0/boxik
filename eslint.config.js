@@ -14,6 +14,7 @@ export default tseslint.config(
       "brand",
       "node_modules",
       "supabase/.temp",
+      "supabase/functions",
     ],
   },
   {
