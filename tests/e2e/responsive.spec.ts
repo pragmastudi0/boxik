@@ -11,9 +11,15 @@ for (const vp of VIEWPORTS) {
     page,
   }) => {
     await page.setViewportSize({ width: vp.width, height: vp.height });
-    await page.goto("/");
+    await page.goto("/login");
 
-    await expect(page.getByText("Fundación local de Boxik")).toBeVisible();
+    await page.fill("#login-email", "owner.a@test.local");
+    await page.fill("#login-password", "BoxikLocal#2026");
+    await page.getByRole("button", { name: "Entrar a Boxik" }).click();
+
+    await expect(
+      page.getByRole("heading", { name: "Lavadero Del Parque" }),
+    ).toBeVisible();
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
@@ -21,7 +27,7 @@ for (const vp of VIEWPORTS) {
     expect(overflow).toBe(false);
 
     await page.screenshot({
-      path: `test-results/phase1-${vp.name}.png`,
+      path: `test-results/phase2-${vp.name}.png`,
       fullPage: true,
     });
 
@@ -37,7 +43,7 @@ for (const vp of VIEWPORTS) {
     }
 
     await page.screenshot({
-      path: `test-results/phase1-${vp.name}-dark.png`,
+      path: `test-results/phase2-${vp.name}-dark.png`,
       fullPage: true,
       animations: "disabled",
     });
