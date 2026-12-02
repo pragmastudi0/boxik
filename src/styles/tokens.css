@@ -1,0 +1,96 @@
+:root {
+  --asfalto: #101418;
+  --asfalto-2: #1a2026;
+  --naranja-senal: #ff5a1f;
+  --naranja-profundo: #c2410c;
+  --naranja-claro: #ffe6db;
+  --acero: #3a5263;
+  --grafito: #2a3138;
+  --humo: #5e6871;
+  --aluminio: #a9b0b6;
+  --linea: #d5dadd;
+  --concreto: #e4e7e9;
+  --tiza: #f5f6f6;
+  --blanco: #ffffff;
+
+  --listo: #15803d;
+  --listo-fondo: #dcfce7;
+  --en-proceso: #1d4ed8;
+  --en-proceso-fondo: #dbeafe;
+  --pendiente: #8f5b00;
+  --pendiente-fondo: #fef3c7;
+  --cancelado: #b91c1c;
+  --cancelado-fondo: #fee2e2;
+  --confirmado: #3a5263;
+  --confirmado-fondo: #e3eaef;
+  --borrador: #5e6871;
+  --borrador-fondo: #e4e7e9;
+
+  --marca-espacio: var(--acero);
+  --marca-espacio-texto: #ffffff;
+
+  --fuente:
+    "Archivo Variable", "Archivo", system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+  --fuente-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+
+  --e1: 4px;
+  --e2: 8px;
+  --e3: 12px;
+  --e4: 16px;
+  --e5: 24px;
+  --e6: 32px;
+  --e7: 48px;
+  --e8: 64px;
+  --e9: 96px;
+
+  --r-chip: 6px;
+  --r-control: 8px;
+  --r-tarjeta: 12px;
+  --r-modal: 16px;
+
+  --sombra: 0 1px 2px rgba(16, 20, 24, 0.06), 0 8px 24px rgba(16, 20, 24, 0.12);
+  --curva: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-rapido: 120ms;
+  --t-medio: 180ms;
+  --t-lento: 260ms;
+
+  --fondo: var(--tiza);
+  --superficie: var(--blanco);
+  --superficie-sutil: var(--tiza);
+  --borde: var(--concreto);
+  --borde-campo: var(--linea);
+  --texto: var(--asfalto);
+  --texto-2: var(--grafito);
+  --texto-3: var(--humo);
+  --accion: var(--asfalto);
+  --accion-texto: var(--blanco);
+  --marca: var(--naranja-senal);
+  --foco: var(--naranja-senal);
+}
+
+[data-tema="oscuro"] {
+  --fondo: var(--asfalto);
+  --superficie: var(--asfalto-2);
+  --superficie-sutil: #14191e;
+  --borde: rgba(245, 246, 246, 0.1);
+  --borde-campo: rgba(245, 246, 246, 0.18);
+  --texto: var(--tiza);
+  --texto-2: var(--aluminio);
+  --texto-3: #8c969f;
+  --accion: var(--naranja-senal);
+  --accion-texto: var(--asfalto);
+
+  --listo: #4ade80;
+  --listo-fondo: rgba(21, 128, 61, 0.22);
+  --en-proceso: #60a5fa;
+  --en-proceso-fondo: rgba(29, 78, 216, 0.22);
+  --pendiente: #fbbf24;
+  --pendiente-fondo: rgba(143, 91, 0, 0.24);
+  --cancelado: #f87171;
+  --cancelado-fondo: rgba(185, 28, 28, 0.24);
+  --confirmado: #93c5fd;
+  --confirmado-fondo: rgba(58, 82, 99, 0.35);
+  --borrador: #a9b0b6;
+  --borrador-fondo: rgba(94, 104, 113, 0.22);
+}
