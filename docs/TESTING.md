@@ -1,0 +1,81 @@
+# Estrategia de testing y calidad — Boxik
+
+Ninguna fase se declara terminada si alguna suite falla o si `npm run lint`, `npm run typecheck`, `npm test` o `npm run build` devuelven error.
+
+## 1. Pirámide de pruebas
+
+| Capa | Herramienta | Qué valida | Cuándo corre |
+|---|---|---|---|
+| **Estático** | TypeScript (`strict`), ESLint | Tipos, reglas de hooks, seguridad básica | Cada cambio / CI local |
+| **Unitarias** | Vitest + React Testing Library | Dominio puro (dinero, patentes, teléfonos E.164, fechas/TZ, plantillas WhatsApp, validaciones Zod, hooks, componentes) | `npm test` |
+| **Base de datos y RLS** | **pgTAP** (`supabase test db`) | Esquema, constraints, triggers, exclusión de superposiciones, permisos RBAC, **aislamiento multi-workspace**, inmutabilidad financiera | `npm run test:db` |
+| **Integración API** | Vitest + `@supabase/supabase-js` contra Supabase local | Flujos reales con dos organizaciones (A y B) usando clientes autenticados (JWT), RPC, Storage, concurrencia e idempotencia | `npm run test:integration` |
+| **E2E y Responsive** | Playwright contra Vite + Supabase local | Flujos completos de usuario, permisos en UI, desktop/tablet/mobile sin scroll horizontal, PWA y offline | `npm run test:e2e` |
+
+## 2. Escenario base multi-workspace (fixtures)
+
+Todas las pruebas de base de datos, integración y E2E usan como mínimo **dos organizaciones independientes** definidas en `supabase/seed.sql` / `tests/fixtures/`:
+
+- **Organización A — Lavadero Del Parque (`del-parque`)**:
+  - `owner.a@test.local` (Workspace Owner)
+  - `admin.a@test.local` (Workspace Admin)
+  - `recep.a@test.local` (Receptionist)
+  - `oper.a@test.local` (Operator)
+  - `fin.a@test.local` (Finance)
+- **Organización B — AutoSpa Norte (`autospa-norte`)**:
+  - `owner.b@test.local` (Workspace Owner)
+  - `oper.b@test.local` (Operator)
+- **Usuarios especiales:**
+  - `multi@test.local`: Owner en A y Operator en B (valida que permisos no se mezclen).
+  - `revoked@test.local`: membresía revocada en A (valida corte inmediato).
+  - `superadmin@pragma.test.local`: SUPERADMIN de plataforma.
+
+## 3. Cobertura obligatoria por categoría
+
+1. **Autenticación:** login válido/inválido, usuario no verificado, aceptación de invitación válida/vencida/ya usada/email distinto, revocación de sesión.
+2. **Autorización (RBAC):** matriz positiva y negativa por rol, intentos de escalamiento (Admin → Owner, Owner → SUPERADMIN, eliminar último Owner, modificar rol de sistema).
+3. **Aislamiento RLS (SQL + supabase-js):** para cada tabla y bucket de Storage, usuario A no puede leer, insertar, actualizar ni eliminar filas de B ni cruzar FKs usando UUIDs de B. Prueba de catálogo que falla si cualquier tabla de `public` no tiene RLS activado.
+4. **Operaciones financieras:** apertura/cierre de caja, cálculo de efectivo esperado y diferencia, pagos parciales y multimedio, devoluciones ≤ pago neto, anulación con motivo, imposibilidad de `DELETE`/`UPDATE` silencioso, separación de movimientos internos vs. P&L.
+5. **Concurrencia:**
+   - Dos inserciones simultáneas en el mismo box y franja horaria → una tiene éxito, la otra recibe `23P01`.
+   - Dos cobros simultáneos con la misma `idempotency_key` → un único pago confirmado.
+   - Dos cierres simultáneos de la misma sesión de caja → solo uno cierra.
+   - Dos aperturas simultáneas de seguimiento CRM para el mismo cliente → una sola abierta.
+6. **Migraciones:** `supabase db reset` limpio sin errores + ejecución completa de pgTAP.
+7. **PWA:** manifest válido, registro del Service Worker, indicador offline, bloqueo de escrituras sin red y verificación de que Cache Storage no contiene respuestas de API.
+8. **Responsive:** Playwright en viewports `1440x900` (desktop), `1024x768` (tablet) y `390x844` (mobile) verificando `document.documentElement.scrollWidth <= window.innerWidth` en todas las rutas.
+9. **Regresión:** todo bug encontrado en cualquier fase incorpora un test que falla antes del fix y pasa después.
+
+## 4. Comandos estándar (a configurar en Fase 1)
+
+| Comando | Descripción |
+|---|---|
+| `npm test` | Pruebas unitarias (Vitest) |
+| `npm run test:db` | Pruebas SQL/RLS con pgTAP (`supabase test db`) |
+| `npm run test:integration` | Pruebas de integración contra Supabase local |
+| `npm run test:e2e` | Pruebas E2E, PWA y responsive (Playwright) |
+| `npm run test:all` | Ejecuta las 4 suites en orden |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit` en modo estricto |
+| `npm run build` | Verificación de variables de entorno + build de producción Vite + PWA |
+
+## 5. Trazabilidad {#trazabilidad}
+
+A medida que cada fase se completa, se vincula cada requisito obligatorio (`REQUIREMENTS.md`) con su archivo de prueba:
+
+| Fase | Requisitos cubiertos | Suites asociadas | Estado |
+|---|---|---|---|
+| 1 | C-01..18, NFR-PWA-*, NFR-OPS-* | `tests/e2e/pwa.spec.ts`, `src/shared/lib/__tests__/*` | Pendiente |
+| 2 | NFR-SEC-01..12, FR-PLT-01..09 | `supabase/tests/01_rls_core.test.sql`, `tests/integration/tenancy.test.ts` | Pendiente |
+| 3 | FR-CLI-*, FR-VEH-*, FR-SRV-*, FR-AGD-* | `supabase/tests/02_agenda_rls.test.sql`, `tests/integration/agenda.test.ts` | Pendiente |
+| 4 | FR-EMP-01..05 | `supabase/tests/03_jobs_rls.test.sql`, `tests/integration/jobs.test.ts` | Pendiente |
+| 5 | FR-FIN-01..10 | `supabase/tests/04_finance.test.sql`, `tests/integration/finance.test.ts` | Pendiente |
+| 6 | FR-CRM-*, FR-WA-* | `supabase/tests/05_crm.test.sql`, `tests/integration/crm.test.ts` | Pendiente |
+| 7 | FR-DSH-01..04 | `supabase/tests/06_dashboard.test.sql`, `tests/e2e/dashboard.spec.ts` | Pendiente |
+| 8 | NFR-UX-01..06, NFR-PWA-01..04 | `tests/e2e/responsive.spec.ts`, `tests/e2e/audit.spec.ts` | Pendiente |
+
+## 6. Limitaciones conocidas del entorno de testing
+
+- **Instalación nativa en iOS Safari y Android real:** Playwright valida el manifest, Service Worker, comportamiento offline y responsive en Chromium/WebKit, pero la instalación real en pantalla de inicio de iOS/Android requiere verificación manual en dispositivo físico (documentada en Fase 8).
+- **WhatsApp externo (`wa.me`):** las pruebas verifican la normalización del número, la composición de la URL y la apertura segura (`noopener,noreferrer`), sin enviar mensajes reales a WhatsApp.
+- **Docker y Supabase CLI en el entorno local:** ver relevamiento de Fase 0 en [LOCAL_DEVELOPMENT.md](LOCAL_DEVELOPMENT.md#estado-del-entorno-detectado) — se requiere Docker Desktop en ejecución y permisos de escritura para el socket de Docker y `~/.supabase`.

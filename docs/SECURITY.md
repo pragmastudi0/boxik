@@ -1,0 +1,106 @@
+# Seguridad — Boxik
+
+## 1. Activos a proteger
+
+| Activo | Sensibilidad |
+|---|---|
+| Datos personales de clientes (nombre, teléfono, email, patente) | Alta — Ley 25.326 |
+| Información financiera (caja, cobros, egresos) | Alta |
+| Configuración de acceso (miembros, roles, invitaciones) | Crítica |
+| Credenciales y tokens de sesión | Crítica |
+| Claves de Supabase (service role/secret) | Crítica — nunca salen del servidor |
+| Datos operativos (turnos, trabajos) | Media |
+
+## 2. Modelo de amenazas (resumen)
+
+| Amenaza | Ejemplo | Mitigación |
+|---|---|---|
+| Acceso cruzado entre tenants | Usuario de A consulta `/rest/v1/customers?id=eq.<uuid de B>` | RLS por permiso y membresía; pruebas de aislamiento ([MULTI_TENANCY.md](MULTI_TENANCY.md)) |
+| Referencias cruzadas | Crear un vehículo en A con `customer_id` de B | FK compuestas `(workspace_id, customer_id)` |
+| Mover datos de tenant | `UPDATE … SET workspace_id = B` | Privilegio de columna revocado + trigger |
+| Escalamiento de privilegios | Admin se asigna Owner o se inserta en `platform_admins` | Escrituras solo por RPC con reglas de [RBAC.md §5](RBAC.md#5-reglas-contra-el-escalamiento-de-privilegios) |
+| Bypass vía RPC | RPC `SECURITY DEFINER` que confía en un `workspace_id` del parámetro | Plantilla obligatoria: el workspace sale de la fila bloqueada; `assert_permission` primero |
+| Search path hijacking | Función definer que resuelve un objeto de otro esquema | `set search_path = ''` y nombres calificados |
+| Acceso tras revocación | Miembro revocado con JWT vigente | Membresía verificada en cada consulta, no en claims |
+| Robo de invitación | Reenviar el enlace a otra persona | Token aleatorio de 32 bytes, hash SHA-256 en base, un uso, vence en 7 días, atado al email autenticado y verificado |
+| Fuerza bruta de tokens/login | Probar tokens o contraseñas | Tokens de alta entropía; límites de tasa de Supabase Auth; RPC de aceptación con límite de intentos |
+| XSS | Nombre de cliente con `<script>` | React escapa por defecto; prohibido `dangerouslySetInnerHTML`; CSP estricta; plantillas de WhatsApp como texto plano |
+| Robo de token por XSS | Script lee la sesión | Sin scripts de terceros, CSP, JWT de vida corta, rotación de refresh token (ver §4) |
+| Fraude interno en caja | Borrar un cobro en efectivo | Registros de solo inserción, anulación con motivo, auditoría, diferencias de cierre registradas |
+| Filtración por caché | Service worker guarda respuestas con datos de clientes | Workbox `NetworkOnly` para la API; sin persistencia de TanStack Query ([PWA.md](PWA.md)) |
+| Filtración de secretos | Service role en el bundle | Solo variables `VITE_` públicas; script de verificación en el build; `.env*` ignorados |
+| Archivos de otro tenant | Leer `storage/…/<workspace B>/logo.png` | Políticas de Storage por carpeta de workspace + URLs firmadas |
+| Dependencias comprometidas | Paquete malicioso | Dependencias mínimas, versiones exactas, lockfile, `npm audit` en cada fase |
+
+## 3. Autenticación
+
+- **Supabase Auth** con email y contraseña, flujo PKCE, confirmación de correo obligatoria.
+- **Alta de usuarios solo por invitación** (decisión pendiente D-03, recomendada): las altas públicas quedan deshabilitadas. El SUPERADMIN invita al Owner inicial; el Owner invita a su equipo.
+- Recuperación de contraseña por correo. Política de contraseña: mínimo 10 caracteres y verificación contra contraseñas filtradas (si está disponible en la versión de Supabase).
+- **MFA (TOTP)**: obligatorio para SUPERADMIN (propuesta D-07), opcional y recomendado para Owners.
+- Localmente, los correos se capturan en Mailpit (nunca salen a internet).
+
+## 4. Sesiones y almacenamiento de tokens
+
+**Conflicto detectado:** la regla "no almacenar información sensible en `localStorage`" choca con el comportamiento por defecto de `supabase-js`, que guarda la sesión (access y refresh token) en `localStorage`. En una SPA sin servidor propio no hay cookies `httpOnly` disponibles.
+
+Opciones analizadas en [ADR-0009](ADR/0009-session-token-storage.md). **Recomendación:** mantener el almacenamiento por defecto de `supabase-js` **solo para la sesión de autenticación**, con estas mitigaciones:
+
+- CSP estricta sin `unsafe-inline` en scripts y sin scripts de terceros.
+- JWT de vida corta (propuesta: 15 minutos) y rotación de refresh token con detección de reutilización.
+- Cierre de sesión limpia sesión, caché de TanStack Query y cachés del service worker que pudieran contener datos.
+- "Cerrar sesión en todos los dispositivos" disponible para cada usuario.
+- **Ningún dato de negocio** en `localStorage`, `sessionStorage` ni IndexedDB. Solo preferencias no sensibles (tema, estado de la barra lateral).
+
+Alternativa si PRAGMA no acepta el riesgo: un BFF (backend-for-frontend) que maneje la sesión con cookies `httpOnly`. Agrega un servidor que hoy no existe en la arquitectura. Decisión pendiente D-04.
+
+## 5. Autorización
+
+Ver [RBAC.md](RBAC.md) y [RLS_POLICIES.md](RLS_POLICIES.md). Principio: **la interfaz decide qué mostrar; la base decide qué se puede hacer.**
+
+## 6. Validación de entradas
+
+- Zod en la SPA para experiencia (mensajes inmediatos).
+- Las mismas reglas críticas se repiten en la base: `CHECK` (montos, rangos, formatos de patente), `NOT NULL`, FK, exclusiones y validaciones en RPC.
+- Las RPC tratan todo parámetro como no confiable: verifican pertenencia de cada id al workspace de la operación.
+
+## 7. Secretos y configuración
+
+| Secreto | Dónde vive | Nunca |
+|---|---|---|
+| URL y clave pública (anon/publishable) | `.env.local` como `VITE_*` | — (es pública por diseño; la seguridad la da RLS) |
+| Service role / secret key | Solo en Edge Functions (variables del runtime) y en pruebas de integración locales (`.env.test.local`) | En el bundle, en variables `VITE_*`, en el repositorio |
+| Claves locales de Supabase CLI | Generadas por `supabase start` | Se publican o se reutilizan fuera de local |
+
+Se agrega un script `scripts/check-env.mjs` (Fase 1) que falla el build si detecta variables `VITE_*` con nombres como `SERVICE`, `SECRET` o un JWT con `role: service_role`.
+
+## 8. Cabeceras HTTP (para el futuro despliegue)
+
+`Content-Security-Policy` (default-src 'self'; connect-src a Supabase; img-src 'self' data: blob: y Storage; frame-ancestors 'none'), `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` restrictiva. En desarrollo se valida la CSP con una meta etiqueta equivalente.
+
+## 9. Auditoría
+
+Se auditan como mínimo: membresías, roles, permisos, invitaciones, configuración del workspace, suspensiones, planes y overrides, acciones de SUPERADMIN, cobros, anulaciones, devoluciones, egresos, movimientos internos, apertura y cierre de caja (con diferencia), cancelaciones de turnos, cambios de precio, archivo y anonimización de clientes.
+
+Cada registro guarda actor, si actuó como SUPERADMIN, acción, entidad, estado anterior y posterior (sin datos sensibles innecesarios), workspace y fecha. `audit_logs` no admite modificaciones ni borrados.
+
+## 10. Privacidad (Ley 25.326)
+
+- Minimización: solo se piden los datos necesarios (email del cliente es opcional).
+- Finalidad: los datos de clientes los administra cada workspace (responsable); PRAGMA actúa como encargado del tratamiento. Requiere términos de servicio y acuerdo de tratamiento de datos (tarea legal, fuera del alcance técnico).
+- Derecho de supresión: anonimización (`anonymize_customer`) que preserva registros financieros.
+- Exportación de datos del workspace: prevista para fases posteriores.
+
+## 11. Checklist de seguridad por fase
+
+- [ ] Toda tabla nueva tiene RLS, políticas por operación y pruebas de aislamiento.
+- [ ] Toda RPC nueva sigue la plantilla y tiene pruebas de permiso negativo.
+- [ ] Sin secretos en el diff (`git diff` revisado; búsqueda de patrones de claves).
+- [ ] `npm audit` sin vulnerabilidades altas o críticas, o excepciones documentadas.
+- [ ] Sin `dangerouslySetInnerHTML`, `eval` ni scripts externos.
+- [ ] Errores de la base no exponen detalles internos al usuario final.
+- [ ] Documentación de seguridad actualizada.
+
+## 12. Respuesta ante incidentes (futuro)
+
+Procedimiento a completar antes del primer despliegue: detección, contención (suspender workspace, revocar sesiones, rotar claves), evaluación, notificación a los responsables de datos y registro. Ver [BACKUP_AND_RECOVERY.md](BACKUP_AND_RECOVERY.md).

@@ -1,0 +1,41 @@
+:root{
+  --asfalto:#101418;
+  --asfalto-2:#1A2026;
+  --naranja-senal:#FF5A1F;
+  --naranja-profundo:#C2410C;
+  --naranja-claro:#FFE6DB;
+  --acero:#3A5263;
+  --grafito:#2A3138;
+  --humo:#5E6871;
+  --aluminio:#A9B0B6;
+  --linea:#D5DADD;
+  --concreto:#E4E7E9;
+  --tiza:#F5F6F6;
+  --blanco:#FFFFFF;
+  --listo:#15803D;
+  --listo-fondo:#DCFCE7;
+  --en-proceso:#1D4ED8;
+  --en-proceso-fondo:#DBEAFE;
+  --pendiente:#8F5B00;
+  --pendiente-fondo:#FEF3C7;
+  --cancelado:#B91C1C;
+  --cancelado-fondo:#FEE2E2;
+  --confirmado:#3A5263;
+  --confirmado-fondo:#E3EAEF;
+  --marca-espacio:var(--acero); /* color configurable por workspace */
+  --fuente:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --fuente-display:"Archivo",system-ui,sans-serif; /* usar con font-stretch:112% */
+  --fuente-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --e1:4px; --e2:8px; --e3:12px; --e4:16px; --e5:24px; --e6:32px; --e7:48px; --e8:64px; --e9:96px;
+  --r-chip:6px; --r-control:8px; --r-tarjeta:12px; --r-modal:16px;
+  --sombra:0 1px 2px rgba(16,20,24,.06),0 8px 24px rgba(16,20,24,.12);
+  --curva:cubic-bezier(.2,.8,.2,1); --t-rapido:120ms; --t-medio:180ms; --t-lento:260ms;
+  --fondo:var(--tiza); --superficie:var(--blanco); --borde:var(--concreto); --borde-campo:var(--linea);
+  --texto:var(--asfalto); --texto-2:var(--grafito); --texto-3:var(--humo);
+  --accion:var(--asfalto); --accion-texto:var(--blanco); --marca:var(--naranja-senal); --foco:var(--naranja-senal);
+}
+[data-tema="oscuro"]{
+  --fondo:var(--asfalto); --superficie:var(--asfalto-2); --borde:rgba(245,246,246,.10); --borde-campo:rgba(245,246,246,.18);
+  --texto:var(--tiza); --texto-2:var(--aluminio); --texto-3:#7D868E;
+  --accion:var(--naranja-senal); --accion-texto:var(--asfalto);
+}
