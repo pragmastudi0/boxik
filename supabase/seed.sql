@@ -1,0 +1,5 @@
+-- Seed de desarrollo local de Boxik.
+-- En Fase 1 no existen tablas de negocio todavía.
+-- Las organizaciones de prueba A y B (Lavadero Del Parque y AutoSpa Norte)
+-- y sus usuarios de prueba se agregan en la Fase 2.
+-- Nunca ejecutar este archivo en staging ni producción.
