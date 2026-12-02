@@ -2,8 +2,8 @@
 
 Boxik es la plataforma SaaS multi-workspace de PRAGMA Studio para la gestión integral de lavaderos de vehículos.
 
-> **Estado del proyecto:** FASE 0 y FASE 1 completadas. A la espera de aprobación explícita para iniciar la FASE 2.
-> Únicamente la fundación técnica y PWA de la Fase 1 está implementada; los módulos de negocio (Fases 2 a 7) permanecen sin implementar hasta su fase correspondiente.
+> **Estado del proyecto:** FASES 0, 1 y 2 completadas. A la espera de aprobación explícita para iniciar la FASE 3.
+> La fundación PWA (Fase 1) y el núcleo multi-workspace, Auth, RBAC, RLS, auditoría y consola SUPERADMIN (Fase 2) están implementados y verificados en local; los módulos operativos (Fases 3 a 7) permanecen sin implementar hasta su fase correspondiente.
 
 ## Cómo leer esta documentación
 
@@ -33,9 +33,9 @@ Boxik es la plataforma SaaS multi-workspace de PRAGMA Studio para la gestión in
 | Fase | Nombre | Estado |
 |---|---|---|
 | 0 | Discovery y arquitectura | ✅ Completada y aprobada |
-| 1 | Fundación local y PWA | ✅ Completada — pendiente de aprobación |
-| 2 | Multi-workspace, autenticación, RBAC y RLS | ⏳ Bloqueada hasta aprobación de Fase 1 |
-| 3 | Clientes, vehículos, servicios y agenda | — |
+| 1 | Fundación local y PWA | ✅ Completada y aprobada |
+| 2 | Multi-workspace, autenticación, RBAC y RLS | ✅ Completada — pendiente de aprobación |
+| 3 | Clientes, vehículos, servicios y agenda | ⏳ Bloqueada hasta aprobación de Fase 2 |
 | 4 | Empleados y trabajos | — |
 | 5 | Caja y finanzas | — |
 | 6 | CRM y WhatsApp | — |

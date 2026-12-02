@@ -1,6 +1,6 @@
 # Modelo de datos — Boxik
 
-> Diseño de la Fase 0. Las tablas se crean de forma incremental en las fases indicadas, mediante migraciones versionadas. Nada de esto existe todavía en la base.
+> **Estado de implementación:** Las tablas de la sección **2.1 Plataforma e identidad** (`user_profiles`, `platform_admins`, `platform_settings`, `features`, `plans`, `plan_features`, `organizations`, `organization_subscriptions`, `workspaces`, `workspace_settings`, `workspace_feature_overrides`, `permissions`, `roles`, `role_permissions`, `workspace_members`, `workspace_invitations`, `audit_logs`) ya están implementadas y verificadas mediante las migraciones versionadas `20261202000002` a `20261202000006`. Las secciones **2.3 a 2.7** permanecen como diseño hasta sus fases respectivas (Fases 3 a 6).
 
 ## 1. Convenciones
 
@@ -30,6 +30,7 @@
 |---|---|---|---|
 | `user_profiles` | Datos de perfil del usuario (1:1 con `auth.users`) | `id` (= `auth.users.id`), `full_name`, `phone_e164`, `avatar_path`, `locale` | PK; FK a `auth.users on delete cascade`; creado por trigger al registrarse |
 | `platform_admins` | SUPERADMIN de PRAGMA | `user_id`, `granted_by`, `granted_at`, `revoked_at`, `note` | PK `user_id`; sin políticas de escritura para `authenticated` |
+| `platform_settings` | Configuración global de plataforma | `key` (PK, ej. `audit_retention`), `value` (jsonb), `updated_by`, `updated_at` | Solo lectura/escritura SUPERADMIN `aal2` (D-10) |
 | `features` | Catálogo de módulos y límites | `code` (PK), `name`, `kind` (`module`/`limit`), `description` | |
 | `plans` | Planes comerciales | `id`, `code` (unique), `name`, `is_active` | |
 | `plan_features` | Contenido de cada plan | `plan_id`, `feature_code`, `enabled`, `limit_value` | PK compuesta |

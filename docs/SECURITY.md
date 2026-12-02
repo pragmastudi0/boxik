@@ -35,9 +35,9 @@
 ## 3. Autenticación
 
 - **Supabase Auth** con email y contraseña, flujo PKCE, confirmación de correo obligatoria.
-- **Alta de usuarios solo por invitación** (**D-03 aprobada**): las altas públicas quedan deshabilitadas (`enable_signup = false`). El SUPERADMIN invita al Owner inicial; el Owner invita a su equipo.
-- Recuperación de contraseña por correo. Política de contraseña: mínimo 10 caracteres y verificación contra contraseñas filtradas (si está disponible en la versión de Supabase).
-- **MFA (TOTP)**: obligatorio para SUPERADMIN validado también en backend (`aal2` en `private.is_platform_admin()`, **D-07 aprobada**), opcional y recomendado para Owners.
+- **Alta de usuarios solo por invitación** (**D-03 aprobada**): el registro público queda deshabilitado en `[auth] enable_signup = false` (manteniendo `[auth.email] enable_signup = true` para habilitar logins por contraseña de cuentas invitadas). El SUPERADMIN invita al Owner inicial; el Owner/Admin invita a su equipo mediante la Edge Function `invite-user`.
+- Recuperación de contraseña por correo. Política de contraseña: mínimo 10 caracteres.
+- **MFA (TOTP)**: obligatorio para SUPERADMIN validado también en backend (`aal2` en `private.is_platform_admin()`, **D-07 aprobada**), con enrolamiento y desafío TOTP obligatorios en `platform.html`.
 - Localmente, los correos se capturan en Mailpit (nunca salen a internet).
 
 ## 4. Sesiones y almacenamiento de tokens

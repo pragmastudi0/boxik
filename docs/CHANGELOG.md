@@ -4,6 +4,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Fase 2 — Multi-workspace, autenticación, RBAC y RLS (2026-12-02)
+
+#### Agregado
+- Migraciones versionadas de plataforma, identidad, catálogo RBAC/entitlements, RLS forzado, privilegios por columna, bucket privado `workspace-assets` y 25 RPCs seguras (`20261202000002` a `20261202000006`).
+- Edge Function local `supabase/functions/invite-user` para invitar usuarios nuevos o vincular usuarios existentes a un nuevo espacio sin duplicar identidad, entregando correos a Mailpit.
+- Script `scripts/bootstrap-superadmin.mjs` (`npm run bootstrap:superadmin`) para inicializar un SUPERADMIN sin credenciales hardcodeadas y seed local (`supabase/seed.sql`) con organizaciones/workspaces A, B, C (suspendido) y personas de prueba.
+- Flujos Auth completos en SPA (`LoginPage`, `ForgotPasswordPage`, `ResetPasswordPage`, `AcceptInvitationPage`, `ProfilePage`), selector multi-workspace (`/espacios`), aislamiento de caché con `WorkspaceSessionGuard`, pantalla de espacio suspendido con exportación propia del Owner (`D-06`), gestión de equipo/invitaciones/roles personalizados (`/w/:slug/equipo`), configuración del espacio (`/w/:slug/configuracion`) y auditoría inmutable (`/w/:slug/auditoria`).
+- Consola aislada SUPERADMIN en `/platform.html` (`PlatformConsoleApp`) con login propio, enrolamiento y verificación obligatoria de MFA TOTP (`aal2`, `D-07`), métricas agregadas (`D-09`), creación idempotente de empresas/workspaces, suspensión/reactivación, invitación de Owners y retención de auditoría (`D-10`), aislada del Service Worker PWA.
+- Suites de verificación multi-tenant completas: pgTAP (`53/53` aserciones), Vitest unitarias (`26/26`), integración real contra Supabase local + Mailpit (`12/12`) y Playwright E2E PWA/responsive/flujos (`12/12`).
+
 ### Fase 1 — Fundación local y PWA (2026-12-02)
 
 #### Agregado

@@ -95,7 +95,7 @@ Ser SUPERADMIN **no** convierte a nadie en miembro de un workspace, y ser Owner 
 | `whatsapp.use` | ✅ | ✅ | ✅ | — | — |
 | `whatsapp.templates.manage` | ✅ | ✅ | — | — | — |
 
-¹ El Operator lee clientes y vehículos **solo a través de sus trabajos asignados** (alcance `assigned`): ve nombre, patente, vehículo y observaciones del vehículo, no el historial completo ni el gasto. Se implementa con una vista `my_jobs` y políticas de alcance; ver decisión pendiente D-08 sobre el teléfono del cliente.
+¹ El Operator lee clientes y vehículos **solo a través de sus trabajos asignados** (alcance `assigned`): ve nombre, patente, vehículo y observaciones del vehículo, sin acceso a PII comercial completa, historial ni gasto (**D-08 aprobada**). En la Fase 2 (`20261202000003` + `20261202000006`), `Operator` posee `workspace.read`, `services.read`, `appointments.work` y `jobs.read_assigned` (`agenda.read` de `Owner`/`Admin` cubre el alcance inferior `jobs.read_assigned` al administrar roles).
 
 ² Recepción puede **cobrar** (es habitual en el mostrador) pero no abrir ni cerrar caja, anular, devolver ni ver reportes financieros. Requiere que haya una sesión de caja abierta por alguien con `cash.operate`. Es configurable mediante roles personalizados.
 

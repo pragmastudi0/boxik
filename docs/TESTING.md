@@ -66,7 +66,7 @@ A medida que cada fase se completa, se vincula cada requisito obligatorio (`REQU
 | Fase | Requisitos cubiertos | Suites asociadas | Estado |
 |---|---|---|---|
 | 1 | C-01..18, NFR-PWA-*, NFR-OPS-* | `src/shared/lib/__tests__/*`, `src/shared/components/__tests__/*`, `supabase/tests/00_foundation.test.sql`, `tests/e2e/pwa.spec.ts`, `tests/e2e/responsive.spec.ts` | ✅ En verde |
-| 2 | NFR-SEC-01..12, FR-PLT-01..09 | `supabase/tests/01_rls_core.test.sql`, `tests/integration/tenancy.test.ts` | Pendiente |
+| 2 | NFR-SEC-01..12, FR-PLT-01..09 | `supabase/tests/01_rls_catalog_and_privileges.test.sql`, `supabase/tests/02_multitenancy_rbac_rls.test.sql`, `tests/integration/tenancy-isolation.test.ts`, `tests/integration/auth-and-invitations.test.ts`, `tests/e2e/phase2-flows.spec.ts` | ✅ En verde |
 | 3 | FR-CLI-*, FR-VEH-*, FR-SRV-*, FR-AGD-* | `supabase/tests/02_agenda_rls.test.sql`, `tests/integration/agenda.test.ts` | Pendiente |
 | 4 | FR-EMP-01..05 | `supabase/tests/03_jobs_rls.test.sql`, `tests/integration/jobs.test.ts` | Pendiente |
 | 5 | FR-FIN-01..10 | `supabase/tests/04_finance.test.sql`, `tests/integration/finance.test.ts` | Pendiente |

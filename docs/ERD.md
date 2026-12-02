@@ -1,6 +1,6 @@
 # Diagrama entidad-relación — Boxik
 
-Diagramas por dominio para que sigan siendo legibles. Todas las tablas de negocio (todas salvo las de plataforma) tienen `workspace_id` y FK compuestas `(workspace_id, x_id)`; los diagramas muestran la relación lógica.
+Diagramas por dominio para que sigan siendo legibles. La sección 1 (`Plataforma, organizaciones y acceso`) está implementada en la Fase 2 (incluyendo `platform_settings` para retención global de auditoría); las secciones operativas (2–4) se incorporan entre las Fases 3 y 6. Todas las tablas de negocio (todas salvo las de plataforma) tienen `workspace_id` y FK compuestas `(workspace_id, x_id)` o triggers equivalentes; los diagramas muestran la relación lógica.
 
 ## 1. Plataforma, organizaciones y acceso
 

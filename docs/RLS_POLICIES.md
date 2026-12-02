@@ -1,6 +1,6 @@
 # Políticas de Row Level Security — Boxik
 
-> Diseño de referencia. El SQL definitivo se escribe en las migraciones de cada fase y se valida con pgTAP.
+> **Estado de implementación:** Las políticas de plataforma e identidad, funciones auxiliares de `private` (`workspaces_with_permission`, `has_permission`, `assert_permission`, `feature_enabled`, `is_platform_admin` con `aal2` D-07, `actor_has_owner_role`, `role_permissions_subset_of_actor`, `actor_dominates_member`, `lock_active_owners`, `write_audit_log`), bucket privado `workspace-assets` y las 25 RPC de Fase 2 ya están aplicados y validados con pgTAP + pruebas reales de integración (`20261202000002`–`20261202000006`).
 
 ## 1. Principios
 

@@ -110,6 +110,25 @@ Todos los usuarios de prueba usan correos `*.test.local` capturados por Mailpit 
 | `oper.b@test.local` | AutoSpa Norte (B) | Operator |
 | `multi@test.local` | A (Owner) y B (Operator) | Multi-workspace |
 | `revoked@test.local` | A (revocado) | Sin acceso |
+| `nomember@test.local` | Ninguno | Sin membresía |
+| `owner.suspended@test.local` | Lavadero Suspendido (C) | Workspace Owner (export D-06) |
+| `oper.suspended@test.local` | Lavadero Suspendido (C) | Operator (bloqueado) |
+
+Contraseña local uniforme de los fixtures en `supabase/seed.sql`: `BoxikLocal#2026` (exclusiva para desarrollo y pruebas locales en `*.test.local`).
+
+### Inicialización manual de SUPERADMIN local y suite de integración
+
+```bash
+# Crear/reactivar un SUPERADMIN local sin hardcodear contraseñas
+SUPABASE_URL=http://127.0.0.1:54421 \
+SUPABASE_SERVICE_ROLE_KEY=<service_role de supabase status> \
+SUPERADMIN_EMAIL=admin@pragma.local \
+SUPERADMIN_PASSWORD=<tu-clave-segura-min-10> \
+npm run bootstrap:superadmin
+
+# Ejecutar suite de integración real multi-workspace contra Supabase + Mailpit
+npm run test:integration
+```
 
 ## 6. Recuperación ante errores comunes
 
