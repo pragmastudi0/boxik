@@ -51,7 +51,7 @@ La disciplina que hace segura la alternativa elegida está en la sección 3. Ver
 | 8 | **Sin privilegios para `anon`** en tablas de negocio | Acceso sin sesión |
 | 9 | **RPC `SECURITY DEFINER` con `search_path = ''` y verificación explícita** de permiso y de pertenencia de cada id recibido | Que una RPC se convierta en un bypass de RLS |
 | 10 | **Storage por carpeta** `workspace_id/...` con políticas | Leer logos o archivos de otro tenant |
-| 11 | **Claves de caché por workspace** en la SPA | Mostrar por un instante datos de otro espacio al cambiar |
+| 11 | **Claves de caché por workspace y cancelación de respuestas tardías** en la SPA (`workspaceQueryKey`, limpieza total del `QueryClient` y cancelación de requests en vuelo al cambiar de espacio o cerrar sesión) | Mostrar datos o respuestas tardías de un espacio anterior |
 | 12 | **Pruebas de aislamiento** SQL (pgTAP) y cliente (supabase-js) con dos organizaciones | Regresiones silenciosas |
 
 ## 4. Por qué no se usan claims de workspace en el JWT
@@ -68,10 +68,10 @@ Por eso la membresía se consulta en la base en cada operación, con índices y 
 | Estado | Miembros | SUPERADMIN |
 |---|---|---|
 | `active` | Acceso según rol | Gestión de plataforma |
-| `suspended` | **Sin acceso a datos**; la app muestra una pantalla explicativa (lectura del estado y nombre únicamente) | Puede reactivar |
+| `suspended` | **Sin acceso operativo ni escrituras**; la app muestra una pantalla informativa. El **Owner** conserva únicamente acceso a una RPC/flujo seguro de **exportación propia de sus datos** sin reactivar operación ni depender de SUPERADMIN (**D-06 aprobada**) | Puede reactivar |
 | `archived` | Sin acceso | Puede exportar o restaurar (futuro) |
 
-Suspender no borra datos. Ver decisión pendiente D-06 sobre si un Owner suspendido debería conservar lectura para exportar.
+Suspender no borra datos. La exportación propia del Owner en workspaces suspendidos se registra en `audit_logs` y exige membresía `active` con rol `Owner`.
 
 ## 6. Entitlements (planes y módulos)
 

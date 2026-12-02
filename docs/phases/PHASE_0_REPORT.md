@@ -1,7 +1,7 @@
 # Informe de Fase 0 — Discovery y arquitectura (Boxik)
 
 - **Fecha:** 2026-12-02
-- **Estado:** Completada — **a la espera de aprobación explícita para iniciar la FASE 1**
+- **Estado:** **Aprobada** — decisiones D-01 a D-10 resueltas; autorizada la FASE 1
 - **Alcance ejecutado:** exclusivamente análisis, diseño de arquitectura, modelo de datos, estrategia multi-workspace, RBAC/RLS, seguridad, estrategia PWA, plan de testing y documentación inicial en `/docs`. **No se escribió código de módulos funcionales, no se modificó el prototipo previo, no se crearon repositorios ni proyectos Supabase remotos y no se realizaron deploys.**
 
 ---
@@ -47,20 +47,20 @@
 
 ---
 
-## 4. Decisiones pendientes para tu aprobación (antes de Fase 1)
+## 4. Decisiones resueltas (aprobadas antes de Fase 1)
 
-| ID | Tema | Opciones | Recomendación |
-|---|---|---|---|
-| **D-01** | **Prototipo Next.js previo** ([ADR-0013](../ADR/0013-prototype-handling.md)) | **A)** Reemplazar limpiamente en raíz por base Vite + React (conservando `brand/`, `docs/` y PDF) · **B)** Mover el prototipo a una carpeta de archivo temporal antes de crear Vite | **Opción A** (reemplazar limpiamente sobre commit previo existente en Git local, sin arrastrar deuda ni Next.js). |
-| **D-02** | **Nombre definitivo** | **A)** `Boxik` · **B)** `Lavora` | **Opción A (`Boxik`)**, coherente con `/brand` y la propuesta comercial. |
-| **D-03** | **Registro de usuarios** | **A)** Solo por invitación (SUPERADMIN invita Owner; Owner/Admin invitan equipo) · **B)** Registro público abierto | **Opción A** (control comercial B2B y menor superficie de abuso). |
-| **D-04** | **Almacenamiento de tokens de sesión** ([ADR-0009](../ADR/0009-session-token-storage.md)) | **A)** `supabase-js` por defecto + CSP estricta, JWT 15 min, rotación y cero datos de negocio en `localStorage` · **B)** Incorporar proxy BFF con cookies `httpOnly` | **Opción A** para mantener arquitectura SPA pura sin servidor extra. |
-| **D-05** | **Preparación de sucursales** | **A)** Crear tabla `locations` desde Fase 3 con 1 sucursal por defecto oculta en UI · **B)** Postergar `locations` a v2 | **Opción A** (evita migrar `boxes` y `cash_registers` en el futuro). |
-| **D-06** | **Acceso al suspender workspace** | **A)** Bloqueo total de datos para miembros (pantalla informativa) · **B)** Owner conserva solo exportación | **Opción A** (con exportación bajo solicitud a SUPERADMIN). |
-| **D-07** | **MFA para SUPERADMIN** | **A)** MFA (TOTP) obligatorio validado en `private.is_platform_admin()` (`aal2`) · **B)** MFA opcional en v1 | **Opción A** (protección crítica del acceso de plataforma). |
-| **D-08** | **Teléfono del cliente para rol `Operator`** | **A)** `Operator` ve nombre, vehículo, patente y observaciones del vehículo, sin teléfono ni historial · **B)** También ve teléfono | **Opción A** (principio de mínimo privilegio; avisos WhatsApp los opera Recepción/Admin). |
-| **D-09** | **Acceso de soporte SUPERADMIN a un workspace** | **A)** Solo métricas agregadas (`platform_metrics`), sin lectura de datos de clientes/caja · **B)** Impersonación con consentimiento en v1 | **Opción A** en v1; soporte con consentimiento como mejora futura. |
-| **D-10** | **Retención de `audit_logs`** | **A)** Conservación indefinida en v1 con particionado futuro · **B)** Retención acotada (ej. 24 meses) | **Opción A** en v1, definiendo política formal antes de producción. |
+| ID | Tema | Resolución aprobada |
+|---|---|---|
+| **D-01** | **Prototipo Next.js previo** ([ADR-0013](../ADR/0013-prototype-handling.md)) | **Aprobada opción A:** resguardado en Git (`archive/nextjs-prototype`, commit `4d4fad1`) y reemplazado limpiamente por base Vite + React preservando `/brand`, `/docs` y PDF. |
+| **D-02** | **Nombre definitivo** | **Boxik** (eliminadas las referencias activas a nombres previos). |
+| **D-03** | **Registro de usuarios** | **Exclusivamente por invitación.** Creación de empresas administrada desde SUPERADMIN. |
+| **D-04** | **Almacenamiento de tokens de sesión** ([ADR-0009](../ADR/0009-session-token-storage.md)) | **SPA + Supabase Auth** con CSP estricta, expiración corta del access token (15 min), rotación de refresh tokens, riesgo residual documentado y cero datos de negocio en almacenamiento persistente. |
+| **D-05** | **Preparación de sucursales** | **Aprobada:** tabla `locations` desde Fase 3 con 1 sucursal por defecto, oculta en UI v1. |
+| **D-06** | **Acceso al suspender workspace (modificada)** | **Bloqueo operativo comercial**, manteniendo para el **Owner** un mecanismo seguro de **exportación propia de sus datos** sin recuperar acceso operativo ni depender de SUPERADMIN. |
+| **D-07** | **MFA para SUPERADMIN** | **MFA obligatorio** validado también desde backend (`aal2`). |
+| **D-08** | **Teléfono/PII del cliente para rol `Operator`** | **Restringido en base/API:** `Operator` no accede a datos personales ni comerciales innecesarios (solo vehículo, patente, trabajo y observaciones técnicas). |
+| **D-09** | **Acceso de soporte SUPERADMIN a un workspace** | **Exclusivamente administrativo y métricas agregadas**, sin impersonación ni acceso directo a datos operativos. |
+| **D-10** | **Retención de `audit_logs`** | **Política de retención configurable a nivel de plataforma**, evitando acumular PII innecesaria, credenciales o información sensible en los logs; valores definitivos a cerrar antes de producción. |
 
 ---
 

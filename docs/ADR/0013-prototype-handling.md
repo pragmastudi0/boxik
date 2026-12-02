@@ -1,6 +1,6 @@
 # ADR-0013: Manejo del prototipo Next.js previo al iniciar la Fase 1
 
-- **Estado:** Propuesto (pendiente de aprobación en **D-01**)
+- **Estado:** Aceptado (**D-01 aprobada**)
 - **Fecha:** 2026-12-02
 
 ## Contexto
@@ -12,11 +12,11 @@ Dicho prototipo:
 - Almacena datos operativos ficticios en `localStorage` y carece de aislamiento multi-organization, RBAC granular, panel SUPERADMIN, finanzas append-only y suites pgTAP/Vitest/Playwright.
 - Mezcla una migración preliminar incompatible con el modelo multi-tenant definitivo.
 
-## Decisión propuesta
+## Decisión aplicada
 
-Al aprobarse la Fase 0 e iniciar la **Fase 1**:
-1. **Conservar intactos** `/Users/gaspar/boxik/brand/`, `/Users/gaspar/boxik/PRAGMA_Propuesta_Gestion_Lavadero.pdf` y `/Users/gaspar/boxik/docs/`.
-2. **Mover o eliminar limpiamente** el prototipo Next.js previo (la opción recomendada es archivarlo temporalmente o reemplazar `src/`, `next.config.ts`, `package.json` y la migración preliminar `20261201000000_init_boxik.sql` — documentado aquí como cambio destructivo de reemplazo de prototipo — para construir desde cero una base limpia en **Vite + React + TypeScript estricto** sin arrastrar deuda técnica ni dependencias de Next.js).
+1. Se resguardó íntegramente el prototipo Next.js previo en Git mediante el commit `4d4fad1` y la etiqueta `archive/nextjs-prototype` para recuperación garantizada.
+2. Se conservan intactos `/Users/gaspar/boxik/brand/`, `/Users/gaspar/boxik/PRAGMA_Propuesta_Gestion_Lavadero.pdf` y `/Users/gaspar/boxik/docs/`.
+3. Se reemplazan en la raíz los archivos del prototipo Next.js (`src/`, `next.config.ts`, `package.json`, `supabase/migrations/20261201000000_init_boxik.sql`) por una base limpia en **Vite + React + TypeScript estricto**, evitando arrastrar deuda técnica o mezclar migraciones preliminares en la cadena productiva.
 
 ## Alternativas evaluadas
 

@@ -35,24 +35,22 @@
 ## 3. Autenticación
 
 - **Supabase Auth** con email y contraseña, flujo PKCE, confirmación de correo obligatoria.
-- **Alta de usuarios solo por invitación** (decisión pendiente D-03, recomendada): las altas públicas quedan deshabilitadas. El SUPERADMIN invita al Owner inicial; el Owner invita a su equipo.
+- **Alta de usuarios solo por invitación** (**D-03 aprobada**): las altas públicas quedan deshabilitadas (`enable_signup = false`). El SUPERADMIN invita al Owner inicial; el Owner invita a su equipo.
 - Recuperación de contraseña por correo. Política de contraseña: mínimo 10 caracteres y verificación contra contraseñas filtradas (si está disponible en la versión de Supabase).
-- **MFA (TOTP)**: obligatorio para SUPERADMIN (propuesta D-07), opcional y recomendado para Owners.
+- **MFA (TOTP)**: obligatorio para SUPERADMIN validado también en backend (`aal2` en `private.is_platform_admin()`, **D-07 aprobada**), opcional y recomendado para Owners.
 - Localmente, los correos se capturan en Mailpit (nunca salen a internet).
 
 ## 4. Sesiones y almacenamiento de tokens
 
-**Conflicto detectado:** la regla "no almacenar información sensible en `localStorage`" choca con el comportamiento por defecto de `supabase-js`, que guarda la sesión (access y refresh token) en `localStorage`. En una SPA sin servidor propio no hay cookies `httpOnly` disponibles.
+**Conflicto resuelto (D-04 aprobada):** en una SPA pura sin BFF, `@supabase/supabase-js` guarda la sesión (`access_token` y `refresh_token`) en `localStorage` para mantener la sesión entre recargas y en modo PWA standalone. Se acepta ese almacenamiento exclusivamente para la sesión de Auth bajo [ADR-0009](ADR/0009-session-token-storage.md), documentando el **riesgo residual** (si hubiera una vulnerabilidad XSS exitosa, el script podría leer tokens vigentes hasta su expiración/rotación) y aplicando estas mitigaciones obligatorias:
 
-Opciones analizadas en [ADR-0009](ADR/0009-session-token-storage.md). **Recomendación:** mantener el almacenamiento por defecto de `supabase-js` **solo para la sesión de autenticación**, con estas mitigaciones:
-
-- CSP estricta sin `unsafe-inline` en scripts y sin scripts de terceros.
-- JWT de vida corta (propuesta: 15 minutos) y rotación de refresh token con detección de reutilización.
-- Cierre de sesión limpia sesión, caché de TanStack Query y cachés del service worker que pudieran contener datos.
+- CSP estricta sin `unsafe-inline` en scripts y sin scripts de terceros; prohibición de `dangerouslySetInnerHTML`.
+- JWT de vida corta (15 minutos) y rotación de refresh token con detección de reutilización.
+- Cierre de sesión y cambio de workspace limpian estado, abortan requests en vuelo y vacían por completo la caché de TanStack Query y cachés temporales que pudieran contener recursos autenticados.
 - "Cerrar sesión en todos los dispositivos" disponible para cada usuario.
-- **Ningún dato de negocio** en `localStorage`, `sessionStorage` ni IndexedDB. Solo preferencias no sensibles (tema, estado de la barra lateral).
+- **Ningún dato de negocio** (clientes, vehículos, turnos, caja, permisos) en `localStorage`, `sessionStorage` ni IndexedDB. Solo preferencias no sensibles (tema, estado de la barra lateral).
 
-Alternativa si PRAGMA no acepta el riesgo: un BFF (backend-for-frontend) que maneje la sesión con cookies `httpOnly`. Agrega un servidor que hoy no existe en la arquitectura. Decisión pendiente D-04.
+> Si en el futuro el riesgo residual dejara de ser aceptable, la alternativa documentada es incorporar un BFF con cookies `httpOnly`.
 
 ## 5. Autorización
 
@@ -80,9 +78,9 @@ Se agrega un script `scripts/check-env.mjs` (Fase 1) que falla el build si detec
 
 ## 9. Auditoría
 
-Se auditan como mínimo: membresías, roles, permisos, invitaciones, configuración del workspace, suspensiones, planes y overrides, acciones de SUPERADMIN, cobros, anulaciones, devoluciones, egresos, movimientos internos, apertura y cierre de caja (con diferencia), cancelaciones de turnos, cambios de precio, archivo y anonimización de clientes.
+Se auditan como mínimo: membresías, roles, permisos, invitaciones, configuración del workspace, suspensiones, planes y overrides, acciones de SUPERADMIN, cobros, anulaciones, devoluciones, egresos, movimientos internos, apertura y cierre de caja (con diferencia), cancelaciones de turnos, cambios de precio, archivo, exportación de workspace suspendido y anonimización de clientes.
 
-Cada registro guarda actor, si actuó como SUPERADMIN, acción, entidad, estado anterior y posterior (sin datos sensibles innecesarios), workspace y fecha. `audit_logs` no admite modificaciones ni borrados.
+Cada registro guarda actor, si actuó como SUPERADMIN, acción, entidad, estado anterior y posterior (**evitando acumular datos personales innecesarios, credenciales, tokens o información sensible dentro de los logs**), workspace y fecha. `audit_logs` no admite modificaciones ni borrados desde la app; su retención se gobierna mediante una **política de retención configurable a nivel de plataforma** (**D-10 aprobada**, valores definitivos a cerrar antes de producción).
 
 ## 10. Privacidad (Ley 25.326)
 

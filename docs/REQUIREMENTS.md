@@ -42,8 +42,9 @@ Cada requisito tiene un identificador estable para trazarlo con pruebas y fases.
 | NFR-SEC-09 | Invitaciones con token aleatorio, almacenado como hash, de un solo uso, con vencimiento y atadas al correo. | M |
 | NFR-SEC-10 | Storage aislado por carpeta de workspace con políticas RLS. | M |
 | NFR-SEC-11 | Revocar un miembro corta su acceso a datos de inmediato. | M |
-| NFR-SEC-12 | SUPERADMIN requiere MFA (propuesta, decisión D-07). | S |
+| NFR-SEC-12 | SUPERADMIN requiere MFA obligatorio validado también en backend (`aal2`, D-07 aprobada). | M |
 | NFR-SEC-13 | Cumplimiento de la Ley 25.326 de Protección de Datos Personales: anonimización de clientes a pedido sin romper registros financieros. | M |
+| NFR-SEC-14 | Un workspace suspendido bloquea operaciones comerciales, pero su Owner conserva acceso seguro para exportar sus propios datos (D-06 aprobada). | M |
 
 ### Calidad, rendimiento y experiencia
 

@@ -28,20 +28,24 @@ Configurado desde `vite-plugin-pwa` siguiendo [`brand/identity/brand-guidelines.
 | `orientation` | `any` (escritorio, tablet y móvil) |
 | `icons` | `192x192` (`any`), `512x512` (`any`), `512x512` (`maskable`), más `apple-touch-icon` `180x180` |
 
-> Nota sobre el nombre: en el documento de requerimientos aparece "LAVORA" en la sección 8; en la documentación de marca (`/brand`) y el resto del proyecto el producto es **Boxik**. Queda registrado como decisión pendiente **D-02** en [PHASE_0_REPORT.md](phases/PHASE_0_REPORT.md).
+### Panel SUPERADMIN (aislamiento real del Service Worker)
 
-### Panel SUPERADMIN
+La entrada `platform.html` (panel SUPERADMIN) **no** se registra como PWA ni queda bajo el control del Service Worker:
 
-La entrada `platform.html` (panel SUPERADMIN) **no** se registra como PWA instalable para clientes finales; el Service Worker atiende únicamente la aplicación operativa (`index.html`).
+1. `platform.html` no incluye `<link rel="manifest">` ni llama al registro del SW (el registro manual ocurre únicamente en `src/app/main.tsx`).
+2. Los bundles de `platform.html` se emiten con prefijo propio (`platform-*`) y se excluyen en `workbox.globIgnores` (`['**/platform*', 'platform.html', '**/*.map']`) para que nunca formen parte del precache.
+3. `workbox.navigateFallbackDenylist` incluye `/^\/platform/` y `runtimeCaching` aplica `NetworkOnly` explícito sobre `/\/platform/`.
 
 ## 3. Estrategia de Service Worker (Workbox)
 
 - **Modo:** `registerType: 'prompt'` (actualización controlada por el usuario, nunca recarga inesperada en medio de un cobro o turno).
-- **Precache:** `globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}']` excluyendo `platform.html` y sourcemaps.
+- **Registro:** manual (`injectRegister: false`) exclusivamente desde `src/app/main.tsx`.
+- **Precache:** `globPatterns: ['**/*.{js,css,svg,png,ico,woff2}', 'index.html']` con `globIgnores: ['**/platform*', 'platform.html', '**/*.map']`.
 - **Runtime caching:**
   - Endpoints de Supabase (`/rest/v1/`, `/auth/v1/`, `/storage/v1/`, `/functions/v1/`): **`NetworkOnly`**.
+  - Rutas del panel SUPERADMIN (`/platform`, `/platform.html`): **`NetworkOnly`**.
   - Imágenes estáticas públicas de marca (`/icons/`, `/logo/`): `CacheFirst` con expiración acotada.
-  - Navegación SPA: `navigateFallback: '/index.html'` con `navigateFallbackDenylist: [/^\/platform/, /^\/rest/, /^\/auth/, /^\/storage/, /^\/functions/]`.
+  - Navegación SPA: `navigateFallback: '/index.html'` con `navigateFallbackDenylist: [/^\/platform/, /^\/rest\//, /^\/auth\//, /^\/storage\//, /^\/functions\//]`.
 
 ## 4. Ciclo de actualización controlada
 

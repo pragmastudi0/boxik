@@ -1,6 +1,6 @@
 # ADR-0009: Almacenamiento de tokens de sesión en SPA (`supabase-js` vs BFF)
 
-- **Estado:** Propuesto (pendiente de aprobación en **D-04**)
+- **Estado:** Aceptado (**D-04 aprobada**)
 - **Fecha:** 2026-12-02
 
 ## Contexto
@@ -29,4 +29,4 @@ Por defecto, `@supabase/supabase-js` en una SPA almacena la sesión de Supabase 
 ## Consecuencias
 
 - **Positivas:** mantiene arquitectura limpia SPA + Supabase, experiencia PWA fluida y cero datos de negocio en disco.
-- **Negativas / riesgos:** ante una eventual vulnerabilidad XSS, un token en `localStorage` podría leerse hasta su expiración. Requiere disciplina estricta de CSP y auditoría XSS en cada fase, o aprobar el BFF si el nivel de riesgo no es aceptado.
+- **Negativas / riesgos (riesgo residual documentado):** en una SPA sin cookies `httpOnly`, si llegara a existir una vulnerabilidad XSS exitosa, el script atacante podría leer tokens de sesión vigentes en `localStorage` hasta su expiración/rotación. Este riesgo residual queda explícitamente aceptado bajo las mitigaciones obligatorias anteriores y la ausencia de información de negocio en almacenamiento persistente; ante una necesidad futura de eliminar incluso este riesgo residual, el camino documentado es agregar un BFF con cookies `httpOnly`.

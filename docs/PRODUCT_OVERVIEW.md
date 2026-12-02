@@ -84,4 +84,4 @@ Cada empresa debe sentir que usa su propio sistema, aunque todas compartan la mi
 
 ## 8. Nombre del producto
 
-El producto se llama **Boxik** (ver `brand/brand-decision.md`). El pedido de la Fase 0 menciona "LAVORA" en la sección PWA y deja el nombre del proyecto en blanco en el título. Se asume **Boxik** como nombre definitivo hasta que PRAGMA indique lo contrario (decisión pendiente D-02 en el [informe de Fase 0](phases/PHASE_0_REPORT.md)).
+El producto se llama **Boxik** (ver [`brand/brand-decision.md`](../brand/brand-decision.md)), aprobado como nombre definitivo en **D-02**.
