@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Boxik — SaaS multi-workspace para lavaderos de vehículos
 
-## Getting Started
+**Tu lavadero, box por box.** Plataforma de PRAGMA Studio diseñada para administrar múltiples organizaciones y lavaderos de forma aislada sobre una infraestructura compartida.
 
-First, run the development server:
+> **Estado:** FASE 1 (Fundación local y PWA). Documentación técnica completa en [`/docs`](docs/README.md).
+
+## Stack tecnológico
+
+- **Frontend:** React + Vite + TypeScript estricto + Tailwind CSS + `shadcn/ui`
+- **Datos y estado:** Supabase (`@supabase/supabase-js`) + TanStack Query + React Hook Form + Zod
+- **PWA:** `vite-plugin-pwa` (Workbox, `NetworkOnly` para endpoints de API, actualizaciones controladas)
+- **Testing:** Vitest + React Testing Library + pgTAP (`supabase test db`) + Playwright
+
+## Desarrollo local
+
+Seguí la guía paso a paso en [docs/LOCAL_DEVELOPMENT.md](docs/LOCAL_DEVELOPMENT.md):
 
 ```bash
+npm ci
+supabase start
+cp .env.example .env.local
+supabase db reset
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts principales
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Comando | Descripción |
+|---|---|
+| `npm run dev` | Servidor de desarrollo Vite |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript (`tsc --noEmit`) |
+| `npm test` | Pruebas unitarias (Vitest) |
+| `npm run test:db` | Pruebas SQL/RLS con pgTAP (`supabase test db`) |
+| `npm run test:e2e` | Pruebas E2E, PWA y responsive (Playwright) |
+| `npm run build` | Verificación de env + build de producción |

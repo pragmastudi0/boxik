@@ -4,6 +4,18 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Fase 1 — Fundación local y PWA (2026-12-02)
+
+#### Agregado
+- Proyecto limpio sobre **Vite `8.4.1` + React `19.3.1` + TypeScript `6.0.3` (`strict: true`) + Tailwind CSS `4.3.5`** con dependencias fijadas (`--save-exact`) y prototipo previo de Next.js archivado en Git (`archive/nextjs-prototype`).
+- Dos entrypoints separados: `index.html` (app operativa PWA) y `platform.html` (base para panel SUPERADMIN, excluida de manifest y Service Worker mediante `stripPlatformManifestPlugin`).
+- Sistema visual Boxik en `src/styles/tokens.css`, `src/styles/globals.css` (fuentes autoalojadas `Archivo` e `IBM Plex Mono`), primitivas UI (`src/shared/ui/*`), componentes de shell (`AppShell`, `BoxikIcons`, `ConnectivityBanner`, `PwaUpdateBanner`, `ConfirmDialog`, `EmptyState`, `ErrorState`, `LoadingSkeleton`, `StatusChip`).
+- Utilidades base y seguridad cliente: `env.ts` + `scripts/check-env.mjs`, `supabase.ts`, `query-client.ts` (`workspaceQueryKey`, `resetWorkspaceCache`, `WorkspaceSessionGuard`), `money.ts`, `plate.ts`, `phone.ts`, `color.ts`, `errors.ts`.
+- PWA con `vite-plugin-pwa` (`registerType: 'prompt'`, `NetworkOnly` para endpoints Supabase y `/platform/`, indicador offline y bloqueo de envíos sin red).
+- Supabase CLI local (`supabase/config.toml` en rango `54420–54429`, `enable_signup = false`, `jwt_expiry = 900`, MFA TOTP habilitado), migración `20261202000001_foundation_extensions_and_private_schema.sql`, `seed.sql` base y suite pgTAP `supabase/tests/00_foundation.test.sql`.
+- Suites iniciales en Vitest + RTL (`8` archivos), pgTAP (`12` aserciones base) y Playwright PWA/responsive (`6` pruebas en `1440x900`, `1024x768`, `390x844` claro/oscuro).
+- Informe de cierre en `/docs/phases/PHASE_1_REPORT.md` y actualización de `/docs/LOCAL_DEVELOPMENT.md`.
+
 ### Fase 0 — Discovery y arquitectura (2026-12-02)
 
 #### Agregado

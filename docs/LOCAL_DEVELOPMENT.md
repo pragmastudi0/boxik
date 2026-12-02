@@ -12,24 +12,34 @@ Guía para levantar y operar Boxik completamente en local (Fases 1 a 9). **Nunca
 | Supabase CLI | 2.x estable | PostgreSQL, Auth, Storage, Studio, Mailpit y pgTAP locales |
 | Git | 2.40+ | Control de versiones local |
 
-### Estado del entorno detectado en Fase 0 {#estado-del-entorno-detectado}
+### Estado del entorno local {#estado-del-entorno-detectado}
 
-Durante el relevamiento inicial del equipo se observó:
-1. Node.js `v22.21.1`, npm `11.9.0`, Docker `29.8.1` y `supabase` CLI están instalados.
-2. En el entorno de ejecución automatizado (sandbox) el acceso al socket `/var/run/docker.sock` y a `/Users/gaspar/.supabase` devolvió restricción de permisos (`operation not permitted` / `permission denied`). Para ejecutar `supabase start`, `supabase db reset` y `supabase test db` en la Fase 1 será necesario tener Docker corriendo y autorizar los comandos que interactúen con el daemon local de Docker.
+El desarrollo corre 100% en local sobre macOS con Docker Desktop (`29.8.1`), Node.js `v22.21.1`, npm `11.9.0` y Supabase CLI `2.113.0`. En entornos con sandbox restringido, los comandos que acceden al daemon Docker (`/var/run/docker.sock`), `~/.supabase`, compiladores/runners de Vite/Vitest o servidores HTTP locales (`vite preview` / Playwright) requieren permisos elevados fuera del sandbox.
 
 ## 2. Versiones exactas del proyecto {#versiones}
 
-> Se completará automáticamente al cerrar la Fase 1 con las versiones exactas fijadas en `package.json` y `supabase/config.toml`.
+Versiones exactas fijadas con `--save-exact` en `package.json`, `package-lock.json` y `supabase/config.toml`:
 
 | Componente | Versión exacta |
 |---|---|
-| React / React DOM | *Pendiente Fase 1* |
-| Vite | *Pendiente Fase 1* |
-| TypeScript | *Pendiente Fase 1* |
-| Tailwind CSS | *Pendiente Fase 1* |
-| `@supabase/supabase-js` | *Pendiente Fase 1* |
-| PostgreSQL (imagen Supabase) | *Pendiente Fase 1* |
+| React / React DOM | `19.3.1` |
+| Vite / `@vitejs/plugin-react` | `8.4.1` / `6.3.1` |
+| TypeScript | `6.0.3` (`strict: true`) |
+| Tailwind CSS / `@tailwindcss/vite` | `4.3.5` |
+| `@supabase/supabase-js` | `2.120.0` |
+| `@tanstack/react-query` | `5.108.4` |
+| `react-router` | `7.18.7` |
+| `react-hook-form` / `@hookform/resolvers` | `7.92.0` / `7.0.10` |
+| `zod` | `4.6.7` |
+| `recharts` | `3.11.3` |
+| `date-fns` / `@date-fns/tz` | `4.4.0` / `1.5.0` |
+| `libphonenumber-js` | `1.13.17` |
+| `sonner` | `2.0.8` |
+| `vite-plugin-pwa` / `workbox-window` | `2.0.0` / `7.4.1` |
+| Vitest / `@testing-library/react` | `5.1.2` / `16.3.3` |
+| `@playwright/test` | `1.65.2` |
+| ESLint / Prettier | `10.16.0` / `3.10.1` |
+| PostgreSQL (imagen Supabase local) | `17` (`supabase` CLI `2.113.0`) |
 
 ## 3. Puesta en marcha (a partir de Fase 1)
 
@@ -55,12 +65,15 @@ npm run dev
 
 ### Servicios locales de Supabase
 
-| Servicio | URL por defecto | Uso |
+Para evitar colisiones de puertos con otros stacks locales de Docker/Supabase en la máquina (p. ej. rangos `5432x` y `5452x`), `supabase/config.toml` asigna a Boxik el rango dedicado `54420–54429`:
+
+| Servicio | URL / Puerto en Boxik | Uso |
 |---|---|---|
-| API Gateway (PostgREST / Auth / Storage) | `http://127.0.0.1:54321` | `VITE_SUPABASE_URL` |
-| PostgreSQL | `postgresql://postgres:postgres@127.0.0.1:54322/postgres` | Migraciones y pgTAP |
-| Supabase Studio | `http://127.0.0.1:54323` | Inspección visual de tablas y políticas |
-| Mailpit (Inbucket) | `http://127.0.0.1:54324` | Correos locales de confirmación e invitación |
+| API Gateway (PostgREST / Auth / Storage) | `http://127.0.0.1:54421` | `VITE_SUPABASE_URL` |
+| PostgreSQL | `postgresql://postgres:postgres@127.0.0.1:54422/postgres` | Migraciones y pgTAP (shadow: `54420`, pooler: `54429`) |
+| Supabase Studio | `http://127.0.0.1:54423` | Inspección visual de tablas y políticas |
+| Mailpit (Inbucket) | `http://127.0.0.1:54424` | Correos locales de confirmación e invitación |
+| Analytics / Edge Inspector | `54427` / `8084` | Telemetría local e inspector Edge |
 
 ## 4. Flujo de migraciones y seed
 
@@ -106,7 +119,7 @@ Todos los usuarios de prueba usan correos `*.test.local` capturados por Mailpit 
 | Error de conexión a Docker | Docker Desktop detenido | Iniciar Docker Desktop y verificar `docker info` |
 | Tipos TS desincronizados | Se agregó una migración sin regenerar tipos | Ejecutar `supabase db reset && npm run db:types` |
 | Service Worker sirve versión vieja en dev | Caché previa de pruebas de preview | En DevTools → Application → Service Workers → Unregister y Clear site data |
-| Correos de invitación no llegan | En local los correos no salen a internet | Abrir Mailpit en `http://127.0.0.1:54324` |
+| Correos de invitación no llegan | En local los correos no salen a internet | Abrir Mailpit en `http://127.0.0.1:54424` |
 
 ## 7. Administración de workspaces en local
 

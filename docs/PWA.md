@@ -32,7 +32,7 @@ Configurado desde `vite-plugin-pwa` siguiendo [`brand/identity/brand-guidelines.
 
 La entrada `platform.html` (panel SUPERADMIN) **no** se registra como PWA ni queda bajo el control del Service Worker:
 
-1. `platform.html` no incluye `<link rel="manifest">` ni llama al registro del SW (el registro manual ocurre únicamente en `src/app/main.tsx`).
+1. `platform.html` no incluye `<link rel="manifest">` ni llama al registro del SW (el registro manual ocurre únicamente en `src/app/main.tsx`, y en build el plugin `stripPlatformManifestPlugin` de `vite.config.ts` elimina cualquier `<link rel="manifest">` que `vite-plugin-pwa` inyecte en múltiples entrypoints).
 2. Los bundles de `platform.html` se emiten con prefijo propio (`platform-*`) y se excluyen en `workbox.globIgnores` (`['**/platform*', 'platform.html', '**/*.map']`) para que nunca formen parte del precache.
 3. `workbox.navigateFallbackDenylist` incluye `/^\/platform/` y `runtimeCaching` aplica `NetworkOnly` explícito sobre `/\/platform/`.
 
