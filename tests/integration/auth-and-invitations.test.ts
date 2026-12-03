@@ -64,13 +64,13 @@ describe("autenticación, invitaciones, Mailpit, MFA SUPERADMIN y bundles", () =
     expect(msg.Subject.length).toBeGreaterThan(0);
   });
 
-  it("Edge Function invite-user valida permisos del caller y soporta usuarios existentes y nuevos", async () => {
+  it("Edge Function boxik-invite-user valida permisos del caller y soporta usuarios existentes y nuevos", async () => {
     const { client: ownerA } = await signInAs("owner.a@test.local");
     const { client: operA } = await signInAs("oper.a@test.local");
     const { client: ownerB } = await signInAs("owner.b@test.local");
 
     // 1. Sin autorización (Operator o tenant B) es rechazado
-    const unauthorizedRes = await operA.functions.invoke("invite-user", {
+    const unauthorizedRes = await operA.functions.invoke("boxik-invite-user", {
       body: {
         action: "workspace_invite",
         workspace_id: WS_A_ID,
@@ -80,7 +80,7 @@ describe("autenticación, invitaciones, Mailpit, MFA SUPERADMIN y bundles", () =
     });
     expect(unauthorizedRes.error).not.toBeNull();
 
-    const crossTenantRes = await ownerB.functions.invoke("invite-user", {
+    const crossTenantRes = await ownerB.functions.invoke("boxik-invite-user", {
       body: {
         action: "workspace_invite",
         workspace_id: WS_A_ID,
@@ -97,7 +97,7 @@ describe("autenticación, invitaciones, Mailpit, MFA SUPERADMIN y bundles", () =
       invitation_id: string;
       existing_user: boolean;
       invite_path: string;
-    }>("invite-user", {
+    }>("boxik-invite-user", {
       body: {
         action: "workspace_invite",
         workspace_id: WS_A_ID,
@@ -159,7 +159,7 @@ describe("autenticación, invitaciones, Mailpit, MFA SUPERADMIN y bundles", () =
       invitation_id: string;
       existing_user: boolean;
       invite_path: string;
-    }>("invite-user", {
+    }>("boxik-invite-user", {
       body: {
         action: "workspace_invite",
         workspace_id: WS_A_ID,
@@ -251,7 +251,7 @@ describe("autenticación, invitaciones, Mailpit, MFA SUPERADMIN y bundles", () =
       ok: boolean;
       organization_id: string;
       workspace_id: string;
-    }>("invite-user", {
+    }>("boxik-invite-user", {
       body: {
         action: "platform_create_workspace",
         organization_display_name: "Org Idempotente Test",
@@ -267,7 +267,7 @@ describe("autenticación, invitaciones, Mailpit, MFA SUPERADMIN y bundles", () =
       ok: boolean;
       organization_id: string;
       workspace_id: string;
-    }>("invite-user", {
+    }>("boxik-invite-user", {
       body: {
         action: "platform_create_workspace",
         organization_display_name: "Org Idempotente Test",

@@ -40,7 +40,7 @@ Configurar en el proveedor de hosting estático:
 
 **Desactivada y sin programar.** Para activarla hacen falta la aprobación de PRAGMA y las políticas de conservación definidas. Pasos, en orden:
 
-1. Revisar la clasificación en `private.audit_action_policies` y cargar las retenciones por incidentes (`platform_set_audit_hold`).
+1. Revisar la clasificación en `boxik_private.audit_action_policies` y cargar las retenciones por incidentes (`platform_set_audit_hold`).
 2. Revisar la simulación en la consola SUPERADMIN (`platform_audit_retention_preview`). No borra nada.
 3. Hacer un backup verificado.
 4. Activar con `platform_set_audit_purge_enabled(true)` (SUPERADMIN con MFA).
@@ -49,7 +49,18 @@ Configurar en el proveedor de hosting estático:
 ```sql
 create extension if not exists pg_cron;
 select cron.schedule('boxik-audit-retention', '*/10 3-4 * * *',
-  $$select private.run_audit_retention('schedule', 1000)$$);
+  $$select boxik_private.run_audit_retention('schedule', 1000)$$);
 ```
 
-Cada llamada borra un lote (máximo 5000) y registra fecha, resultado y cantidad en `private.audit_retention_runs`. Para frenarla: `platform_set_audit_purge_enabled(false)`.
+Cada llamada borra un lote (máximo 5000) y registra fecha, resultado y cantidad en `boxik_private.audit_retention_runs`. Para frenarla: `platform_set_audit_purge_enabled(false)`.
+
+## 6. Instalación en el proyecto compartido (ADR-0014)
+
+1. Backup de la base completa, verificado.
+2. Comprobar que se pueden crear usuarios: cualquier trigger roto en `auth.users` bloquea las invitaciones.
+3. Ejecutar `supabase/shared-project/boxik_baseline.sql` una sola vez. Es una transacción: si falla, no queda nada.
+4. En **Settings → API → Exposed schemas**, agregar `boxik`. **No** exponer `boxik_private`.
+5. Acordar con la otra aplicación los ajustes comunes de Auth: registro cerrado, duración de sesión, MFA, SMTP y URL de retorno.
+6. Desplegar la Edge Function `boxik-invite-user`.
+
+No usar `supabase db push` con las migraciones anteriores a `20261203000014` contra ese proyecto. **Nunca** aplicar `seed.sql`.

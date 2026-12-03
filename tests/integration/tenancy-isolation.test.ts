@@ -70,12 +70,12 @@ describe("aislamiento multi-workspace, RBAC y seguridad en Supabase local", () =
     const forbiddenPathB = `${WS_B_ID}/logo/hack-b.png`;
 
     const uploadA = await ownerA.storage
-      .from("workspace-assets")
+      .from("boxik-workspace-assets")
       .upload(okPath, sampleBlob, { upsert: true, contentType: "image/png" });
     expect(uploadA.error).toBeNull();
 
     const uploadBByA = await ownerA.storage
-      .from("workspace-assets")
+      .from("boxik-workspace-assets")
       .upload(forbiddenPathB, sampleBlob, {
         upsert: true,
         contentType: "image/png",
@@ -83,11 +83,11 @@ describe("aislamiento multi-workspace, RBAC y seguridad en Supabase local", () =
     expect(uploadBByA.error).not.toBeNull();
 
     const readAByB = await ownerB.storage
-      .from("workspace-assets")
+      .from("boxik-workspace-assets")
       .download(okPath);
     expect(readAByB.error).not.toBeNull();
 
-    await ownerA.storage.from("workspace-assets").remove([okPath]);
+    await ownerA.storage.from("boxik-workspace-assets").remove([okPath]);
   });
 
   it("aislamiento vertical y anti-escalamiento en postgREST + RPC", async () => {

@@ -51,7 +51,11 @@ async function deliverInviteEmail(params: {
   workspaceName: string;
   roleName: string;
   appOrigin: string;
-}): Promise<{ existingUser: boolean; emailDispatched: boolean; invitePath: string }> {
+}): Promise<{
+  existingUser: boolean;
+  emailDispatched: boolean;
+  invitePath: string;
+}> {
   const {
     adminClient,
     supabaseUrl,
@@ -81,14 +85,16 @@ async function deliverInviteEmail(params: {
 
   if (!existing) {
     const redirectTo = `${cleanOrigin}${invitePath}?mode=activate`;
-    const { error: inviteErr } =
-      await adminClient.auth.admin.inviteUserByEmail(email, {
+    const { error: inviteErr } = await adminClient.auth.admin.inviteUserByEmail(
+      email,
+      {
         redirectTo,
         data: {
           invited_workspace: workspaceName,
           invited_role: roleName,
         },
-      });
+      },
+    );
 
     if (inviteErr) {
       throw new Error(`auth_invite_failed: ${inviteErr.message}`);
@@ -148,6 +154,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const userClient = createClient(supabaseUrl, anonKey, {
+      db: { schema: "boxik" },
       global: { headers: { Authorization: authHeader } },
       auth: { autoRefreshToken: false, persistSession: false },
     });
@@ -158,6 +165,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const adminClient = createClient(supabaseUrl, serviceRoleKey, {
+      db: { schema: "boxik" },
       auth: { autoRefreshToken: false, persistSession: false },
     });
 

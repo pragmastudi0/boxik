@@ -43,7 +43,7 @@ La disciplina que hace segura la alternativa elegida está en la sección 3. Ver
 |---|---|---|
 | 1 | **Toda tabla de negocio tiene `workspace_id uuid not null`** | Filas huérfanas o sin dueño |
 | 2 | **RLS habilitado y forzado** en todas las tablas del esquema `public` | Lecturas/escrituras sin política |
-| 3 | **Políticas basadas en membresía activa y permiso**, resueltas en cada consulta (`private.workspaces_with_permission(...)`) | Acceso de usuarios revocados o de otros tenants |
+| 3 | **Políticas basadas en membresía activa y permiso**, resueltas en cada consulta (`boxik_private.workspaces_with_permission(...)`) | Acceso de usuarios revocados o de otros tenants |
 | 4 | **Estado del workspace** dentro de la misma verificación (suspendido = sin acceso) | Uso de espacios suspendidos |
 | 5 | **FK compuestas** `(workspace_id, x_id) → x(workspace_id, id)` | Vincular un vehículo de A con un cliente de B aun conociendo el UUID |
 | 6 | **`workspace_id` inmutable** (trigger + privilegio de columna revocado) | Mover datos a otro tenant con un `UPDATE` |

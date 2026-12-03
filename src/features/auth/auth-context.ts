@@ -3,7 +3,7 @@ import type { Session, User } from "@supabase/supabase-js";
 import type { Database } from "@/shared/types/database";
 
 export type UserProfileRow =
-  Database["public"]["Tables"]["user_profiles"]["Row"];
+  Database["boxik"]["Tables"]["user_profiles"]["Row"];
 
 export interface AuthContextValue {
   session: Session | null;

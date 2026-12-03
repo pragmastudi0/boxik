@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { workspaceQueryKey } from "@/shared/lib/query-client";
 import { getSupabaseClient } from "@/shared/lib/supabase";
 
-const BUCKET = "workspace-assets";
+const BUCKET = "boxik-workspace-assets";
 const SIGNED_URL_SECONDS = 60 * 60;
 
 /** URL firmada del logo (bucket privado). Devuelve null si no hay logo. */
