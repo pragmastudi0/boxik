@@ -40,6 +40,7 @@ export function AppShell({
   workspaceTitle,
   workspaceSubtitle,
   workspaceInitials,
+  workspaceLogoUrl,
   homePath = "/",
   navGroups,
   theme,
@@ -54,6 +55,7 @@ export function AppShell({
   workspaceTitle: string;
   workspaceSubtitle: string;
   workspaceInitials: string;
+  workspaceLogoUrl?: string | null;
   homePath?: string;
   navGroups: ShellNavGroup[];
   theme: BoxikTheme;
@@ -161,7 +163,15 @@ export function AppShell({
                   color: "var(--marca-espacio-texto)",
                 }}
               >
-                {workspaceInitials}
+                {workspaceLogoUrl ? (
+                  <img
+                    src={workspaceLogoUrl}
+                    alt=""
+                    className="h-full w-full rounded-[inherit] object-contain"
+                  />
+                ) : (
+                  workspaceInitials
+                )}
               </div>
               {isExpanded && (
                 <div className="min-w-0">
@@ -376,7 +386,15 @@ export function AppShell({
                 color: "var(--marca-espacio-texto)",
               }}
             >
-              {workspaceInitials}
+              {workspaceLogoUrl ? (
+                <img
+                  src={workspaceLogoUrl}
+                  alt=""
+                  className="h-full w-full rounded-[inherit] object-contain"
+                />
+              ) : (
+                workspaceInitials
+              )}
             </div>
             <div className="min-w-0">
               <div className="text-[14px] font-semibold truncate">

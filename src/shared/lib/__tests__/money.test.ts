@@ -25,6 +25,9 @@ describe("money helpers", () => {
   it("parsea entradas de usuario en formato AR o punto decimal", () => {
     expect(parseUserMoneyInput("18.500,50")).toBe(1850050);
     expect(parseUserMoneyInput("$ 22000")).toBe(2200000);
+    expect(parseUserMoneyInput("12.500")).toBe(1250000);
+    expect(parseUserMoneyInput("1.250.000")).toBe(125000000);
+    expect(parseUserMoneyInput("12500.50")).toBe(1250050);
     expect(parseUserMoneyInput("abc")).toBeNull();
   });
 });

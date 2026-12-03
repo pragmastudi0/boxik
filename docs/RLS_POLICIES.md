@@ -1,6 +1,6 @@
 # Políticas de Row Level Security — Boxik
 
-> **Estado de implementación:** Las políticas de plataforma e identidad, funciones auxiliares de `private` (`workspaces_with_permission`, `has_permission`, `assert_permission`, `feature_enabled`, `is_platform_admin` con `aal2` D-07, `actor_has_owner_role`, `role_permissions_subset_of_actor`, `actor_dominates_member`, `lock_active_owners`, `write_audit_log`), bucket privado `workspace-assets` y las 25 RPC de Fase 2 ya están aplicados y validados con pgTAP + pruebas reales de integración (`20261202000002`–`20261202000006`).
+> **Estado:** implementado en todas las fases. Las 43 tablas de `public` tienen RLS habilitado y forzado (76 políticas), verificado por pgTAP. Los bloques SQL son plantillas ilustrativas; el texto vigente está en `supabase/migrations/`.
 
 ## 1. Principios
 
@@ -75,7 +75,7 @@ as $$
     select 1 from public.platform_admins pa
     where pa.user_id = (select auth.uid()) and pa.revoked_at is null
   )
-  -- Si se aprueba D-07 (MFA obligatorio para SUPERADMIN):
+  -- D-07 (aprobada): MFA obligatorio para SUPERADMIN
   and coalesce((select auth.jwt() ->> 'aal'), 'aal1') = 'aal2'
 $$;
 ```
@@ -141,7 +141,7 @@ PostgreSQL combina con `OR` las políticas permisivas: quien tiene `agenda.read`
 
 ### 3.4 Tablas de solo inserción (auditoría)
 
-`audit_logs`: select para `audit.read` del workspace o para SUPERADMIN en eventos de plataforma; **nadie** puede actualizar ni borrar (ni siquiera vía RPC). Las inserciones las hacen triggers `SECURITY DEFINER`.
+`audit_logs`: select para `audit.read` del workspace o para SUPERADMIN en eventos de plataforma; **ningún rol de API** puede actualizar ni borrar; `service_role` tampoco tiene `UPDATE`, `DELETE` ni `TRUNCATE`. Hay dos excepciones, y los triggers las admiten solo si coinciden una marca de transacción y el dueño de la tabla (`private.privileged_op`): `anonymize_customer` reescribe `before`, `after` y `metadata` y deja `redacted_at` (D-14); `private.run_audit_retention` borra operativos vencidos (D-16). Las inserciones las hacen triggers `SECURITY DEFINER`.
 
 ### 3.5 Tablas de plataforma
 
@@ -149,13 +149,13 @@ PostgreSQL combina con `OR` las políticas permisivas: quien tiene `agenda.read`
 |---|---|---|
 | `organizations`, `organization_subscriptions`, `plans`, `plan_features`, `workspace_feature_overrides` | `private.is_platform_admin()` | RPC de plataforma (solo SUPERADMIN) |
 | `features`, `permissions` | `authenticated` (catálogo público para la UI) | Solo migraciones |
-| `workspaces` | SUPERADMIN, o miembro activo (`workspace.read`) — los miembros de un workspace suspendido solo leen `id`, `name`, `status` mediante la RPC `get_workspace_status` | RPC (`create_workspace`, `suspend_workspace`) y update de configuración con `workspace.settings.manage` restringido por columnas |
+| `workspaces` | SUPERADMIN, o miembro activo (`workspace.read`) — los miembros de un workspace suspendido solo leen `id`, `name`, `status` mediante la RPC `get_workspace_status` | RPC (`create_organization_with_workspace`, `suspend_workspace`) y update de configuración con `workspace.settings.manage` restringido por columnas |
 | `platform_admins` | El propio usuario (para saber si es SUPERADMIN) y SUPERADMIN | Solo RPC `grant_platform_admin` / `revoke_platform_admin` |
 | `user_profiles` | El propio usuario; miembros del mismo workspace leen nombre y avatar mediante la vista `workspace_member_profiles` | Solo el propio usuario (sin columnas sensibles) |
 
 ### 3.6 SUPERADMIN y datos de negocio
 
-**SUPERADMIN no tiene lectura directa de tablas de negocio de los workspaces** (clientes, finanzas, turnos). Las métricas globales se obtienen con RPC de agregación que devuelven solo conteos y totales (ej. workspaces activos, usuarios por workspace, turnos del mes). Un futuro "acceso de soporte" requerirá consentimiento del Owner, vencimiento y auditoría (decisión pendiente D-09).
+**SUPERADMIN no tiene lectura directa de tablas de negocio de los workspaces** (clientes, finanzas, turnos). Las métricas globales se obtienen con RPC de agregación que devuelven solo conteos y totales (ej. workspaces activos, usuarios por workspace, turnos del mes). Un futuro "acceso de soporte" requerirá consentimiento del Owner, vencimiento y auditoría (D-09 aprobada: solo agregados).
 
 ## 4. Storage
 
@@ -231,16 +231,17 @@ revoke execute on function public.void_payment(uuid, text) from public, anon;
 grant execute on function public.void_payment(uuid, text) to authenticated;
 ```
 
-Inventario previsto de RPC:
+Inventario de RPC expuestas a `authenticated`:
 
-| Fase | RPC |
+| Dominio | RPC |
 |---|---|
-| 2 | `create_organization_with_workspace`, `suspend_workspace`, `reactivate_workspace`, `set_workspace_plan`, `set_feature_override`, `grant_platform_admin`, `revoke_platform_admin`, `create_invitation`, `revoke_invitation`, `accept_invitation`, `change_member_role`, `revoke_member`, `transfer_ownership`, `leave_workspace`, `get_my_workspaces`, `get_my_permissions`, `get_workspace_status`, `platform_metrics` |
-| 3 | `create_appointment`, `update_appointment`, `reschedule_appointment`, `transition_appointment`, `cancel_appointment`, `check_availability`, `archive_customer`, `anonymize_customer`, `archive_vehicle` |
-| 4 | `assign_employee`, `unassign_employee`, `link_employee_to_member` |
-| 5 | `open_cash_session`, `close_cash_session`, `register_payment`, `register_refund`, `void_payment`, `register_expense`, `void_expense`, `register_cash_movement`, `void_cash_movement` |
-| 6 | `open_followup`, `log_followup_activity`, `update_followup_status`, `close_followup` |
-| 7 | `dashboard_summary`, `revenue_series`, `productivity_by_employee`, `customers_new_vs_returning` |
+| Plataforma (SUPERADMIN `aal2`) | `create_organization_with_workspace`, `suspend_workspace`, `reactivate_workspace`, `platform_save_plan`, `platform_assign_plan`, `platform_invite_owner`, `platform_list_workspaces`, `platform_metrics`, `platform_operational_summary`, `platform_update_audit_retention`, `platform_audit_retention_preview`, `platform_run_audit_retention`, `platform_set_audit_purge_enabled`, `platform_set_audit_hold`, `platform_release_audit_hold`, `grant_platform_admin`, `revoke_platform_admin`, `get_my_platform_status` |
+| Identidad y equipo | `create_invitation`, `revoke_invitation`, `accept_invitation`, `get_invitation_preview`, `list_workspace_members`, `change_member_role`, `revoke_member`, `reactivate_member`, `transfer_ownership`, `leave_workspace`, `create_custom_role`, `update_custom_role_permissions`, `get_my_workspaces`, `get_my_permissions`, `get_workspace_status`, `export_suspended_workspace_data` |
+| Clientes, vehículos y agenda | `archive_customer`, `anonymize_customer`, `archive_vehicle`, `transfer_vehicle_owner`, `create_appointment`, `update_appointment_details`, `reschedule_appointment`, `transition_appointment`, `cancel_appointment`, `check_availability` |
+| Empleados | `assign_employee`, `unassign_employee`, `link_employee_to_member`, `get_my_assigned_jobs`, `productivity_by_employee` |
+| Finanzas | `open_cash_session`, `close_cash_session`, `register_payment`, `register_refund`, `void_payment`, `register_expense`, `void_expense`, `register_cash_movement`, `void_cash_movement`, `register_correction`, `finance_report`, `finance_inconsistencies` |
+| CRM | `crm_segmented_customers`, `crm_loyalty_metrics`, `open_followup`, `log_followup_activity`, `set_followup_next_action`, `update_followup_status` |
+| Dashboard | `dashboard_summary`, `revenue_series` |
 
 ## 6. Matriz de verificación
 

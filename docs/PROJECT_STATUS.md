@@ -1,0 +1,151 @@
+# Estado del proyecto — Boxik
+
+Fecha: 2026-12-03. Es el único informe de estado vigente. Los de `phases/` son históricos.
+
+## 1. Estado real
+
+**La versión 1 está implementada en local y sus suites pasan. No está lista para producción** hasta completar la [sección 9](#9-requisitos-para-producción) y resolver los [pendientes](#8-decisiones).
+
+- Los informes de las fases 0–9 daban todo por terminado. Al contrastarlos con el código aparecieron funciones faltantes y errores; los del alcance original se resolvieron en esta sesión.
+- Los cambios están en la rama `feat/cierre-v1-decisiones-d11-d16`, a integrar por PR sobre `main` (`cf88974`).
+- Las migraciones `20261203000006` a `20261203000012` se aplicaron a la base local de forma incremental, sin reset y sin cambios en la cantidad de registros ni en los importes.
+
+## 2. Inventario de módulos
+
+| Módulo | Ruta | Estado |
+|---|---|---|
+| Acceso, perfil y selector de espacios | `/login`, `/perfil`, `/espacios` | COMPLETO |
+| Panel | `/w/:slug` | COMPLETO |
+| Agenda | `/agenda` | COMPLETO |
+| Mis trabajos (Operador) | `/trabajos` | COMPLETO |
+| Clientes · Vehículos · Servicios | `/clientes`, `/vehiculos`, `/servicios` | COMPLETO |
+| Caja y finanzas | `/caja` | COMPLETO |
+| CRM y WhatsApp manual | `/crm` | COMPLETO |
+| Personal · Equipo y roles | `/personal`, `/equipo` | COMPLETO |
+| Configuración | `/configuracion` | COMPLETO |
+| Auditoría | `/auditoria` | COMPLETO; limpieza por retención implementada y desactivada (D-16) |
+| Consola SUPERADMIN | `/platform.html` | COMPLETO |
+| PWA | — | Implementada; falta verificar en dispositivos físicos |
+
+## 3. Matriz de cumplimiento
+
+Requisitos de [REQUIREMENTS.md](REQUIREMENTS.md).
+
+| Grupo | Estado | Observación |
+|---|---|---|
+| FR-PLT-01 a 10 | COMPLETO | FR-PLT-09: usuarios por workspace como cantidad, sin datos personales (D-09) |
+| FR-CLI-01 a 05 | COMPLETO | Anonimización integral (D-14) |
+| FR-VEH-01 a 05 | COMPLETO | |
+| FR-SRV-01 a 05 | COMPLETO | |
+| FR-AGD-01 a 07 | COMPLETO | Fuera de horario: excepción autorizada (D-11) |
+| FR-EMP-01 a 05 | COMPLETO | |
+| FR-FIN-01 a 10 | COMPLETO | |
+| FR-CRM-01 a 05, FR-WA-01 a 04 | COMPLETO | |
+| FR-DSH-01 a 04, FR-CFG-01 a 05 | COMPLETO | |
+| NFR-SEC-01 a 14 | COMPLETO | 43 de 43 tablas con RLS forzado |
+| NFR-UX-01, 02, 04, 05, 06 | COMPLETO | Responsive probado en 3 anchos (390, 1024 y 1440 px); 320 px no se probó |
+| NFR-UX-03 (WCAG AA) | PARCIAL | Implementado; sin auditoría formal de accesibilidad en esta sesión |
+| NFR-PERF-01 (S) | PARCIAL | Carga inicial de 259 kB gzip; el objetivo es 250 |
+| NFR-PERF-02 (S) | PARCIAL | Sin medición |
+| NFR-PERF-03 | COMPLETO | |
+| NFR-PWA-01 | PARCIAL | Falta instalar en Android e iOS reales |
+| NFR-PWA-02 a 04, NFR-I18N-01, NFR-OPS-01 y 02 | COMPLETO | |
+| WhatsApp API, facturación, cobro de suscripciones, reservas públicas, escritura offline, sucursales múltiples, multi-moneda | FUERA DEL ALCANCE V1 | No se desarrolló nada |
+
+"Completo" significa implementado y revisado en código. La cobertura automática es por grupo, no por cada ID ([TESTING](TESTING.md#trazabilidad)).
+
+## 4. Pendientes detectadas y completadas en la sesión
+
+| Requisito | Faltaba | Ahora |
+|---|---|---|
+| FR-AGD-02, 03, 06 | Editar turnos, usar la disponibilidad al reservar, cargar feriados, ver el historial | Implementado |
+| FR-EMP-02 | Registrar quién recibió y entregó, no solo quién trabajó | Implementado |
+| FR-FIN-03, 04, 05, 06 | Administrar medios y categorías, vincular la devolución al cobro, anular movimientos internos | Implementado |
+| FR-CRM-01, 02 | Cuarto período, próximo seguimiento, último contacto, servicios frecuentes, fidelización | Implementado |
+| FR-WA-03 | WhatsApp desde el turno | Implementado |
+| FR-PLT-08, 10 | Gestionar planes; editar roles personalizados; aplicar límites del plan | Implementado |
+| FR-VEH-05 | Historial por vehículo | Implementado |
+| FR-CLI-02, 04 | Alta y última visita; duplicados consultados en el servidor | Implementado |
+| FR-DSH-02, 03 | Gráficos de productividad y clientes; selector de fecha | Implementado |
+| FR-CFG-01, 02 | Logo, color aplicado, renombrar boxes | Implementado |
+| ADR-0009 | La CSP estaba documentada y no existía | Inyectada en el build y probada |
+
+## 5. Errores corregidos
+
+- **Deadlock al reservar a la vez el mismo box** (`40P01`). Lo encontró una prueba existente y se corrigió en la base.
+- Un cobro con devoluciones se podía anular y descuadraba la caja.
+- Las estadísticas del cliente contaban turnos que no eran visitas.
+- FK compuestas con `set null` que habrían intentado anular `workspace_id`.
+- Fechas en la zona horaria del navegador en lugar de la del lavadero.
+- Listados truncados a 1000 filas y búsquedas solo sobre lo ya cargado.
+
+## 6. Documentación
+
+- **Nuevos:** `AGENTS.md`, `CLAUDE.md`, [manual](MANUAL_DE_USUARIO.md) y este informe. No había `GEMINI.md`.
+- **Corregidos contra el código:** README, índice, PRODUCT_OVERVIEW, REQUIREMENTS, ARCHITECTURE, DATABASE, ERD, MULTI_TENANCY, RBAC, RLS_POLICIES, SECURITY, TESTING, LOCAL_DEVELOPMENT, ENVIRONMENT_VARIABLES, DEPLOYMENT, ROADMAP y CHANGELOG.
+- **Revisados sin cambios:** PWA y BACKUP_AND_RECOVERY. ADR e informes de fase no se editaron.
+- **Ediciones ajenas:** a las 10:24 un proceso externo a esta sesión duplicó líneas en README, ROADMAP y `PHASE_3_REPORT`. README y ROADMAP quedaron consolidados. `PHASE_3_REPORT` conserva las líneas duplicadas sin commitear: revisalas con `git diff docs/phases/PHASE_3_REPORT.md`.
+
+## 7. Resultados de pruebas
+
+Las suites que escriben corrieron en un **stack descartable** (`boxik_tmp`, puertos 5542x), reconstruido desde cero con las 18 migraciones y el seed, con el mismo código del repositorio.
+
+| Comando | Dónde | Resultado |
+|---|---|---|
+| `npm run format:check` | Repo | ✅ |
+| `npm run lint` | Repo | ✅ 0 errores |
+| `npm run typecheck` | Repo | ✅ |
+| `npm test` | Repo | ✅ 41/41 |
+| `npm run test:db` | Descartable | ✅ 213/213 |
+| `npm run test:integration` | Descartable | ✅ 19/19 |
+| `npm run test:e2e` | Descartable | ✅ 23/23 |
+| `npm run build` | Repo | ✅ con aviso de un chunk de más de 500 kB (`globals`, 689 kB; 200 kB gzip) |
+
+**Inestabilidad del entorno:** con tres stacks levantados y carga de 30 a 56, hubo corridas fallidas en el inicio de sesión: 1 prueba de integración, y 1 y 8 de E2E en dos corridas completas. Los logs muestran que Auth no resolvía o no alcanzaba a Postgres. La corrida E2E en verde usó un worker, con los servicios accesorios del descartable apagados y sin cambiar pruebas ni timeouts.
+
+**Desvío:** `test:db` también se corrió contra la base de trabajo (213/213). Eso incluye `05_*`, que ejecuta la limpieza en una transacción revertida. Se verificó después: 48 registros de auditoría antes y después, ninguna ejecución guardada y limpieza desactivada. Ningún registro existente era elegible.
+
+**Pruebas ajustadas por las reglas nuevas:** las de 03, 04 e integración reservaban a cualquier hora; ahora usan horario hábil. No se quitó ninguna verificación.
+
+**No se ejecutó:** integración y E2E contra la base local del usuario (escriben datos), Lighthouse, dispositivos físicos y pruebas de carga. La creación y asignación de planes con MFA real se verificó a mano, sin prueba E2E permanente; la base sí la cubre con pgTAP.
+
+## 8. Decisiones
+
+D-11 a D-16 están aprobadas e implementadas en local ([REQUIREMENTS](REQUIREMENTS.md#4-decisiones-de-negocio-aprobadas-d-11-a-d-16)). **Inconsistencias históricas en la base local:** ninguna (0 sobrepagos, 0 anulaciones posteriores a un cierre, 0 clientes anonimizados con el alcance anterior, 0 reservas vencidas).
+
+Pendientes de PRAGMA:
+
+| # | Pendiente | Estado actual |
+|---|---|---|
+| 1 | Activar la limpieza de auditoría | Desactivada; faltan políticas de conservación ([pasos](DEPLOYMENT.md#5-limpieza-de-auditoría-d-16)) |
+| 2 | Revisión legal de la anonimización y plazo de los backups | Sin definir |
+| 3 | Visibilidad del repositorio | **Público**, e incluye `PRAGMA_Propuesta_Gestion_Lavadero.pdf` |
+
+## 9. Requisitos para producción
+
+Nada de esto está configurado:
+
+- Proyecto Supabase propio, con `enable_signup = false`, JWT de 15 minutos, MFA TOTP y SMTP real.
+- Edge Function `invite-user` desplegada y su URL de retorno.
+- Hosting con HTTPS, cabeceras de [DEPLOYMENT](DEPLOYMENT.md) (`frame-ancestors`, HSTS) y subdominio para la consola.
+- Compilar con la `VITE_SUPABASE_URL` de cada entorno: define la CSP.
+- SUPERADMIN inicial con `npm run bootstrap:superadmin`. **Nunca** aplicar `seed.sql`: contiene usuarios y una contraseña públicos.
+- Backups, PITR y un simulacro de restauración.
+- Términos de servicio, acuerdo de tratamiento de datos y procedimiento de incidentes.
+- Prueba de instalación en Android e iOS.
+
+## 10. Limitaciones
+
+- `npm audit`: 4 vulnerabilidades moderadas en la cadena de build de la PWA, sin corrección compatible ([SECURITY](SECURITY.md#11-checklist-de-seguridad-por-fase)).
+- **Corrección de caja (D-13):** si en una caja cerrada se cargó como efectivo algo que no lo era, o al revés, volver a registrarlo en efectivo suma al esperado de la caja **actual**. Se explica con la diferencia del arqueo.
+- **Devolución de un servicio entregado:** reabre el saldo, que vuelve a figurar como pendiente de cobro. No hay bonificación posterior a la entrega.
+- **Registros sin sesión de caja** (por ejemplo, una transferencia sin caja abierta): se siguen anulando con motivo.
+- **Anonimización (D-14):** límites en [SECURITY](SECURITY.md#10-privacidad-ley-25326).
+- La consola muestra la simulación de la limpieza; activarla, ejecutarla y cargar retenciones se hace por RPC.
+- El mensaje de WhatsApp se envía a mano; Boxik no confirma el envío.
+- Exportación de datos solo para el Dueño de un espacio suspendido.
+- `src/features/workspaces/WorkspaceOverviewPage.tsx` no se usa; se dejó en su lugar.
+
+## 11. Mejoras futuras (no son pendientes de la v1)
+
+Lo excluido de la v1 en la matriz, más: dividir el chunk `globals`, exportación para espacios activos y prueba E2E de planes con TOTP.

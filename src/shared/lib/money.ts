@@ -31,11 +31,13 @@ export function parseUserMoneyInput(raw: string): number | null {
   const cleaned = raw.trim().replace(/\s+/g, "").replace(/^\$/, "");
   if (!cleaned) return null;
 
-  // Soporta formato AR ("12.500,50") o decimal punto ("12500.50")
+  // Soporta formato AR ("12.500,50", "12.500") o decimal punto ("12500.50")
   const hasComma = cleaned.includes(",");
-  const normalized = hasComma
-    ? cleaned.replace(/\./g, "").replace(",", ".")
-    : cleaned;
+  const hasThousandsDots = /^-?\d{1,3}(\.\d{3})+$/.test(cleaned);
+  const normalized =
+    hasComma || hasThousandsDots
+      ? cleaned.replace(/\./g, "").replace(",", ".")
+      : cleaned;
 
   if (!/^-?\d+(\.\d{1,2})?$/.test(normalized)) {
     return null;

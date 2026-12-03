@@ -1,6 +1,6 @@
 # Diagrama entidad-relación — Boxik
 
-Diagramas por dominio para que sigan siendo legibles. La sección 1 (`Plataforma, organizaciones y acceso`) está implementada en la Fase 2 (incluyendo `platform_settings` para retención global de auditoría); las secciones operativas (2–4) se incorporan entre las Fases 3 y 6. Todas las tablas de negocio (todas salvo las de plataforma) tienen `workspace_id` y FK compuestas `(workspace_id, x_id)` o triggers equivalentes; los diagramas muestran la relación lógica.
+Diagramas por dominio para que sigan siendo legibles. Las cuatro secciones están implementadas. Todas las tablas de negocio (todas salvo las de plataforma) tienen `workspace_id` y FK compuestas `(workspace_id, x_id)` o triggers equivalentes; los diagramas muestran la relación lógica.
 
 ## 1. Plataforma, organizaciones y acceso
 
@@ -135,7 +135,7 @@ erDiagram
     uuid service_id FK
     text service_name_snapshot
     bigint unit_price_minor
-    int quantity
+    bigint line_total_minor
     numeric complexity_points_snapshot
   }
   APPOINTMENT_ASSIGNMENTS {
@@ -207,14 +207,14 @@ erDiagram
     uuid id PK
     uuid customer_id FK
     text status
-    text segment_at_open
-    timestamptz next_followup_at
+    text reason
+    timestamptz next_action_at
   }
   FOLLOWUP_ACTIVITIES {
     uuid id PK
     uuid followup_id FK
     text activity_type
-    text outcome
+    text body
   }
   MESSAGE_TEMPLATES {
     uuid id PK

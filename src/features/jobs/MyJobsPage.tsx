@@ -1,5 +1,4 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { format } from "date-fns";
 import { useState } from "react";
 import { toast } from "sonner";
 import {
@@ -17,6 +16,7 @@ import { useOnlineStatus } from "@/shared/hooks/useOnlineStatus";
 import { mapDatabaseErrorMessage } from "@/shared/lib/errors";
 import { workspaceQueryKey } from "@/shared/lib/query-client";
 import { getSupabaseClient } from "@/shared/lib/supabase";
+import { DEFAULT_TIME_ZONE, formatInZone } from "@/shared/lib/workspace-time";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
@@ -165,7 +165,11 @@ export function MyJobsPage() {
                   <p className="text-[13px] text-[var(--texto-3)]">
                     Cliente: {job.customer_first_name} ·{" "}
                     {job.box_name || "Sin box"} ·{" "}
-                    {format(new Date(job.scheduled_start), "HH:mm")}
+                    {formatInZone(
+                      job.scheduled_start,
+                      "dd/MM HH:mm",
+                      activeWorkspace?.timezone ?? DEFAULT_TIME_ZONE,
+                    )}
                   </p>
                 </div>
 
@@ -185,6 +189,12 @@ export function MyJobsPage() {
                 {job.vehicle_notes && (
                   <p className="text-[12px] text-[var(--texto-2)] bg-black/[0.03] rounded-[6px] p-2">
                     Cuidado vehículo: {job.vehicle_notes}
+                  </p>
+                )}
+
+                {job.notes && (
+                  <p className="text-[12px] text-[var(--texto-2)] bg-black/[0.03] rounded-[6px] p-2">
+                    Indicaciones del turno: {job.notes}
                   </p>
                 )}
 

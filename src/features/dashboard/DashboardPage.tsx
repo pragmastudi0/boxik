@@ -1,5 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
-import { format } from "date-fns";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, Navigate, useParams } from "react-router";
 import {
@@ -23,9 +22,12 @@ import { LoadingSkeleton } from "@/shared/components/LoadingSkeleton";
 import { formatMoneyFromMinor } from "@/shared/lib/money";
 import { workspaceQueryKey } from "@/shared/lib/query-client";
 import { getSupabaseClient } from "@/shared/lib/supabase";
+import { DEFAULT_TIME_ZONE, todayInZone } from "@/shared/lib/workspace-time";
+import { Alert } from "@/shared/ui/alert";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
+import { Input } from "@/shared/ui/input";
 
 type PeriodOption = "day" | "week" | "month";
 
@@ -59,8 +61,19 @@ interface DashboardSummaryPayload {
     net_result_minor: number;
     avg_ticket_minor: number;
     pending_balance_minor: number;
+    in_progress_balance_minor: number;
+    corrections_minor: number;
+    reservations: ReservationBalance;
+    overdue_reservations: ReservationBalance;
     by_payment_method: Array<{ method_name: string; net_minor: number }>;
   } | null;
+}
+
+interface ReservationBalance {
+  count: number;
+  total_minor: number;
+  advance_paid_minor: number;
+  remaining_minor: number;
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -82,25 +95,34 @@ export function DashboardPage() {
   const supabase = getSupabaseClient();
   const wsId = activeWorkspace?.workspace_id ?? "";
 
+  const timeZone = activeWorkspace?.timezone ?? DEFAULT_TIME_ZONE;
+
   const [period, setPeriod] = useState<PeriodOption>("day");
+  // null = hoy en la zona del lavadero
+  const [pickedDate, setPickedDate] = useState<string | null>(null);
+  const refDate = pickedDate ?? todayInZone(timeZone);
 
   const dashQuery = useQuery({
-    queryKey: workspaceQueryKey(wsId, "dashboard", { period, canReadFinance }),
+    queryKey: workspaceQueryKey(wsId, "dashboard", {
+      period,
+      refDate,
+      canReadFinance,
+    }),
+    placeholderData: keepPreviousData,
     enabled: Boolean(supabase && wsId && canReadDashboard),
     queryFn: async () => {
       if (!supabase) return null;
-      const todayStr = format(new Date(), "yyyy-MM-dd");
       const [sumRes, revRes] = await Promise.all([
         supabase.rpc("dashboard_summary", {
           p_workspace_id: wsId,
           p_period: period,
-          p_ref_date: todayStr,
+          p_ref_date: refDate,
         }),
         canReadFinance
           ? supabase.rpc("revenue_series", {
               p_workspace_id: wsId,
               p_period: period,
-              p_ref_date: todayStr,
+              p_ref_date: refDate,
             })
           : Promise.resolve({ data: [], error: null }),
       ]);
@@ -190,50 +212,50 @@ export function DashboardPage() {
               {opt.label}
             </Button>
           ))}
+          <Input
+            type="date"
+            aria-label="Fecha del panel"
+            className="w-auto h-9"
+            value={refDate}
+            onChange={(e) => {
+              setPickedDate(e.target.value || null);
+            }}
+          />
         </div>
       </div>
 
-      {/* KPIs Operativos */}
+      {/* KPIs Operativos (FR-DSH-01) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="p-4">
-          <div className="text-[12px] uppercase tracking-wide text-[var(--texto-3)]">
-            Turnos en curso / activos
-          </div>
-          <div className="mt-1 font-display text-[26px] num-tabular">
-            {summary.operations.active_count}
-          </div>
-        </Card>
-        <Card className="p-4">
-          <div className="text-[12px] uppercase tracking-wide text-[var(--texto-3)]">
-            Vehículos entregados
-          </div>
-          <div className="mt-1 font-display text-[26px] num-tabular">
-            {summary.operations.delivered_count}
-          </div>
-        </Card>
-        <Card className="p-4">
-          <div className="text-[12px] uppercase tracking-wide text-[var(--texto-3)]">
-            Clientes nuevos vs recurrentes
-          </div>
-          <div className="mt-1 font-display text-[22px] num-tabular">
-            {summary.customers.new_customers} /{" "}
-            {summary.customers.returning_customers}
-          </div>
-        </Card>
-        <Card className="p-4">
-          <div className="text-[12px] uppercase tracking-wide text-[var(--texto-3)]">
-            Duración estimada prom.
-          </div>
-          <div className="mt-1 font-display text-[26px] num-tabular">
-            {summary.operations.avg_estimated_minutes} min
-          </div>
-        </Card>
+        {(
+          [
+            ["Turnos programados", summary.operations.total_appointments],
+            ["Pendientes de recibir", summary.operations.by_status.reserved],
+            ["Recibidos", summary.operations.by_status.received],
+            ["En proceso", summary.operations.by_status.in_progress],
+            ["Listos para retirar", summary.operations.by_status.ready],
+            ["Vehículos entregados", summary.operations.delivered_count],
+            ["Cancelados y ausentes", summary.operations.cancelled_count],
+            [
+              "Duración estimada prom.",
+              `${String(summary.operations.avg_estimated_minutes)} min`,
+            ],
+          ] as const
+        ).map(([label, value]) => (
+          <Card key={label} className="p-4">
+            <div className="text-[12px] uppercase tracking-wide text-[var(--texto-3)]">
+              {label}
+            </div>
+            <div className="mt-1 font-display text-[26px] num-tabular">
+              {value ?? 0}
+            </div>
+          </Card>
+        ))}
       </div>
 
       {/* KPIs y gráfico financiero solo si dashboard.finance */}
       {summary.has_finance_access && summary.finance && (
         <>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
             <Card className="p-4">
               <div className="text-[12px] uppercase tracking-wide text-[var(--texto-3)]">
                 Ingresos netos
@@ -258,15 +280,66 @@ export function DashboardPage() {
                 {formatMoneyFromMinor(summary.finance.net_result_minor)}
               </div>
             </Card>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Card className="p-4">
               <div className="text-[12px] uppercase tracking-wide text-[var(--texto-3)]">
-                Saldo pendiente por cobrar
+                Pendiente de cobro
               </div>
               <div className="mt-1 font-display text-[24px] num-tabular">
                 {formatMoneyFromMinor(summary.finance.pending_balance_minor)}
               </div>
+              <p className="mt-1 text-[12px] text-[var(--texto-3)]">
+                Vehículos entregados con saldo, a hoy.
+              </p>
+            </Card>
+            <Card className="p-4">
+              <div className="text-[12px] uppercase tracking-wide text-[var(--texto-3)]">
+                Saldo de servicios en curso
+              </div>
+              <div className="mt-1 font-display text-[24px] num-tabular">
+                {formatMoneyFromMinor(
+                  summary.finance.in_progress_balance_minor,
+                )}
+              </div>
+              <p className="mt-1 text-[12px] text-[var(--texto-3)]">
+                Recibidos, en proceso y listos, a hoy.
+              </p>
+            </Card>
+            <Card className="p-4">
+              <div className="text-[12px] uppercase tracking-wide text-[var(--texto-3)]">
+                Ingresos potenciales por reservas
+              </div>
+              <div className="mt-1 font-display text-[24px] num-tabular">
+                {formatMoneyFromMinor(summary.finance.reservations.total_minor)}
+              </div>
+              <p className="mt-1 text-[12px] text-[var(--texto-3)]">
+                {summary.finance.reservations.count} reservas del período ·
+                anticipos cobrados{" "}
+                {formatMoneyFromMinor(
+                  summary.finance.reservations.advance_paid_minor,
+                )}{" "}
+                · resta{" "}
+                {formatMoneyFromMinor(
+                  summary.finance.reservations.remaining_minor,
+                )}
+              </p>
             </Card>
           </div>
+
+          {summary.finance.overdue_reservations.count > 0 && (
+            <Alert variant="warning">
+              Reservas pendientes de resolución:{" "}
+              {summary.finance.overdue_reservations.count} con horario vencido
+              por{" "}
+              {formatMoneyFromMinor(
+                summary.finance.overdue_reservations.total_minor,
+              )}
+              . No suman a los ingresos potenciales: recibilas, cancelalas o
+              marcalas como ausentes en la agenda.
+            </Alert>
+          )}
 
           <Card className="p-5 space-y-3">
             <div className="flex items-center justify-between">
@@ -350,23 +423,81 @@ export function DashboardPage() {
               Aún no hay operarios activos cargados.
             </p>
           ) : (
-            <div className="space-y-2.5">
-              {summary.productivity.map((emp) => (
-                <div
-                  key={emp.employee_id}
-                  className="flex items-center justify-between border-b border-[var(--borde)] pb-2 last:border-b-0 text-[14px]"
+            <div
+              className="w-full"
+              style={{
+                height: Math.max(160, summary.productivity.length * 44),
+              }}
+            >
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={summary.productivity.map((emp) => ({
+                    name: `${emp.employee_name} (${String(emp.vehicles_count)})`,
+                    puntos: emp.weighted_points,
+                  }))}
+                  layout="vertical"
                 >
-                  <div>
-                    <div className="font-medium">{emp.employee_name}</div>
-                    <div className="text-[12px] text-[var(--texto-3)]">
-                      {emp.vehicles_count} vehículos atendidos
-                    </div>
-                  </div>
-                  <Badge variant="info" className="num-tabular">
-                    {emp.weighted_points} pts
-                  </Badge>
-                </div>
-              ))}
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+                  <XAxis type="number" tick={{ fontSize: 12 }} />
+                  <YAxis
+                    type="category"
+                    dataKey="name"
+                    width={150}
+                    tick={{ fontSize: 12 }}
+                  />
+                  <Tooltip />
+                  <Bar
+                    dataKey="puntos"
+                    name="Puntos"
+                    fill="#64748B"
+                    radius={[0, 6, 6, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+          <p className="text-[12px] text-[var(--texto-3)]">
+            Entre paréntesis, vehículos atendidos.
+          </p>
+        </Card>
+
+        <Card className="p-5 space-y-3">
+          <h2 className="text-[16px] font-semibold">
+            Clientes nuevos y recurrentes
+          </h2>
+          {summary.customers.new_customers +
+            summary.customers.returning_customers ===
+          0 ? (
+            <p className="text-[13px] text-[var(--texto-3)] py-8 text-center">
+              Sin clientes en este período.
+            </p>
+          ) : (
+            <div className="h-[200px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={[
+                    {
+                      name: "Nuevos",
+                      clientes: summary.customers.new_customers,
+                    },
+                    {
+                      name: "Recurrentes",
+                      clientes: summary.customers.returning_customers,
+                    },
+                  ]}
+                >
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+                  <XAxis dataKey="name" tick={{ fontSize: 12 }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
+                  <Tooltip />
+                  <Bar
+                    dataKey="clientes"
+                    name="Clientes"
+                    fill="#FF5A1F"
+                    radius={[6, 6, 0, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
             </div>
           )}
         </Card>

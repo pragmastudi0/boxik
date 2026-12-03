@@ -88,7 +88,7 @@ select ok(
     '53000000-0000-4000-8000-000000000001',
     '54000000-0000-4000-8000-000000000001',
     '50000000-0000-4000-8000-000000000001',
-    now() + interval '5 days',
+    date_trunc('week', now()) + interval '8 days 13 hours',
     array['52000000-0000-4000-8000-000000000001'::uuid]
   ) is not null,
   'Primer turno creado exitosamente en Box 1'
@@ -101,7 +101,7 @@ select throws_ok(
       '53000000-0000-4000-8000-000000000002',
       '54000000-0000-4000-8000-000000000002',
       '50000000-0000-4000-8000-000000000001',
-      now() + interval '5 days 15 minutes',
+      date_trunc('week', now()) + interval '8 days 13 hours 15 minutes',
       array['52000000-0000-4000-8000-000000000001'::uuid]
     )
   $$,

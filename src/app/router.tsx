@@ -24,11 +24,13 @@ import { NoWorkspacePage } from "@/features/workspaces/NoWorkspacePage";
 import { SuspendedWorkspacePage } from "@/features/workspaces/SuspendedWorkspacePage";
 import { WorkspaceSelectorPage } from "@/features/workspaces/WorkspaceSelectorPage";
 import { useWorkspace } from "@/features/workspaces/useWorkspace";
+import { useWorkspaceLogo } from "@/features/workspaces/useWorkspaceLogo";
 import { AppShell, type ShellNavGroup } from "@/shared/components/AppShell";
 import { BoxikIcon } from "@/shared/components/BoxikIcons";
 import { LoadingSkeleton } from "@/shared/components/LoadingSkeleton";
 import { StatusChip } from "@/shared/components/StatusChip";
 import { useOnlineStatus } from "@/shared/hooks/useOnlineStatus";
+import { validateWorkspaceBrandColor } from "@/shared/lib/color";
 import { formatMoneyFromMinor, parseUserMoneyInput } from "@/shared/lib/money";
 import { normalizePhoneToE164 } from "@/shared/lib/phone";
 import { validateAndNormalizePlate } from "@/shared/lib/plate";
@@ -170,6 +172,25 @@ function WorkspaceRouteShell() {
   useEffect(() => {
     setActiveSlug(slug || null);
   }, [slug, setActiveSlug]);
+
+  const current = workspaces.find((w) => w.slug === slug);
+  const logoUrl = useWorkspaceLogo(
+    current?.status === "active" ? current.workspace_id : "",
+  );
+  const brandColor = current?.brand_color;
+
+  // Color de marca del lavadero. Si no es apto, queda el Acero de tokens.css
+  useEffect(() => {
+    const check = brandColor ? validateWorkspaceBrandColor(brandColor) : null;
+    if (!brandColor || !check?.valid) return;
+    const root = document.documentElement.style;
+    root.setProperty("--marca-espacio", brandColor);
+    root.setProperty("--marca-espacio-texto", check.textColor);
+    return () => {
+      root.removeProperty("--marca-espacio");
+      root.removeProperty("--marca-espacio-texto");
+    };
+  }, [brandColor]);
 
   if (workspacesLoading) {
     return (
@@ -324,6 +345,7 @@ function WorkspaceRouteShell() {
       workspaceTitle={activeWorkspace?.name ?? matched.name}
       workspaceSubtitle={matched.role_name}
       workspaceInitials={getInitials(matched.name)}
+      workspaceLogoUrl={logoUrl}
       homePath={
         hasPermission("dashboard.read")
           ? basePath

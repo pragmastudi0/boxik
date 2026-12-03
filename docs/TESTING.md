@@ -14,7 +14,7 @@ Ninguna fase se declara terminada si alguna suite falla o si `npm run lint`, `np
 
 ## 2. Escenario base multi-workspace (fixtures)
 
-Todas las pruebas de base de datos, integración y E2E usan como mínimo **dos organizaciones independientes** definidas en `supabase/seed.sql` / `tests/fixtures/`:
+Todas las pruebas de base de datos, integración y E2E usan como mínimo **dos organizaciones independientes** definidas en `supabase/seed.sql`:
 
 - **Organización A — Lavadero Del Parque (`del-parque`)**:
   - `owner.a@test.local` (Workspace Owner)
@@ -46,7 +46,11 @@ Todas las pruebas de base de datos, integración y E2E usan como mínimo **dos o
 8. **Responsive:** Playwright en viewports `1440x900` (desktop), `1024x768` (tablet) y `390x844` (mobile) verificando `document.documentElement.scrollWidth <= window.innerWidth` en todas las rutas.
 9. **Regresión:** todo bug encontrado en cualquier fase incorpora un test que falla antes del fix y pasa después.
 
-## 4. Comandos estándar (a configurar en Fase 1)
+> **Las suites de integración y E2E escriben datos** en el stack al que apunta `.env.local`, y `supabase db reset` borra todo. Usalos solo contra un stack local descartable (ver [LOCAL_DEVELOPMENT.md](LOCAL_DEVELOPMENT.md#stack-descartable)).
+
+> **`05_decisions_d11_d16.test.sql` activa y ejecuta la limpieza de auditoría dentro de una transacción que se revierte.** Corré `npm run test:db` solo en un stack descartable.
+
+## 4. Comandos estándar
 
 | Comando | Descripción |
 |---|---|
@@ -54,7 +58,6 @@ Todas las pruebas de base de datos, integración y E2E usan como mínimo **dos o
 | `npm run test:db` | Pruebas SQL/RLS con pgTAP (`supabase test db`) |
 | `npm run test:integration` | Pruebas de integración contra Supabase local |
 | `npm run test:e2e` | Pruebas E2E, PWA y responsive (Playwright) |
-| `npm run test:all` | Ejecuta las 4 suites en orden |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` en modo estricto |
 | `npm run build` | Verificación de variables de entorno + build de producción Vite + PWA |
@@ -73,6 +76,12 @@ A medida que cada fase se completa, se vincula cada requisito obligatorio (`REQU
 | 6 | FR-CRM-*, FR-WA-* | `src/shared/lib/__tests__/whatsapp.test.ts`, `supabase/tests/03_phase3_to_7_rls_and_business.test.sql`, `tests/e2e/phase3-7-operations.spec.ts` | ✅ En verde |
 | 7 | FR-DSH-01..04, D-06, D-09 | `supabase/tests/03_phase3_to_7_rls_and_business.test.sql`, `tests/integration/operations-and-finance.test.ts`, `tests/e2e/phase3-7-operations.spec.ts` | ✅ En verde |
 | 8 | NFR-UX-01..06, NFR-PWA-01..04 | `tests/e2e/responsive.spec.ts`, `tests/e2e/pwa.spec.ts`, `tests/e2e/phase3-7-operations.spec.ts` | ✅ En verde |
+
+| Cierre v1 | FR-AGD-02/06, FR-FIN-04, FR-CRM-01/02, FR-PLT-08, FR-PLT-10, FR-VEH-05, CSP (ADR-0009) | `supabase/tests/04_v1_functional_closure.test.sql`, `tests/e2e/v1-closure.spec.ts`, `tests/e2e/pwa.spec.ts`, `tests/integration/operations-and-finance.test.ts` (8 reservas simultáneas), `src/shared/lib/__tests__/{workspace-time,fetch-all,search}.test.ts` | ✅ En verde ([resultados](PROJECT_STATUS.md)) |
+
+| Decisiones D-11 a D-16 | FR-AGD-03, FR-FIN-02/04/07/08, FR-CLI-05, FR-DSH-01, retención | `supabase/tests/05_decisions_d11_d16.test.sql`, `tests/integration/operations-and-finance.test.ts` (cobros simultáneos), `tests/e2e/v1-closure.spec.ts` | ✅ En verde ([resultados](PROJECT_STATUS.md)) |
+
+La cobertura es por suite y grupo de requisitos; no hay una prueba individual por cada ID.
 
 ## 6. Limitaciones conocidas del entorno de testing
 

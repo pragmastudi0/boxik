@@ -181,9 +181,11 @@ export type Database = {
         Row: {
           actor_user_id: string | null;
           appointment_id: string;
+          event_type: string;
           from_status: string | null;
           id: string;
           occurred_at: string;
+          payload: Json | null;
           reason: string | null;
           to_status: string;
           workspace_id: string;
@@ -191,9 +193,11 @@ export type Database = {
         Insert: {
           actor_user_id?: string | null;
           appointment_id: string;
+          event_type?: string;
           from_status?: string | null;
           id?: string;
           occurred_at?: string;
+          payload?: Json | null;
           reason?: string | null;
           to_status: string;
           workspace_id: string;
@@ -201,9 +205,11 @@ export type Database = {
         Update: {
           actor_user_id?: string | null;
           appointment_id?: string;
+          event_type?: string;
           from_status?: string | null;
           id?: string;
           occurred_at?: string;
+          payload?: Json | null;
           reason?: string | null;
           to_status?: string;
           workspace_id?: string;
@@ -271,8 +277,11 @@ export type Database = {
           customer_id: string;
           delivered_at: string | null;
           id: string;
+          is_off_hours: boolean;
           is_walk_in: boolean;
           notes: string | null;
+          off_hours_authorized_by: string | null;
+          off_hours_reason: string | null;
           ready_at: string | null;
           received_at: string | null;
           scheduled_end: string;
@@ -294,8 +303,11 @@ export type Database = {
           customer_id: string;
           delivered_at?: string | null;
           id?: string;
+          is_off_hours?: boolean;
           is_walk_in?: boolean;
           notes?: string | null;
+          off_hours_authorized_by?: string | null;
+          off_hours_reason?: string | null;
           ready_at?: string | null;
           received_at?: string | null;
           scheduled_end: string;
@@ -317,8 +329,11 @@ export type Database = {
           customer_id?: string;
           delivered_at?: string | null;
           id?: string;
+          is_off_hours?: boolean;
           is_walk_in?: boolean;
           notes?: string | null;
+          off_hours_authorized_by?: string | null;
+          off_hours_reason?: string | null;
           ready_at?: string | null;
           received_at?: string | null;
           scheduled_end?: string;
@@ -511,7 +526,8 @@ export type Database = {
       cash_movements: {
         Row: {
           amount_minor: number;
-          cash_session_id: string;
+          cash_session_id: string | null;
+          correction_of_movement_id: string | null;
           created_at: string;
           id: string;
           idempotency_key: string;
@@ -527,7 +543,8 @@ export type Database = {
         };
         Insert: {
           amount_minor: number;
-          cash_session_id: string;
+          cash_session_id?: string | null;
+          correction_of_movement_id?: string | null;
           created_at?: string;
           id?: string;
           idempotency_key: string;
@@ -543,7 +560,8 @@ export type Database = {
         };
         Update: {
           amount_minor?: number;
-          cash_session_id?: string;
+          cash_session_id?: string | null;
+          correction_of_movement_id?: string | null;
           created_at?: string;
           id?: string;
           idempotency_key?: string;
@@ -558,6 +576,13 @@ export type Database = {
           workspace_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "cash_movements_correction_fkey";
+            columns: ["workspace_id", "correction_of_movement_id"];
+            isOneToOne: false;
+            referencedRelation: "cash_movements";
+            referencedColumns: ["workspace_id", "id"];
+          },
           {
             foreignKeyName: "cash_movements_workspace_id_cash_session_id_fkey";
             columns: ["workspace_id", "cash_session_id"];
@@ -899,6 +924,7 @@ export type Database = {
         Row: {
           amount_minor: number;
           cash_session_id: string | null;
+          correction_of_expense_id: string | null;
           created_at: string;
           description: string;
           expense_category_id: string;
@@ -916,6 +942,7 @@ export type Database = {
         Insert: {
           amount_minor: number;
           cash_session_id?: string | null;
+          correction_of_expense_id?: string | null;
           created_at?: string;
           description: string;
           expense_category_id: string;
@@ -933,6 +960,7 @@ export type Database = {
         Update: {
           amount_minor?: number;
           cash_session_id?: string | null;
+          correction_of_expense_id?: string | null;
           created_at?: string;
           description?: string;
           expense_category_id?: string;
@@ -948,6 +976,13 @@ export type Database = {
           workspace_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "expenses_correction_fkey";
+            columns: ["workspace_id", "correction_of_expense_id"];
+            isOneToOne: false;
+            referencedRelation: "expenses";
+            referencedColumns: ["workspace_id", "id"];
+          },
           {
             foreignKeyName: "expenses_workspace_id_cash_session_id_fkey";
             columns: ["workspace_id", "cash_session_id"];
@@ -1308,12 +1343,14 @@ export type Database = {
           id: string;
           idempotency_key: string;
           income_category_id: string | null;
+          is_correction: boolean;
           kind: string;
           notes: string | null;
           occurred_at: string;
           payment_method_id: string;
           recorded_by: string;
           reference: string | null;
+          refund_of_payment_id: string | null;
           status: string;
           void_reason: string | null;
           voided_at: string | null;
@@ -1329,12 +1366,14 @@ export type Database = {
           id?: string;
           idempotency_key: string;
           income_category_id?: string | null;
+          is_correction?: boolean;
           kind?: string;
           notes?: string | null;
           occurred_at?: string;
           payment_method_id: string;
           recorded_by: string;
           reference?: string | null;
+          refund_of_payment_id?: string | null;
           status?: string;
           void_reason?: string | null;
           voided_at?: string | null;
@@ -1350,12 +1389,14 @@ export type Database = {
           id?: string;
           idempotency_key?: string;
           income_category_id?: string | null;
+          is_correction?: boolean;
           kind?: string;
           notes?: string | null;
           occurred_at?: string;
           payment_method_id?: string;
           recorded_by?: string;
           reference?: string | null;
+          refund_of_payment_id?: string | null;
           status?: string;
           void_reason?: string | null;
           voided_at?: string | null;
@@ -1363,6 +1404,13 @@ export type Database = {
           workspace_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "payments_refund_of_payment_fkey";
+            columns: ["workspace_id", "refund_of_payment_id"];
+            isOneToOne: false;
+            referencedRelation: "payments";
+            referencedColumns: ["workspace_id", "id"];
+          },
           {
             foreignKeyName: "payments_workspace_id_appointment_id_fkey";
             columns: ["workspace_id", "appointment_id"];
@@ -2385,6 +2433,7 @@ export type Database = {
           p_discounts_minor?: number[];
           p_is_walk_in?: boolean;
           p_notes?: string;
+          p_off_hours_reason?: string;
           p_scheduled_start: string;
           p_service_ids: string[];
           p_vehicle_id: string;
@@ -2457,13 +2506,20 @@ export type Database = {
           workspace_slug: string;
         }[];
       };
+      crm_loyalty_metrics: {
+        Args: { p_from: string; p_to: string; p_workspace_id: string };
+        Returns: Json;
+      };
       crm_segmented_customers: {
         Args: { p_workspace_id: string };
         Returns: {
           customer_id: string;
           days_since_last_visit: number;
+          frequent_services: string;
           full_name: string;
+          last_contact_at: string;
           last_visit_at: string;
+          next_action_at: string;
           open_followup_id: string;
           open_followup_status: string;
           phone_e164: string;
@@ -2485,6 +2541,16 @@ export type Database = {
       export_suspended_workspace_data: {
         Args: { p_workspace_id: string };
         Returns: Json;
+      };
+      finance_inconsistencies: {
+        Args: { p_workspace_id: string };
+        Returns: {
+          amount_minor: number;
+          issue: string;
+          occurred_at: string;
+          record_id: string;
+          suggestion: string;
+        }[];
       };
       finance_report: {
         Args: {
@@ -2657,6 +2723,11 @@ export type Database = {
         };
         Returns: string;
       };
+      platform_assign_plan: {
+        Args: { p_organization_id: string; p_plan_id: string };
+        Returns: undefined;
+      };
+      platform_audit_retention_preview: { Args: never; Returns: Json };
       platform_invite_owner: {
         Args: {
           p_email: string;
@@ -2712,6 +2783,31 @@ export type Database = {
           delivered_appointments_30d: number;
           total_appointments_30d: number;
         }[];
+      };
+      platform_release_audit_hold: {
+        Args: { p_hold_id: string };
+        Returns: undefined;
+      };
+      platform_run_audit_retention: {
+        Args: { p_batch_size?: number };
+        Returns: Json;
+      };
+      platform_save_plan: {
+        Args: {
+          p_code: string;
+          p_features: Json;
+          p_is_active?: boolean;
+          p_name: string;
+        };
+        Returns: string;
+      };
+      platform_set_audit_hold: {
+        Args: { p_reason: string; p_workspace_id: string };
+        Returns: string;
+      };
+      platform_set_audit_purge_enabled: {
+        Args: { p_enabled: boolean };
+        Returns: Json;
       };
       platform_update_audit_retention: {
         Args: { p_retention_days: number };
@@ -2790,6 +2886,16 @@ export type Database = {
         };
         Returns: string;
       };
+      register_correction: {
+        Args: {
+          p_amount_minor: number;
+          p_idempotency_key: string;
+          p_reason: string;
+          p_source_id: string;
+          p_source_type: string;
+        };
+        Returns: string;
+      };
       register_expense: {
         Args: {
           p_amount_minor: number;
@@ -2818,10 +2924,11 @@ export type Database = {
       register_refund: {
         Args: {
           p_amount_minor: number;
-          p_appointment_id: string;
+          p_appointment_id?: string;
           p_idempotency_key: string;
-          p_notes: string;
+          p_notes?: string;
           p_payment_method_id: string;
+          p_refund_of_payment_id?: string;
           p_workspace_id: string;
         };
         Returns: string;
@@ -2831,6 +2938,7 @@ export type Database = {
           p_appointment_id: string;
           p_box_id?: string;
           p_expected_version: number;
+          p_off_hours_reason?: string;
           p_scheduled_start: string;
         };
         Returns: number;
@@ -2911,6 +3019,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      set_followup_next_action: {
+        Args: { p_followup_id: string; p_next_action_at: string };
+        Returns: undefined;
+      };
       suspend_workspace: {
         Args: { p_reason: string; p_workspace_id: string };
         Returns: {
@@ -2984,6 +3096,17 @@ export type Database = {
       unassign_employee: {
         Args: { p_assignment_id: string };
         Returns: undefined;
+      };
+      update_appointment_details: {
+        Args: {
+          p_add_service_ids?: string[];
+          p_appointment_id: string;
+          p_expected_version: number;
+          p_notes?: string;
+          p_off_hours_reason?: string;
+          p_remove_item_ids?: string[];
+        };
+        Returns: number;
       };
       update_custom_role_permissions: {
         Args: { p_permission_codes: string[]; p_role_id: string };

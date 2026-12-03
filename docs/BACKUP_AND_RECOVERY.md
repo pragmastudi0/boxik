@@ -37,9 +37,10 @@ Cuando Boxik pase a un proyecto Supabase gestionado en producción, se aplicará
 Gracias al diseño de datos ([DATABASE.md](DATABASE.md)):
 
 - **Turnos cancelados por error:** el historial permanece en `appointment_status_events`; se crea un nuevo turno o se reactiva según regla de negocio.
-- **Cobro o egreso erróneo:** nunca se borra ni se restaura la base; se ejecuta `void_payment` / `void_expense` con motivo auditado y se registra el movimiento correcto.
+- **Cobro o egreso erróneo:** nunca se borra ni se restaura la base; con la caja abierta se ejecuta `void_payment` / `void_expense` con motivo; si la caja ya cerró, `register_correction` o una devolución (D-13). Después se registra el movimiento correcto.
 - **Cliente archivado por error:** operación reversible (`archived_at = null`).
-- **Cliente anonimizado (Ley 25.326):** **irreversible por diseño**; exige doble confirmación en la interfaz y permiso exclusivo de Owner.
+- **Cliente anonimizado (Ley 25.326):** **irreversible por diseño**; exige confirmación escrita en la interfaz y rol Owner.
+- **Anonimización y copias:** un backup anterior conserva los datos originales hasta que vence. Al restaurarlo hay que **volver a anonimizar** a esos clientes: guardá fuera de la base la lista de ids (evento `customer.anonymized`). La operación es repetible. El plazo de los backups está pendiente de definición.
 
 ## 4. Recuperación ante migración defectuosa
 

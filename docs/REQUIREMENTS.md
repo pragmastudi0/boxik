@@ -2,6 +2,8 @@
 
 Cada requisito tiene un identificador estable para trazarlo con pruebas y fases. Prioridad: **M** (obligatorio v1), **S** (deseable v1), **F** (futuro).
 
+> El cumplimiento real de cada requisito está en [PROJECT_STATUS.md](PROJECT_STATUS.md). Las restricciones C-01 a C-08 describen la etapa de desarrollo local por fases; se conservan como registro.
+
 ## 1. Restricciones del proyecto (reglas fundamentales)
 
 | ID | Restricción |
@@ -179,6 +181,19 @@ Cada requisito tiene un identificador estable para trazarlo con pruebas y fases.
 | FR-CFG-04 | Períodos CRM y plantillas de WhatsApp. | M |
 | FR-CFG-05 | Preferencias generales (zona horaria, duración de franja, etc.). | M |
 
-## 4. Trazabilidad
+## 4. Decisiones de negocio aprobadas (D-11 a D-16)
+
+Aprobadas por PRAGMA el 2026-12-03. Las D-01 a D-10 están en [PHASE_0_REPORT](phases/PHASE_0_REPORT.md).
+
+| ID | Decisión | Requisitos |
+|---|---|---|
+| **D-11** | Un turno fuera del horario de atención es una excepción: exige el permiso `appointments.schedule_exception` (inicialmente Owner y Admin) y un motivo. Queda auditado y marcado. Nunca permite superponer boxes ni usar uno desactivado. | FR-AGD-02, 03 |
+| **D-12** | Un cobro no supera el saldo del turno. No hay propinas, saldo a favor ni anticipos independientes. Los sobrepagos históricos se informan, no se modifican. | FR-FIN-02, 08 |
+| **D-13** | Una caja cerrada es inmutable y no se reabre. Sus registros se compensan con una **corrección** (no mueve efectivo) o una **devolución** (dinero que sale hoy; en efectivo exige caja abierta), vinculada al original y con motivo. | FR-FIN-04, 07, 10 |
+| **D-14** | La anonimización alcanza los datos relacionados y sus copias en auditoría. Solo Owner, irreversible. Conserva ids, importes, fechas e historial. | FR-CLI-05, NFR-SEC-13 |
+| **D-15** | El panel separa pendiente de cobro (entregados), saldo en curso e ingresos potenciales por reservas del período. Las reservas vencidas se muestran aparte. | FR-DSH-01 |
+| **D-16** | Auditoría operativa: 24 meses, configurable entre 180 y 3650 días. Se excluye lo financiero, lo protegido, lo retenido por incidentes y lo no clasificado. **Mecanismo implementado y desactivado** hasta aprobar su activación. Completa a D-10. | NFR-SEC |
+
+## 5. Trazabilidad
 
 Cada requisito M debe tener al menos una prueba automatizada asociada al cerrar su fase. El mapa requisito → prueba se mantiene en [TESTING.md](TESTING.md#trazabilidad).
