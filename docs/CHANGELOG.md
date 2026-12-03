@@ -4,6 +4,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Correos con la marca e invitaciones (2026-12-03)
+
+#### Corregido
+- Los enlaces de invitación no iniciaban sesión: el cliente PKCE rechazaba la sesión que devuelve Supabase. Ahora se acepta solo en `/invitacion/`.
+
+#### Agregado
+- Plantillas de invitación, enlace de acceso y recupero de clave en `supabase/templates/`.
+- E2E que recorre la invitación desde el correo, con cuenta nueva y existente.
+
 ### Esquemas propios y configuración de Vercel (2026-12-03)
 
 #### Cambiado

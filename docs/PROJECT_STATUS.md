@@ -10,8 +10,9 @@ Fecha: 2026-12-03. Es el único informe de estado vigente. Los de `phases/` son 
 - Los cambios están en la rama `feat/cierre-v1-decisiones-d11-d16`, a integrar por PR sobre `main` (`cf88974`).
 - Las migraciones `20261203000006` a `20261203000012` se aplicaron a la base local de forma incremental, sin reset y sin cambios en la cantidad de registros ni en los importes.
 
-- **Rama `feat/boxik-schema`, a integrar por PR:** esquemas propios (ADR-0014) y `vercel.json`. En un descartable: pgTAP 213/213 por migraciones y sobre la instalación compartida, integración 19/19 y E2E 23/23. La base local de trabajo **todavía no tiene** la migración `20261203000013`.
-- **Producción:** nada instalado ni desplegado.
+- **Producción (2026-12-03):** base instalada en el proyecto compartido (ADR-0014), `boxik-invite-user` desplegada y app en `https://boxik-saas.vercel.app`. SUPERADMIN con MFA.
+- **Pendiente de publicar:** corrección de los enlaces de invitación y plantillas de correo (rama `feat/correos-marca`). Hasta entonces, una persona nueva no puede activar su cuenta desde el correo.
+- La base local de trabajo puede no tener la migración `20261203000013`: verificalo antes de usarla.
 
 ## 2. Inventario de módulos
 

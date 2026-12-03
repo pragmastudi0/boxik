@@ -64,3 +64,17 @@ Cada llamada borra un lote (máximo 5000) y registra fecha, resultado y cantidad
 6. Desplegar la Edge Function `boxik-invite-user`.
 
 No usar `supabase db push` con las migraciones anteriores a `20261203000014` contra ese proyecto. **Nunca** aplicar `seed.sql`.
+
+## 7. Plantillas de correo
+
+Las fuentes están en `supabase/templates/`. En producción se pegan a mano en **Authentication → Emails → Templates**:
+
+| Plantilla del panel | Archivo | Asunto |
+|---|---|---|
+| Invite user | `invite.html` | Te invitaron a Boxik |
+| Magic link | `magic_link.html` | Tu enlace para entrar a Boxik |
+| Reset password | `recovery.html` | Cambiá tu contraseña de Boxik |
+
+- Valen para todo el proyecto: en uno compartido, la otra aplicación envía con la misma marca.
+- El logo se sirve desde `https://boxik-saas.vercel.app/boxik-logo-correo.png`. Si cambia el dominio, actualizá las tres plantillas.
+- No reemplaces `{{ .ConfirmationURL }}`: es el enlace que espera la aplicación.
