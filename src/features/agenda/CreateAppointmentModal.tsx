@@ -147,7 +147,10 @@ export function CreateAppointmentModal({
           className="px-6 py-4 space-y-4 max-h-[75vh] overflow-y-auto"
         >
           {canReceive && (
-            <label className="flex items-center gap-2 text-[14px] font-medium cursor-pointer">
+            <label
+              className="flex items-center gap-2 text-[14px] font-medium cursor-pointer"
+              data-tour="appointment-walkin"
+            >
               <input
                 type="checkbox"
                 checked={isWalkIn}
@@ -161,7 +164,10 @@ export function CreateAppointmentModal({
             </label>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div
+            className="grid grid-cols-1 md:grid-cols-2 gap-3"
+            data-tour="appointment-customer"
+          >
             <FormField label="Cliente" htmlFor="ag-cust" required>
               <select
                 id="ag-cust"
@@ -203,7 +209,10 @@ export function CreateAppointmentModal({
             </FormField>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div
+            className="grid grid-cols-1 md:grid-cols-3 gap-3"
+            data-tour="appointment-schedule"
+          >
             <FormField label="Box" htmlFor="ag-box">
               <select
                 id="ag-box"
@@ -247,7 +256,7 @@ export function CreateAppointmentModal({
             </FormField>
           </div>
 
-          <div>
+          <div data-tour="appointment-services">
             <div className="text-[13px] font-medium mb-2">
               Servicios ({selectedServiceIds.length} seleccionados ·{" "}
               {selectedTotalMinutes} min ·{" "}
@@ -285,18 +294,20 @@ export function CreateAppointmentModal({
           </div>
 
           {!isWalkIn && (
-            <AvailabilityPicker
-              wsId={wsId}
-              timeZone={timeZone}
-              boxId={boxId}
-              dateStr={dateStr}
-              timeStr={timeStr}
-              durationMinutes={selectedTotalMinutes}
-              onPick={setTimeStr}
-              canAuthorizeOffHours={canAuthorizeOffHours}
-              offHoursReason={offHoursReason}
-              onOffHoursReasonChange={setOffHoursReason}
-            />
+            <div data-tour="appointment-availability">
+              <AvailabilityPicker
+                wsId={wsId}
+                timeZone={timeZone}
+                boxId={boxId}
+                dateStr={dateStr}
+                timeStr={timeStr}
+                durationMinutes={selectedTotalMinutes}
+                onPick={setTimeStr}
+                canAuthorizeOffHours={canAuthorizeOffHours}
+                offHoursReason={offHoursReason}
+                onOffHoursReasonChange={setOffHoursReason}
+              />
+            </div>
           )}
 
           {isWalkIn && canAuthorizeOffHours && (
@@ -325,7 +336,7 @@ export function CreateAppointmentModal({
             />
           </FormField>
 
-          <DialogFooter className="px-0 pb-0">
+          <DialogFooter className="px-0 pb-0" data-tour="appointment-submit">
             <Button
               type="button"
               variant="secondary"

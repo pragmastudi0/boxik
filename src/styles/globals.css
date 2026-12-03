@@ -81,3 +81,22 @@
 .loading-box-3 {
   animation: boxik-pulse 1s infinite 0.36s;
 }
+
+/* Onboarding: acento legible en ambos modos y entrada suave del globo */
+:root {
+  --tour-acento: var(--naranja-profundo);
+}
+[data-tema="oscuro"] {
+  --tour-acento: var(--naranja-senal);
+}
+
+@keyframes boxik-tour-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

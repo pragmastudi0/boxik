@@ -27,7 +27,8 @@ export type BoxikIconName =
   | "chevron-left"
   | "chevron-right"
   | "salir"
-  | "wifi-off";
+  | "wifi-off"
+  | "ayuda";
 
 interface IconProps {
   name: BoxikIconName;
@@ -178,6 +179,13 @@ export function BoxikIcon({ name, size = 20, className = "" }: IconProps) {
         <svg {...common}>
           <path d="M10.3 4.9L3.3 17a2 2 0 0 0 1.7 3h14a2 2 0 0 0 1.7-3l-7-12.1a2 2 0 0 0-3.4 0z" />
           <path d="M12 10v4M12 17h.01" />
+        </svg>
+      );
+    case "ayuda":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9.6 9.3a2.5 2.5 0 0 1 4.85.85c0 1.65-2.45 2.2-2.45 3.6M12 17h.01" />
         </svg>
       );
     case "box":

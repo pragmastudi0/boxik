@@ -50,6 +50,7 @@ export function AppShell({
   onSwitchWorkspace,
   profilePath,
   onSignOut,
+  renderHelpMenu,
   children,
 }: {
   workspaceTitle: string;
@@ -65,10 +66,27 @@ export function AppShell({
   onSwitchWorkspace?: () => void;
   profilePath?: string;
   onSignOut?: () => void;
+  /** Contenido del menú de Ayuda; sin él, el botón no se muestra. */
+  renderHelpMenu?: (close: () => void) => React.ReactNode;
   children: React.ReactNode;
 }) {
   const { pathname } = useLocation();
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const closeHelp = () => {
+    setHelpOpen(false);
+  };
+
+  useEffect(() => {
+    if (!helpOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setHelpOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [helpOpen]);
 
   const isNarrowViewport = useSyncExternalStore(
     subscribeViewport,
@@ -219,7 +237,10 @@ export function AppShell({
             )}
           </div>
 
-          <nav className="flex-1 overflow-y-auto overflow-x-hidden space-y-1">
+          <nav
+            data-tour="shell-nav"
+            className="flex-1 overflow-y-auto overflow-x-hidden space-y-1"
+          >
             {navGroups.map((group) => (
               <div key={group.title}>
                 {isExpanded && (
@@ -268,6 +289,33 @@ export function AppShell({
           </nav>
 
           <div className="pt-2 space-y-1">
+            {renderHelpMenu && (
+              <button
+                type="button"
+                data-tour="shell-help"
+                onClick={() => {
+                  setHelpOpen((o) => !o);
+                }}
+                title="Ayuda"
+                aria-haspopup="menu"
+                aria-expanded={helpOpen}
+                className={`focus-boxik w-full flex items-center ${
+                  isExpanded ? "justify-start" : "justify-center"
+                } gap-2.5 h-9 px-2.5 rounded-[6px] text-[14px] font-medium cursor-pointer whitespace-nowrap ${
+                  isLight
+                    ? "text-[#2A3138] hover:bg-black/[0.04] hover:text-[#101418]"
+                    : "text-[#A9B0B6] hover:bg-white/[0.04] hover:text-[#F5F6F6]"
+                }`}
+              >
+                <BoxikIcon name="ayuda" size={20} />
+                {isExpanded ? (
+                  <span>Ayuda</span>
+                ) : (
+                  <span className="sr-only">Ayuda</span>
+                )}
+              </button>
+            )}
+
             {onSwitchWorkspace && (
               <button
                 type="button"
@@ -407,6 +455,21 @@ export function AppShell({
           </Link>
 
           <div className="flex items-center gap-1">
+            {renderHelpMenu && (
+              <button
+                type="button"
+                data-tour="shell-help"
+                onClick={() => {
+                  setHelpOpen((o) => !o);
+                }}
+                aria-label="Ayuda"
+                aria-haspopup="menu"
+                aria-expanded={helpOpen}
+                className="w-11 h-11 rounded-[8px] flex items-center justify-center text-[var(--texto-2)] cursor-pointer"
+              >
+                <BoxikIcon name="ayuda" size={20} />
+              </button>
+            )}
             <button
               type="button"
               onClick={onToggleTheme}
@@ -423,6 +486,7 @@ export function AppShell({
                 setMoreMenuOpen((o) => !o);
               }}
               aria-label="Abrir menú"
+              data-tour="shell-mobile-menu"
               className="w-11 h-11 rounded-[8px] flex items-center justify-center text-[var(--texto)] cursor-pointer"
             >
               <BoxikIsotipo
@@ -497,6 +561,23 @@ export function AppShell({
                   <span>Cerrar sesión</span>
                 </button>
               )}
+            </div>
+          </div>
+        )}
+
+        {helpOpen && renderHelpMenu && (
+          <div className="fixed inset-0 z-50" onClick={closeHelp}>
+            <div
+              role="menu"
+              aria-label="Ayuda"
+              className={`absolute w-[min(300px,calc(100vw-24px))] rounded-[12px] border border-[var(--borde)] bg-[var(--superficie)] text-[var(--texto)] p-2 shadow-[var(--sombra)] right-3 top-16 md:right-auto md:top-auto md:bottom-4 ${
+                isExpanded ? "md:left-[256px]" : "md:left-[72px]"
+              }`}
+              onClick={(e) => {
+                e.stopPropagation();
+              }}
+            >
+              {renderHelpMenu(closeHelp)}
             </div>
           </div>
         )}

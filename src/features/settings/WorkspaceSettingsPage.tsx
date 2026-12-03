@@ -71,7 +71,7 @@ function WhatsAppTemplatesSection({ wsId }: { wsId: string }) {
   if (tplQuery.isLoading) return <LoadingSkeleton rows={3} />;
 
   return (
-    <Card className="p-5 space-y-4">
+    <Card className="p-5 space-y-4" data-tour="settings-templates">
       <div>
         <h2 className="text-[16px] font-semibold">Plantillas de WhatsApp</h2>
         <p className="text-[13px] text-[var(--texto-3)]">
@@ -277,7 +277,7 @@ export function WorkspaceSettingsPage() {
         </p>
       </div>
 
-      <Card className="p-5 md:p-6">
+      <Card className="p-5 md:p-6" data-tour="settings-business">
         <form
           onSubmit={(e) => {
             void onSubmit(e);
@@ -423,10 +423,12 @@ export function WorkspaceSettingsPage() {
       {wsId && <WorkspaceLogoSection wsId={wsId} />}
 
       {canManageAvailability && wsId && (
-        <AvailabilitySettingsSection
-          wsId={wsId}
-          timeZone={activeWorkspace?.timezone ?? DEFAULT_TIME_ZONE}
-        />
+        <div data-tour="settings-availability">
+          <AvailabilitySettingsSection
+            wsId={wsId}
+            timeZone={activeWorkspace?.timezone ?? DEFAULT_TIME_ZONE}
+          />
+        </div>
       )}
 
       {canManageTemplates && wsId && <WhatsAppTemplatesSection wsId={wsId} />}

@@ -139,6 +139,10 @@ PostgreSQL combina con `OR` las políticas permisivas: quien tiene `agenda.read`
 - **Sin** políticas de insert/update/delete para `authenticated`.
 - Escritura exclusiva por RPC `SECURITY DEFINER` que verifican permisos, bloquean filas y auditan.
 
+### 3.3.1 Progreso del onboarding
+
+`onboarding_progress` es por persona, no por workspace: la política de select exige `user_id = auth.uid()` y, además, membresía vigente (`workspace_id` en `workspaces_with_permission('workspace.read')`, que excluye miembros revocados y workspaces suspendidos) o, para las filas de plataforma (`workspace_id` nulo), `is_platform_admin()` con `aal2`. Ni siquiera el Dueño ve el progreso de otra persona. No hay grants de escritura: todo pasa por `save_onboarding_progress`, que verifica lo mismo antes de escribir (`assert_permission(..., 'workspace.read')` o `assert_platform_admin()`).
+
 ### 3.4 Tablas de solo inserción (auditoría)
 
 `audit_logs`: select para `audit.read` del workspace o para SUPERADMIN en eventos de plataforma; **ningún rol de API** puede actualizar ni borrar; `service_role` tampoco tiene `UPDATE`, `DELETE` ni `TRUNCATE`. Hay dos excepciones, y los triggers las admiten solo si coinciden una marca de transacción y el dueño de la tabla (`boxik_private.privileged_op`): `anonymize_customer` reescribe `before`, `after` y `metadata` y deja `redacted_at` (D-14); `boxik_private.run_audit_retention` borra operativos vencidos (D-16). Las inserciones las hacen triggers `SECURITY DEFINER`.
@@ -242,6 +246,7 @@ Inventario de RPC expuestas a `authenticated`:
 | Finanzas | `open_cash_session`, `close_cash_session`, `register_payment`, `register_refund`, `void_payment`, `register_expense`, `void_expense`, `register_cash_movement`, `void_cash_movement`, `register_correction`, `finance_report`, `finance_inconsistencies` |
 | CRM | `crm_segmented_customers`, `crm_loyalty_metrics`, `open_followup`, `log_followup_activity`, `set_followup_next_action`, `update_followup_status` |
 | Dashboard | `dashboard_summary`, `revenue_series` |
+| Onboarding | `save_onboarding_progress`, `get_workspace_setup_status` (solo lectura) |
 
 ## 6. Matriz de verificación
 

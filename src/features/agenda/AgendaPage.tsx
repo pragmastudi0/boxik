@@ -269,6 +269,7 @@ export function AgendaPage() {
         {canCreate && (
           <Button
             type="button"
+            data-tour="agenda-new"
             disabled={!isOnline}
             onClick={() => {
               setCreateOpen(true);
@@ -279,7 +280,10 @@ export function AgendaPage() {
         )}
       </div>
 
-      <Card className="p-4 flex flex-wrap items-center justify-between gap-3">
+      <Card
+        className="p-4 flex flex-wrap items-center justify-between gap-3"
+        data-tour="agenda-views"
+      >
         <div className="flex items-center gap-1.5">
           {(
             [
@@ -347,147 +351,155 @@ export function AgendaPage() {
         </div>
       </Card>
 
-      {items.length === 0 ? (
-        <Card>
-          <EmptyState
-            title="Sin turnos en este período"
-            description="Creá una reserva o registrá un vehículo sin turno para comenzar la jornada."
-            actionLabel={canCreate ? "Nuevo turno" : undefined}
-            onAction={
-              canCreate
-                ? () => {
-                    setCreateOpen(true);
-                  }
-                : undefined
-            }
-          />
-        </Card>
-      ) : viewMode === "day" && boxes.length > 0 ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {dayColumns.map((box) => {
-            const boxItems = box.items;
-            return (
-              <Card key={box.id} className="p-4 space-y-3">
-                <div className="flex items-center justify-between border-b border-[var(--borde)] pb-2">
-                  <h2 className="text-[15px] font-semibold">{box.name}</h2>
-                  <Badge variant="neutral">{boxItems.length} turnos</Badge>
-                </div>
-                {boxItems.length === 0 ? (
-                  <p className="text-[13px] text-[var(--texto-3)] py-4 text-center">
-                    Box libre durante el día.
-                  </p>
-                ) : (
-                  <div className="space-y-2">
-                    {boxItems.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedId(item.id);
-                        }}
-                        className="w-full text-left rounded-[10px] border border-[var(--borde)] p-3 hover:bg-black/[0.02] transition-colors cursor-pointer space-y-1.5"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[13px] font-semibold num-tabular">
-                            {formatInZone(
-                              item.scheduled_start,
-                              "HH:mm",
-                              timeZone,
-                            )}{" "}
-                            –{" "}
-                            {formatInZone(
-                              item.scheduled_end,
-                              "HH:mm",
-                              timeZone,
-                            )}
-                          </span>
-                          <span className="flex flex-wrap justify-end gap-1.5">
-                            {item.is_off_hours && (
-                              <Badge variant="warning">Fuera de horario</Badge>
-                            )}
-                            <StatusChip status={item.status} />
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-medium text-[14px]">
-                            {item.customer_name} · {item.vehicle_label}
-                          </span>
-                          <Badge variant="neutral" className="patente">
-                            {item.vehicle_plate}
-                          </Badge>
-                        </div>
-                        <div className="flex items-center justify-between text-[12px] text-[var(--texto-3)]">
-                          <span>
-                            {item.is_walk_in
-                              ? "Sin turno previo"
-                              : "Turno reservado"}
-                          </span>
-                          <span className="num-tabular font-medium text-[var(--texto)]">
-                            {formatMoneyFromMinor(item.total_minor)}
-                          </span>
-                        </div>
-                      </button>
-                    ))}
+      <div data-tour="agenda-board">
+        {items.length === 0 ? (
+          <Card>
+            <EmptyState
+              title="Sin turnos en este período"
+              description="Creá una reserva o registrá un vehículo sin turno para comenzar la jornada."
+              actionLabel={canCreate ? "Nuevo turno" : undefined}
+              onAction={
+                canCreate
+                  ? () => {
+                      setCreateOpen(true);
+                    }
+                  : undefined
+              }
+            />
+          </Card>
+        ) : viewMode === "day" && boxes.length > 0 ? (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {dayColumns.map((box) => {
+              const boxItems = box.items;
+              return (
+                <Card key={box.id} className="p-4 space-y-3">
+                  <div className="flex items-center justify-between border-b border-[var(--borde)] pb-2">
+                    <h2 className="text-[15px] font-semibold">{box.name}</h2>
+                    <Badge variant="neutral">{boxItems.length} turnos</Badge>
                   </div>
-                )}
-              </Card>
-            );
-          })}
-        </div>
-      ) : (
-        <Card className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[680px]">
-            <thead>
-              <tr className="border-b border-[var(--borde)] text-[12px] uppercase tracking-wider text-[var(--texto-3)]">
-                <th className="py-3 px-4 font-semibold">Fecha y hora</th>
-                <th className="py-3 px-4 font-semibold">Cliente y vehículo</th>
-                <th className="py-3 px-4 font-semibold">Box</th>
-                <th className="py-3 px-4 font-semibold">Estado</th>
-                <th className="py-3 px-4 font-semibold text-right">Importe</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--borde)] text-[14px]">
-              {items.map((item) => (
-                <tr
-                  key={item.id}
-                  onClick={() => {
-                    setSelectedId(item.id);
-                  }}
-                  className="hover:bg-black/[0.02] cursor-pointer"
-                >
-                  <td className="py-3 px-4 num-tabular">
-                    {formatInZone(
-                      item.scheduled_start,
-                      "dd/MM HH:mm",
-                      timeZone,
-                    )}
-                  </td>
-                  <td className="py-3 px-4">
-                    <span className="font-medium">{item.customer_name}</span>{" "}
-                    <span className="text-[var(--texto-3)]">
-                      · {item.vehicle_plate} ({item.vehicle_label})
-                    </span>
-                  </td>
-                  <td className="py-3 px-4 text-[var(--texto-2)]">
-                    {item.box_name}
-                  </td>
-                  <td className="py-3 px-4">
-                    <span className="flex flex-wrap gap-1.5">
-                      {item.is_off_hours && (
-                        <Badge variant="warning">Fuera de horario</Badge>
-                      )}
-                      <StatusChip status={item.status} />
-                    </span>
-                  </td>
-                  <td className="py-3 px-4 text-right num-tabular font-medium">
-                    {formatMoneyFromMinor(item.total_minor)}
-                  </td>
+                  {boxItems.length === 0 ? (
+                    <p className="text-[13px] text-[var(--texto-3)] py-4 text-center">
+                      Box libre durante el día.
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {boxItems.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedId(item.id);
+                          }}
+                          className="w-full text-left rounded-[10px] border border-[var(--borde)] p-3 hover:bg-black/[0.02] transition-colors cursor-pointer space-y-1.5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[13px] font-semibold num-tabular">
+                              {formatInZone(
+                                item.scheduled_start,
+                                "HH:mm",
+                                timeZone,
+                              )}{" "}
+                              –{" "}
+                              {formatInZone(
+                                item.scheduled_end,
+                                "HH:mm",
+                                timeZone,
+                              )}
+                            </span>
+                            <span className="flex flex-wrap justify-end gap-1.5">
+                              {item.is_off_hours && (
+                                <Badge variant="warning">
+                                  Fuera de horario
+                                </Badge>
+                              )}
+                              <StatusChip status={item.status} />
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-medium text-[14px]">
+                              {item.customer_name} · {item.vehicle_label}
+                            </span>
+                            <Badge variant="neutral" className="patente">
+                              {item.vehicle_plate}
+                            </Badge>
+                          </div>
+                          <div className="flex items-center justify-between text-[12px] text-[var(--texto-3)]">
+                            <span>
+                              {item.is_walk_in
+                                ? "Sin turno previo"
+                                : "Turno reservado"}
+                            </span>
+                            <span className="num-tabular font-medium text-[var(--texto)]">
+                              {formatMoneyFromMinor(item.total_minor)}
+                            </span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </Card>
+              );
+            })}
+          </div>
+        ) : (
+          <Card className="overflow-x-auto">
+            <table className="w-full text-left border-collapse min-w-[680px]">
+              <thead>
+                <tr className="border-b border-[var(--borde)] text-[12px] uppercase tracking-wider text-[var(--texto-3)]">
+                  <th className="py-3 px-4 font-semibold">Fecha y hora</th>
+                  <th className="py-3 px-4 font-semibold">
+                    Cliente y vehículo
+                  </th>
+                  <th className="py-3 px-4 font-semibold">Box</th>
+                  <th className="py-3 px-4 font-semibold">Estado</th>
+                  <th className="py-3 px-4 font-semibold text-right">
+                    Importe
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
-      )}
+              </thead>
+              <tbody className="divide-y divide-[var(--borde)] text-[14px]">
+                {items.map((item) => (
+                  <tr
+                    key={item.id}
+                    onClick={() => {
+                      setSelectedId(item.id);
+                    }}
+                    className="hover:bg-black/[0.02] cursor-pointer"
+                  >
+                    <td className="py-3 px-4 num-tabular">
+                      {formatInZone(
+                        item.scheduled_start,
+                        "dd/MM HH:mm",
+                        timeZone,
+                      )}
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className="font-medium">{item.customer_name}</span>{" "}
+                      <span className="text-[var(--texto-3)]">
+                        · {item.vehicle_plate} ({item.vehicle_label})
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-[var(--texto-2)]">
+                      {item.box_name}
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className="flex flex-wrap gap-1.5">
+                        {item.is_off_hours && (
+                          <Badge variant="warning">Fuera de horario</Badge>
+                        )}
+                        <StatusChip status={item.status} />
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-right num-tabular font-medium">
+                      {formatMoneyFromMinor(item.total_minor)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+        )}
+      </div>
 
       {createOpen && data && catalog && (
         <CreateAppointmentModal

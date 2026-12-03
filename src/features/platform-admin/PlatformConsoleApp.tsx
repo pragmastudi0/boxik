@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { loginSchema, type LoginValues } from "@/features/auth/schemas";
 import { AuditRetentionPanel } from "@/features/platform-admin/AuditRetentionPanel";
+import { PlatformOnboarding } from "@/features/platform-admin/PlatformOnboarding";
 import { PlatformPlansSection } from "@/features/platform-admin/PlatformPlansSection";
 import {
   createPlatformWorkspaceSchema,
@@ -606,274 +607,287 @@ export function PlatformConsoleApp() {
             )}
           </Card>
         ) : (
-          <div className="space-y-6">
-            {/* Métricas agregadas (sin datos operativos ni impersonación — D-09) */}
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-              <Card
-                className="p-4"
-                style={{
-                  backgroundColor: "#1A2026",
-                  borderColor: "rgba(245, 246, 246, 0.12)",
-                  color: "#F5F6F6",
-                }}
+          <PlatformOnboarding userId={session.user.id}>
+            <div className="space-y-6">
+              {/* Métricas agregadas (sin datos operativos ni impersonación — D-09) */}
+              <div
+                className="grid grid-cols-2 md:grid-cols-5 gap-4"
+                data-tour="platform-metrics"
               >
-                <div className="text-[12px] text-[#A9B0B6]">Organizaciones</div>
-                <div className="text-[24px] font-bold">
-                  {metricsQuery.data?.total_organizations ?? "—"}
-                </div>
-              </Card>
-              <Card
-                className="p-4"
-                style={{
-                  backgroundColor: "#1A2026",
-                  borderColor: "rgba(245, 246, 246, 0.12)",
-                  color: "#F5F6F6",
-                }}
-              >
-                <div className="text-[12px] text-[#A9B0B6]">
-                  Espacios activos
-                </div>
-                <div className="text-[24px] font-bold text-[#1F9E68]">
-                  {metricsQuery.data?.active_workspaces ?? "—"}
-                </div>
-              </Card>
-              <Card
-                className="p-4"
-                style={{
-                  backgroundColor: "#1A2026",
-                  borderColor: "rgba(245, 246, 246, 0.12)",
-                  color: "#F5F6F6",
-                }}
-              >
-                <div className="text-[12px] text-[#A9B0B6]">Suspendidos</div>
-                <div className="text-[24px] font-bold text-[#F59E0B]">
-                  {metricsQuery.data?.suspended_workspaces ?? "—"}
-                </div>
-              </Card>
-              <Card
-                className="p-4"
-                style={{
-                  backgroundColor: "#1A2026",
-                  borderColor: "rgba(245, 246, 246, 0.12)",
-                  color: "#F5F6F6",
-                }}
-              >
-                <div className="text-[12px] text-[#A9B0B6]">
-                  Miembros activos
-                </div>
-                <div className="text-[24px] font-bold">
-                  {metricsQuery.data?.total_active_members ?? "—"}
-                </div>
-              </Card>
-              <Card
-                className="p-4"
-                style={{
-                  backgroundColor: "#1A2026",
-                  borderColor: "rgba(245, 246, 246, 0.12)",
-                  color: "#F5F6F6",
-                }}
-              >
-                <div className="text-[12px] text-[#A9B0B6]">
-                  Turnos agregados (30d)
-                </div>
-                <div className="text-[24px] font-bold">
-                  {metricsQuery.data?.op?.total_appointments_30d ?? "—"}
-                </div>
-              </Card>
-            </div>
-
-            {/* Empresas y Workspaces */}
-            <Card
-              className="p-5 space-y-4"
-              style={{
-                backgroundColor: "#1A2026",
-                borderColor: "rgba(245, 246, 246, 0.12)",
-                color: "#F5F6F6",
-              }}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-[18px] font-semibold">
-                  Empresas y lavaderos registrados
-                </h2>
-                <Button
-                  type="button"
-                  disabled={!isOnline}
-                  onClick={() => {
-                    setCreateOpen(true);
+                <Card
+                  className="p-4"
+                  style={{
+                    backgroundColor: "#1A2026",
+                    borderColor: "rgba(245, 246, 246, 0.12)",
+                    color: "#F5F6F6",
                   }}
                 >
-                  Nuevo lavadero
-                </Button>
+                  <div className="text-[12px] text-[#A9B0B6]">
+                    Organizaciones
+                  </div>
+                  <div className="text-[24px] font-bold">
+                    {metricsQuery.data?.total_organizations ?? "—"}
+                  </div>
+                </Card>
+                <Card
+                  className="p-4"
+                  style={{
+                    backgroundColor: "#1A2026",
+                    borderColor: "rgba(245, 246, 246, 0.12)",
+                    color: "#F5F6F6",
+                  }}
+                >
+                  <div className="text-[12px] text-[#A9B0B6]">
+                    Espacios activos
+                  </div>
+                  <div className="text-[24px] font-bold text-[#1F9E68]">
+                    {metricsQuery.data?.active_workspaces ?? "—"}
+                  </div>
+                </Card>
+                <Card
+                  className="p-4"
+                  style={{
+                    backgroundColor: "#1A2026",
+                    borderColor: "rgba(245, 246, 246, 0.12)",
+                    color: "#F5F6F6",
+                  }}
+                >
+                  <div className="text-[12px] text-[#A9B0B6]">Suspendidos</div>
+                  <div className="text-[24px] font-bold text-[#F59E0B]">
+                    {metricsQuery.data?.suspended_workspaces ?? "—"}
+                  </div>
+                </Card>
+                <Card
+                  className="p-4"
+                  style={{
+                    backgroundColor: "#1A2026",
+                    borderColor: "rgba(245, 246, 246, 0.12)",
+                    color: "#F5F6F6",
+                  }}
+                >
+                  <div className="text-[12px] text-[#A9B0B6]">
+                    Miembros activos
+                  </div>
+                  <div className="text-[24px] font-bold">
+                    {metricsQuery.data?.total_active_members ?? "—"}
+                  </div>
+                </Card>
+                <Card
+                  className="p-4"
+                  style={{
+                    backgroundColor: "#1A2026",
+                    borderColor: "rgba(245, 246, 246, 0.12)",
+                    color: "#F5F6F6",
+                  }}
+                >
+                  <div className="text-[12px] text-[#A9B0B6]">
+                    Turnos agregados (30d)
+                  </div>
+                  <div className="text-[24px] font-bold">
+                    {metricsQuery.data?.op?.total_appointments_30d ?? "—"}
+                  </div>
+                </Card>
               </div>
 
-              <div className="divide-y divide-white/10">
-                {(workspacesQuery.data ?? []).map((ws) => (
-                  <div
-                    key={ws.workspace_id}
-                    className="py-3 flex flex-wrap items-center justify-between gap-3"
+              {/* Empresas y Workspaces */}
+              <Card
+                data-tour="platform-workspaces"
+                className="p-5 space-y-4"
+                style={{
+                  backgroundColor: "#1A2026",
+                  borderColor: "rgba(245, 246, 246, 0.12)",
+                  color: "#F5F6F6",
+                }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-[18px] font-semibold">
+                    Empresas y lavaderos registrados
+                  </h2>
+                  <Button
+                    data-tour="platform-new-workspace"
+                    type="button"
+                    disabled={!isOnline}
+                    onClick={() => {
+                      setCreateOpen(true);
+                    }}
                   >
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-semibold text-[15px]">
-                          {ws.name}
-                        </span>
-                        <Badge
-                          variant={
-                            ws.status === "active" ? "success" : "warning"
-                          }
-                        >
-                          {ws.status === "active" ? "Activo" : "Suspendido"}
-                        </Badge>
-                        <span className="text-[12px] font-mono-data text-[#A9B0B6]">
-                          /{ws.slug}
-                        </span>
-                      </div>
-                      <div className="text-[12px] text-[#A9B0B6]">
-                        {ws.organization_name} · {ws.active_members_count}{" "}
-                        miembros · {ws.pending_invitations_count} invitaciones
-                        pendientes
-                      </div>
-                    </div>
+                    Nuevo lavadero
+                  </Button>
+                </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                      {ws.status === "active" ? (
-                        <>
+                <div className="divide-y divide-white/10">
+                  {(workspacesQuery.data ?? []).map((ws) => (
+                    <div
+                      key={ws.workspace_id}
+                      className="py-3 flex flex-wrap items-center justify-between gap-3"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-semibold text-[15px]">
+                            {ws.name}
+                          </span>
+                          <Badge
+                            variant={
+                              ws.status === "active" ? "success" : "warning"
+                            }
+                          >
+                            {ws.status === "active" ? "Activo" : "Suspendido"}
+                          </Badge>
+                          <span className="text-[12px] font-mono-data text-[#A9B0B6]">
+                            /{ws.slug}
+                          </span>
+                        </div>
+                        <div className="text-[12px] text-[#A9B0B6]">
+                          {ws.organization_name} · {ws.active_members_count}{" "}
+                          miembros · {ws.pending_invitations_count} invitaciones
+                          pendientes
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        {ws.status === "active" ? (
+                          <>
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              size="sm"
+                              disabled={!isOnline}
+                              onClick={() => {
+                                setInviteOwnerTarget({
+                                  workspace_id: ws.workspace_id,
+                                  name: ws.name,
+                                });
+                              }}
+                            >
+                              Invitar Owner
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="destructive"
+                              size="sm"
+                              disabled={!isOnline}
+                              onClick={() => {
+                                setSuspendTarget({
+                                  workspace_id: ws.workspace_id,
+                                  name: ws.name,
+                                });
+                              }}
+                            >
+                              Suspender
+                            </Button>
+                          </>
+                        ) : (
                           <Button
                             type="button"
                             variant="secondary"
                             size="sm"
                             disabled={!isOnline}
                             onClick={() => {
-                              setInviteOwnerTarget({
-                                workspace_id: ws.workspace_id,
-                                name: ws.name,
-                              });
+                              void handleReactivateWorkspace(
+                                ws.workspace_id,
+                                ws.name,
+                              );
                             }}
                           >
-                            Invitar Owner
+                            Reactivar
                           </Button>
-                          <Button
-                            type="button"
-                            variant="destructive"
-                            size="sm"
-                            disabled={!isOnline}
-                            onClick={() => {
-                              setSuspendTarget({
-                                workspace_id: ws.workspace_id,
-                                name: ws.name,
-                              });
-                            }}
-                          >
-                            Suspender
-                          </Button>
-                        </>
-                      ) : (
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          size="sm"
-                          disabled={!isOnline}
-                          onClick={() => {
-                            void handleReactivateWorkspace(
-                              ws.workspace_id,
-                              ws.name,
-                            );
-                          }}
-                        >
-                          Reactivar
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Card>
-
-            <PlatformPlansSection
-              organizations={[
-                ...new Map(
-                  (workspacesQuery.data ?? []).map((ws) => [
-                    ws.organization_id,
-                    { id: ws.organization_id, name: ws.organization_name },
-                  ]),
-                ).values(),
-              ]}
-              onChanged={refreshPlatformData}
-            />
-
-            {/* Política retención auditoría (D-10) y log administrativo */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Card
-                className="p-5 space-y-3"
-                style={{
-                  backgroundColor: "#1A2026",
-                  borderColor: "rgba(245, 246, 246, 0.12)",
-                  color: "#F5F6F6",
-                }}
-              >
-                <h2 className="text-[16px] font-semibold">
-                  Retención de auditoría (D-16)
-                </h2>
-                <p className="text-[13px] text-[#A9B0B6]">
-                  Auditoría operativa general. Plazo actual:{" "}
-                  {metricsQuery.data?.audit_retention_days ?? "—"} días (mínimo
-                  180, máximo 3650).
-                </p>
-                <div className="flex items-center gap-2">
-                  <Input
-                    type="number"
-                    min={180}
-                    aria-label="Días de retención"
-                    max={3650}
-                    value={retentionDaysInput}
-                    onChange={(e) => {
-                      setRetentionDaysInput(e.target.value);
-                    }}
-                    className="max-w-[140px]"
-                  />
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    disabled={!isOnline}
-                    onClick={() => {
-                      void handleUpdateRetention();
-                    }}
-                  >
-                    Actualizar días
-                  </Button>
-                </div>
-                <AuditRetentionPanel />
-              </Card>
-
-              <Card
-                className="p-5 space-y-3"
-                style={{
-                  backgroundColor: "#1A2026",
-                  borderColor: "rgba(245, 246, 246, 0.12)",
-                  color: "#F5F6F6",
-                }}
-              >
-                <h2 className="text-[16px] font-semibold">
-                  Auditoría administrativa reciente
-                </h2>
-                <div className="max-h-48 overflow-y-auto space-y-2 text-[12px]">
-                  {(platformLogsQuery.data ?? []).map((log) => (
-                    <div
-                      key={log.id}
-                      className="flex items-center justify-between gap-2 border-b border-white/10 pb-1.5"
-                    >
-                      <span className="font-mono-data text-[#F5F6F6]">
-                        {log.action}
-                      </span>
-                      <span className="text-[#A9B0B6]">
-                        {new Date(log.created_at).toLocaleString("es-AR")}
-                      </span>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
               </Card>
+
+              <div data-tour="platform-plans">
+                <PlatformPlansSection
+                  organizations={[
+                    ...new Map(
+                      (workspacesQuery.data ?? []).map((ws) => [
+                        ws.organization_id,
+                        { id: ws.organization_id, name: ws.organization_name },
+                      ]),
+                    ).values(),
+                  ]}
+                  onChanged={refreshPlatformData}
+                />
+              </div>
+
+              {/* Política retención auditoría (D-10) y log administrativo */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Card
+                  data-tour="platform-retention"
+                  className="p-5 space-y-3"
+                  style={{
+                    backgroundColor: "#1A2026",
+                    borderColor: "rgba(245, 246, 246, 0.12)",
+                    color: "#F5F6F6",
+                  }}
+                >
+                  <h2 className="text-[16px] font-semibold">
+                    Retención de auditoría (D-16)
+                  </h2>
+                  <p className="text-[13px] text-[#A9B0B6]">
+                    Auditoría operativa general. Plazo actual:{" "}
+                    {metricsQuery.data?.audit_retention_days ?? "—"} días
+                    (mínimo 180, máximo 3650).
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      type="number"
+                      min={180}
+                      aria-label="Días de retención"
+                      max={3650}
+                      value={retentionDaysInput}
+                      onChange={(e) => {
+                        setRetentionDaysInput(e.target.value);
+                      }}
+                      className="max-w-[140px]"
+                    />
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      disabled={!isOnline}
+                      onClick={() => {
+                        void handleUpdateRetention();
+                      }}
+                    >
+                      Actualizar días
+                    </Button>
+                  </div>
+                  <AuditRetentionPanel />
+                </Card>
+
+                <Card
+                  data-tour="platform-audit"
+                  className="p-5 space-y-3"
+                  style={{
+                    backgroundColor: "#1A2026",
+                    borderColor: "rgba(245, 246, 246, 0.12)",
+                    color: "#F5F6F6",
+                  }}
+                >
+                  <h2 className="text-[16px] font-semibold">
+                    Auditoría administrativa reciente
+                  </h2>
+                  <div className="max-h-48 overflow-y-auto space-y-2 text-[12px]">
+                    {(platformLogsQuery.data ?? []).map((log) => (
+                      <div
+                        key={log.id}
+                        className="flex items-center justify-between gap-2 border-b border-white/10 pb-1.5"
+                      >
+                        <span className="font-mono-data text-[#F5F6F6]">
+                          {log.action}
+                        </span>
+                        <span className="text-[#A9B0B6]">
+                          {new Date(log.created_at).toLocaleString("es-AR")}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+              </div>
             </div>
-          </div>
+          </PlatformOnboarding>
         )}
       </main>
 

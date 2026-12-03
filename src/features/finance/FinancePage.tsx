@@ -748,7 +748,7 @@ export function FinancePage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2" data-tour="finance-actions">
           {canCreatePay && (
             <Button
               type="button"
@@ -790,7 +790,7 @@ export function FinancePage() {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2" data-tour="finance-tabs">
         {[
           { id: "cash", label: "Caja y arqueo", show: canReadCash },
           {
@@ -824,7 +824,7 @@ export function FinancePage() {
 
       {tab === "cash" && canReadCash && (
         <div className="space-y-4">
-          <Card className="p-5 space-y-4">
+          <Card className="p-5 space-y-4" data-tour="finance-cash">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-[16px] font-semibold">

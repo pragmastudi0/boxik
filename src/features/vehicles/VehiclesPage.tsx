@@ -676,6 +676,7 @@ export function VehiclesPage() {
         {canWrite && (
           <Button
             type="button"
+            data-tour="vehicles-new"
             disabled={!isOnline || customers.length === 0}
             onClick={() => {
               setEditing(null);
@@ -687,7 +688,7 @@ export function VehiclesPage() {
         )}
       </div>
 
-      <Card className="p-4">
+      <Card className="p-4" data-tour="vehicles-search">
         <Input
           placeholder="Buscar por patente, marca, modelo o propietario..."
           value={search}
@@ -699,7 +700,7 @@ export function VehiclesPage() {
       </Card>
 
       {filtered.length === 0 ? (
-        <Card>
+        <Card data-tour="vehicles-list">
           <EmptyState
             title="Sin vehículos registrados"
             description="Asociá un vehículo a un cliente para poder agendar turnos o recepciones."
@@ -717,7 +718,7 @@ export function VehiclesPage() {
           />
         </Card>
       ) : (
-        <Card className="overflow-x-auto">
+        <Card className="overflow-x-auto" data-tour="vehicles-list">
           <table className="w-full text-left border-collapse min-w-[680px]">
             <thead>
               <tr className="border-b border-[var(--borde)] text-[12px] uppercase tracking-wider text-[var(--texto-3)]">

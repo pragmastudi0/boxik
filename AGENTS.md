@@ -37,6 +37,7 @@ La base decide y la interfaz muestra ([ARCHITECTURE](docs/ARCHITECTURE.md), [ADR
 - Errores al usuario mediante `shared/lib/errors.ts`; cada código nuevo de una RPC suma su mensaje.
 - Las escrituras se deshabilitan sin conexión (`useOnlineStatus`).
 - ESLint es `strict-type-checked`: no lo silencies.
+- Los atributos `data-tour` anclan los recorridos guiados: si movés o renombrás uno, actualizá `src/features/onboarding/tours.ts` ([cómo](docs/ARCHITECTURE.md#10-onboarding-y-recorridos-guiados)).
 
 ## Seguridad, aislamiento y autorización
 

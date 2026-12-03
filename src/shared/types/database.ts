@@ -1177,6 +1177,65 @@ export type Database = {
           },
         ];
       };
+      onboarding_progress: {
+        Row: {
+          collapsed: boolean;
+          completed_at: string | null;
+          created_at: string;
+          id: string;
+          last_step_id: string | null;
+          last_step_index: number;
+          skipped_at: string | null;
+          started_at: string | null;
+          status: string;
+          tour_id: string;
+          tour_version: number;
+          updated_at: string;
+          user_id: string;
+          workspace_id: string | null;
+        };
+        Insert: {
+          collapsed?: boolean;
+          completed_at?: string | null;
+          created_at?: string;
+          id?: string;
+          last_step_id?: string | null;
+          last_step_index?: number;
+          skipped_at?: string | null;
+          started_at?: string | null;
+          status: string;
+          tour_id: string;
+          tour_version: number;
+          updated_at?: string;
+          user_id: string;
+          workspace_id?: string | null;
+        };
+        Update: {
+          collapsed?: boolean;
+          completed_at?: string | null;
+          created_at?: string;
+          id?: string;
+          last_step_id?: string | null;
+          last_step_index?: number;
+          skipped_at?: string | null;
+          started_at?: string | null;
+          status?: string;
+          tour_id?: string;
+          tour_version?: number;
+          updated_at?: string;
+          user_id?: string;
+          workspace_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "onboarding_progress_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       organization_subscriptions: {
         Row: {
           created_at: string;
@@ -2604,6 +2663,10 @@ export type Database = {
           workspace_id: string;
         }[];
       };
+      get_workspace_setup_status: {
+        Args: { p_workspace_id: string };
+        Returns: Json;
+      };
       get_workspace_status: {
         Args: { p_workspace_id: string };
         Returns: {
@@ -2990,6 +3053,39 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "platform_admins";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      save_onboarding_progress: {
+        Args: {
+          p_collapsed?: boolean;
+          p_status: string;
+          p_step_id?: string;
+          p_step_index?: number;
+          p_tour_id: string;
+          p_tour_version: number;
+          p_workspace_id: string;
+        };
+        Returns: {
+          collapsed: boolean;
+          completed_at: string | null;
+          created_at: string;
+          id: string;
+          last_step_id: string | null;
+          last_step_index: number;
+          skipped_at: string | null;
+          started_at: string | null;
+          status: string;
+          tour_id: string;
+          tour_version: number;
+          updated_at: string;
+          user_id: string;
+          workspace_id: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "onboarding_progress";
           isOneToOne: true;
           isSetofReturn: false;
         };

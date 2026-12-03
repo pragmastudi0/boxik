@@ -13,6 +13,7 @@ Fecha: 2026-12-03. Es el único informe de estado vigente. Los de `phases/` son 
 - **Producción (2026-12-03):** base instalada en el proyecto compartido (ADR-0014), `boxik-invite-user` desplegada y app en `https://boxik-saas.vercel.app`. SUPERADMIN con MFA.
 - **Pendiente de publicar:** corrección de los enlaces de invitación y plantillas de correo (rama `feat/correos-marca`). Hasta entonces, una persona nueva no puede activar su cuenta desde el correo.
 - La base local de trabajo puede no tener la migración `20261203000013`: verificalo antes de usarla.
+- **Onboarding (rama `feat/correos-marca`, sin commitear):** migración `20261203000014` aplicada y probada solo en un stack descartable. **No está aplicada** en la base local de trabajo ni en producción.
 
 ## 2. Inventario de módulos
 
@@ -30,6 +31,7 @@ Fecha: 2026-12-03. Es el único informe de estado vigente. Los de `phases/` son 
 | Auditoría | `/auditoria` | COMPLETO; limpieza por retención implementada y desactivada (D-16) |
 | Consola SUPERADMIN | `/platform.html` | COMPLETO |
 | PWA | — | Implementada; falta verificar en dispositivos físicos |
+| Onboarding y ayuda | `/w/:slug/ayuda`, bienvenida, recorridos y puesta en marcha en el Panel | COMPLETO en local; sin publicar |
 
 ## 3. Matriz de cumplimiento
 
@@ -113,6 +115,24 @@ Las suites que escriben corrieron en un **stack descartable** (`boxik_tmp`, puer
 
 **No se ejecutó:** integración y E2E contra la base local del usuario (escriben datos), Lighthouse, dispositivos físicos y pruebas de carga. La creación y asignación de planes con MFA real se verificó a mano, sin prueba E2E permanente; la base sí la cubre con pgTAP.
 
+### Onboarding (2026-12-03)
+
+Stack descartable `boxik-onb` (puertos 5552x), copia del repo con las 19 migraciones. Orden: reset, `test:db`, integración y E2E con un worker.
+
+| Comando | Dónde | Resultado |
+|---|---|---|
+| `npm run format:check`, `lint`, `typecheck` | Repo | ✅ |
+| `npm test` | Repo | ✅ 80/80 (36 del onboarding) |
+| `npm run test:db` | Descartable | ✅ 262/262 (49 de `06_onboarding`) |
+| `npm run test:integration` | Descartable | ✅ 19/19 |
+| `npm run test:e2e` | Descartable | ✅ 32/32 (7 de `onboarding.spec.ts`) |
+| `npm run build` | Repo | ✅ |
+
+- **Verificación visual** con capturas: escritorio claro y oscuro, celular de 390 y 320 px, consola SUPERADMIN con MFA real. Sin scroll horizontal y con el globo dentro de la pantalla.
+- **Inestabilidad del entorno:** con tres stacks levantados, Auth volvió a perder conexión con Postgres por momentos ("Processing this request timed out"). Esas corridas fallaron en el inicio de sesión; se repitieron sin cambiar pruebas ni timeouts.
+- Correr E2E deja usuarios nuevos en A y B. Después, `test:db` necesita un reset ([TESTING](TESTING.md#2-escenario-base-multi-workspace-fixtures)).
+- **No se ejecutó** nada del onboarding contra la base local de trabajo, que además no tiene `20261203000013`.
+
 ## 8. Decisiones
 
 D-11 a D-16 están aprobadas e implementadas en local ([REQUIREMENTS](REQUIREMENTS.md#4-decisiones-de-negocio-aprobadas-d-11-a-d-16)). **Inconsistencias históricas en la base local:** ninguna (0 sobrepagos, 0 anulaciones posteriores a un cierre, 0 clientes anonimizados con el alcance anterior, 0 reservas vencidas).
@@ -124,6 +144,9 @@ Pendientes de PRAGMA:
 | 1 | Activar la limpieza de auditoría | Desactivada; faltan políticas de conservación ([pasos](DEPLOYMENT.md#5-limpieza-de-auditoría-d-16)) |
 | 2 | Revisión legal de la anonimización y plazo de los backups | Sin definir |
 | 3 | Visibilidad del repositorio | **Público**, e incluye `PRAGMA_Propuesta_Gestion_Lavadero.pdf` |
+| 4 | Onboarding: el progreso de los recorridos no se audita | `save_onboarding_progress` guarda preferencias de interfaz sin auditar ([SECURITY](SECURITY.md#9-auditoría)). Confirmar o pedir auditoría |
+| 5 | Onboarding fuera de REQUIREMENTS | Se implementó por pedido directo de PRAGMA. Falta sumarlo como requisito |
+| 6 | Publicar el onboarding | Aplicar `20261203000014` en la base local y en el proyecto compartido. Sin la migración, la app funciona pero no muestra bienvenida, puesta en marcha ni estado de las guías |
 
 ## 9. Requisitos para producción
 

@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test.describe("Fase 2 — Auth, Multi-workspace, RBAC y SUPERADMIN", () => {
   test("redirige rutas protegidas sin sesión hacia /login", async ({

@@ -179,6 +179,17 @@ Las correcciones no tienen `cash_session_id`, llevan la fecha real y restan en l
 
 Registramos "se generó/abrió el enlace de WhatsApp", **no** "se envió": Boxik no puede saber si el usuario envió el mensaje.
 
+### 2.8 Onboarding (`20261203000014`)
+
+| Tabla | Propósito | Reglas |
+|---|---|---|
+| `onboarding_progress` | Avance de cada persona en los recorridos guiados y la lista de puesta en marcha | `user_id`, `workspace_id` (nulo solo para `platform.*`, la consola SUPERADMIN), `tour_id`, `tour_version`, `status` (`in_progress`/`completed`/`skipped`; sin fila = sin empezar), `last_step_id`, `last_step_index`, `collapsed`, `started_at`, `completed_at`, `skipped_at`. Único `nulls not distinct (user_id, workspace_id, tour_id)`. Check: `workspace_id` nulo si y solo si `tour_id` empieza con `platform.` |
+
+- No guarda datos de negocio: es una preferencia de interfaz de cada persona. Se borra en cascada con el usuario o el workspace.
+- Escritura solo por `boxik.save_onboarding_progress(p_workspace_id, p_tour_id, p_tour_version, p_status, p_step_id, p_step_index, p_collapsed)`. Es un upsert de la fila de `auth.uid()`; volver a empezar reinicia `started_at` y limpia `skipped_at`; `p_collapsed` nulo conserva el valor. Errores: `onboarding_invalid_tour` y `onboarding_invalid_status` (`22023`).
+- **Sin auditoría, a propósito:** no es una operación sensible y se escribe en cada paso de un recorrido. Queda como [decisión pendiente](PROJECT_STATUS.md#8-decisiones).
+- `boxik.get_workspace_setup_status(p_workspace_id)` es de solo lectura y exige `workspace.settings.manage`. Devuelve un `jsonb` de booleanos calculados con datos reales: `business_profile` (dirección y teléfono), `business_hours`, `boxes`, `services` (activos), `payment_methods` (alguno editado o algún cobro), `cash`, `employees`, `team` (más de un miembro activo o una invitación vigente), `customers` y `appointments`.
+
 ## 3. Funciones y triggers estándar
 
 | Nombre | Tipo | Aplica a | Propósito |

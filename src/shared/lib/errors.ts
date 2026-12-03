@@ -32,6 +32,8 @@ const DOMAIN_ERROR_MESSAGES: Record<string, string> = {
   email_not_confirmed:
     "Confirmá tu dirección de correo electrónico antes de aceptar la invitación.",
   invalid_invitation_token: "El enlace de invitación no es válido.",
+  onboarding_invalid_tour: "Esa guía no corresponde a este espacio.",
+  onboarding_invalid_status: "No pudimos guardar el avance de la guía.",
   workspace_not_active:
     "El espacio se encuentra suspendido o inactivo en este momento.",
   mfa_required:

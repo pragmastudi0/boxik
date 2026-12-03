@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test.describe("PWA y aislamiento de superficie platform", () => {
   test("manifest válido y Service Worker registrado solo en la app operativa", async ({

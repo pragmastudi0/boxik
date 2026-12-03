@@ -20,6 +20,9 @@ import { LoginPage } from "@/features/auth/LoginPage";
 import { ProfilePage } from "@/features/auth/ProfilePage";
 import { ResetPasswordPage } from "@/features/auth/ResetPasswordPage";
 import { useAuth } from "@/features/auth/useAuth";
+import { HelpMenu } from "@/features/onboarding/HelpMenu";
+import { SetupChecklist } from "@/features/onboarding/SetupChecklist";
+import { WorkspaceOnboarding } from "@/features/onboarding/WorkspaceOnboarding";
 import { NoWorkspacePage } from "@/features/workspaces/NoWorkspacePage";
 import { SuspendedWorkspacePage } from "@/features/workspaces/SuspendedWorkspacePage";
 import { WorkspaceSelectorPage } from "@/features/workspaces/WorkspaceSelectorPage";
@@ -95,6 +98,11 @@ const MembersPage = lazy(() =>
 const WorkspaceSettingsPage = lazy(() =>
   import("@/features/settings/WorkspaceSettingsPage").then((m) => ({
     default: m.WorkspaceSettingsPage,
+  })),
+);
+const HelpCenterPage = lazy(() =>
+  import("@/features/onboarding/HelpCenterPage").then((m) => ({
+    default: m.HelpCenterPage,
   })),
 );
 const AuditLogsPage = lazy(() =>
@@ -341,47 +349,55 @@ function WorkspaceRouteShell() {
   });
 
   return (
-    <AppShell
-      workspaceTitle={activeWorkspace?.name ?? matched.name}
-      workspaceSubtitle={matched.role_name}
-      workspaceInitials={getInitials(matched.name)}
-      workspaceLogoUrl={logoUrl}
-      homePath={
-        hasPermission("dashboard.read")
-          ? basePath
-          : hasPermission("jobs.read_assigned")
-            ? `${basePath}/trabajos`
-            : basePath
-      }
-      navGroups={navGroups}
-      theme={theme}
-      onToggleTheme={toggleTheme}
-      primaryActionLabel={
-        hasPermission("appointments.create") ? "Ir a agenda" : "Mi perfil"
-      }
-      onPrimaryAction={() => {
-        void navigate(
-          hasPermission("appointments.create")
-            ? `${basePath}/agenda`
-            : "/perfil",
-        );
-      }}
-      onSwitchWorkspace={
-        workspaces.length > 1
-          ? () => {
-              void navigate("/espacios");
-            }
-          : undefined
-      }
-      profilePath="/perfil"
-      onSignOut={() => {
-        void signOut().then(() => {
-          void navigate("/login", { replace: true });
-        });
-      }}
+    <WorkspaceOnboarding
+      key={matched.workspace_id}
+      workspaceId={matched.workspace_id}
+      slug={matched.slug}
+      roleKey={matched.role_key}
     >
-      <Outlet />
-    </AppShell>
+      <AppShell
+        workspaceTitle={activeWorkspace?.name ?? matched.name}
+        workspaceSubtitle={matched.role_name}
+        workspaceInitials={getInitials(matched.name)}
+        workspaceLogoUrl={logoUrl}
+        homePath={
+          hasPermission("dashboard.read")
+            ? basePath
+            : hasPermission("jobs.read_assigned")
+              ? `${basePath}/trabajos`
+              : basePath
+        }
+        navGroups={navGroups}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        primaryActionLabel={
+          hasPermission("appointments.create") ? "Ir a agenda" : "Mi perfil"
+        }
+        onPrimaryAction={() => {
+          void navigate(
+            hasPermission("appointments.create")
+              ? `${basePath}/agenda`
+              : "/perfil",
+          );
+        }}
+        onSwitchWorkspace={
+          workspaces.length > 1
+            ? () => {
+                void navigate("/espacios");
+              }
+            : undefined
+        }
+        profilePath="/perfil"
+        onSignOut={() => {
+          void signOut().then(() => {
+            void navigate("/login", { replace: true });
+          });
+        }}
+        renderHelpMenu={(close) => <HelpMenu close={close} />}
+      >
+        <Outlet />
+      </AppShell>
+    </WorkspaceOnboarding>
   );
 }
 
@@ -695,7 +711,10 @@ export function AppRouter() {
               index
               element={
                 <RouteSuspense>
-                  <DashboardPage />
+                  <div className="space-y-6">
+                    <SetupChecklist />
+                    <DashboardPage />
+                  </div>
                 </RouteSuspense>
               }
             />
@@ -784,6 +803,14 @@ export function AppRouter() {
               element={
                 <RouteSuspense>
                   <AuditLogsPage />
+                </RouteSuspense>
+              }
+            />
+            <Route
+              path="ayuda"
+              element={
+                <RouteSuspense>
+                  <HelpCenterPage />
                 </RouteSuspense>
               }
             />

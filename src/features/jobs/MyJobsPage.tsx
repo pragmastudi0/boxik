@@ -123,7 +123,10 @@ export function MyJobsPage() {
           </p>
         </div>
 
-        <label className="flex items-center gap-2 text-[13px] text-[var(--texto-2)] cursor-pointer">
+        <label
+          className="flex items-center gap-2 text-[13px] text-[var(--texto-2)] cursor-pointer"
+          data-tour="jobs-completed-toggle"
+        >
           <input
             type="checkbox"
             checked={includeCompleted}
@@ -136,14 +139,17 @@ export function MyJobsPage() {
       </div>
 
       {jobs.length === 0 ? (
-        <Card>
+        <Card data-tour="jobs-list">
           <EmptyState
             title="Sin trabajos asignados"
             description="Cuando recepción o administración te asigne un vehículo, aparecerá aquí."
           />
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div
+          className="grid grid-cols-1 md:grid-cols-2 gap-4"
+          data-tour="jobs-list"
+        >
           {jobs.map((job) => {
             const svcs = Array.isArray(job.services)
               ? (job.services as unknown as ServiceJsonItem[])

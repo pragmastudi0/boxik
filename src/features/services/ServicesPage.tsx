@@ -186,7 +186,10 @@ function ServiceModal({
             </select>
           </FormField>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div
+            className="grid grid-cols-1 md:grid-cols-3 gap-3"
+            data-tour="service-price"
+          >
             <FormField
               label="Precio (ARS)"
               htmlFor="svc-price"
@@ -221,6 +224,7 @@ function ServiceModal({
             >
               <Input
                 id="svc-pts"
+                data-tour="service-complexity"
                 type="number"
                 step="0.25"
                 className="num-tabular"
@@ -414,6 +418,7 @@ export function ServicesPage() {
             <Button
               type="button"
               variant="secondary"
+              data-tour="services-categories"
               disabled={!isOnline}
               onClick={() => {
                 setCatOpen(true);
@@ -423,6 +428,7 @@ export function ServicesPage() {
             </Button>
             <Button
               type="button"
+              data-tour="services-new"
               disabled={!isOnline}
               onClick={() => {
                 setEditing(null);
@@ -436,7 +442,7 @@ export function ServicesPage() {
       </div>
 
       {services.length === 0 ? (
-        <Card>
+        <Card data-tour="services-list">
           <EmptyState
             title="Catálogo vacío"
             description="Cargá los servicios de lavado y estética para usarlos en la agenda."
@@ -452,7 +458,7 @@ export function ServicesPage() {
           />
         </Card>
       ) : (
-        <Card className="overflow-x-auto">
+        <Card className="overflow-x-auto" data-tour="services-list">
           <table className="w-full text-left border-collapse min-w-[660px]">
             <thead>
               <tr className="border-b border-[var(--borde)] text-[12px] uppercase tracking-wider text-[var(--texto-3)]">
