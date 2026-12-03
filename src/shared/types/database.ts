@@ -34,6 +34,341 @@ export type Database = {
   };
   public: {
     Tables: {
+      appointment_assignments: {
+        Row: {
+          appointment_id: string;
+          appointment_service_id: string | null;
+          assigned_at: string;
+          assigned_by: string | null;
+          assignment_role: string;
+          employee_id: string;
+          id: string;
+          unassigned_at: string | null;
+          workspace_id: string;
+        };
+        Insert: {
+          appointment_id: string;
+          appointment_service_id?: string | null;
+          assigned_at?: string;
+          assigned_by?: string | null;
+          assignment_role?: string;
+          employee_id: string;
+          id?: string;
+          unassigned_at?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          appointment_id?: string;
+          appointment_service_id?: string | null;
+          assigned_at?: string;
+          assigned_by?: string | null;
+          assignment_role?: string;
+          employee_id?: string;
+          id?: string;
+          unassigned_at?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "appointment_assignments_workspace_id_appointment_id_fkey";
+            columns: ["workspace_id", "appointment_id"];
+            isOneToOne: false;
+            referencedRelation: "appointment_balances";
+            referencedColumns: ["workspace_id", "appointment_id"];
+          },
+          {
+            foreignKeyName: "appointment_assignments_workspace_id_appointment_id_fkey";
+            columns: ["workspace_id", "appointment_id"];
+            isOneToOne: false;
+            referencedRelation: "appointments";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "appointment_assignments_workspace_id_appointment_service_i_fkey";
+            columns: ["workspace_id", "appointment_service_id"];
+            isOneToOne: false;
+            referencedRelation: "appointment_services";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "appointment_assignments_workspace_id_employee_id_fkey";
+            columns: ["workspace_id", "employee_id"];
+            isOneToOne: false;
+            referencedRelation: "employees";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "appointment_assignments_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      appointment_services: {
+        Row: {
+          appointment_id: string;
+          complexity_points_snapshot: number;
+          created_at: string;
+          discount_minor: number;
+          estimated_minutes_snapshot: number;
+          id: string;
+          line_total_minor: number | null;
+          service_id: string | null;
+          service_name_snapshot: string;
+          unit_price_minor: number;
+          workspace_id: string;
+        };
+        Insert: {
+          appointment_id: string;
+          complexity_points_snapshot?: number;
+          created_at?: string;
+          discount_minor?: number;
+          estimated_minutes_snapshot: number;
+          id?: string;
+          line_total_minor?: number | null;
+          service_id?: string | null;
+          service_name_snapshot: string;
+          unit_price_minor: number;
+          workspace_id: string;
+        };
+        Update: {
+          appointment_id?: string;
+          complexity_points_snapshot?: number;
+          created_at?: string;
+          discount_minor?: number;
+          estimated_minutes_snapshot?: number;
+          id?: string;
+          line_total_minor?: number | null;
+          service_id?: string | null;
+          service_name_snapshot?: string;
+          unit_price_minor?: number;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "appointment_services_workspace_id_appointment_id_fkey";
+            columns: ["workspace_id", "appointment_id"];
+            isOneToOne: false;
+            referencedRelation: "appointment_balances";
+            referencedColumns: ["workspace_id", "appointment_id"];
+          },
+          {
+            foreignKeyName: "appointment_services_workspace_id_appointment_id_fkey";
+            columns: ["workspace_id", "appointment_id"];
+            isOneToOne: false;
+            referencedRelation: "appointments";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "appointment_services_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "appointment_services_workspace_id_service_id_fkey";
+            columns: ["workspace_id", "service_id"];
+            isOneToOne: false;
+            referencedRelation: "services";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
+      };
+      appointment_status_events: {
+        Row: {
+          actor_user_id: string | null;
+          appointment_id: string;
+          from_status: string | null;
+          id: string;
+          occurred_at: string;
+          reason: string | null;
+          to_status: string;
+          workspace_id: string;
+        };
+        Insert: {
+          actor_user_id?: string | null;
+          appointment_id: string;
+          from_status?: string | null;
+          id?: string;
+          occurred_at?: string;
+          reason?: string | null;
+          to_status: string;
+          workspace_id: string;
+        };
+        Update: {
+          actor_user_id?: string | null;
+          appointment_id?: string;
+          from_status?: string | null;
+          id?: string;
+          occurred_at?: string;
+          reason?: string | null;
+          to_status?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "appointment_status_events_workspace_id_appointment_id_fkey";
+            columns: ["workspace_id", "appointment_id"];
+            isOneToOne: false;
+            referencedRelation: "appointment_balances";
+            referencedColumns: ["workspace_id", "appointment_id"];
+          },
+          {
+            foreignKeyName: "appointment_status_events_workspace_id_appointment_id_fkey";
+            columns: ["workspace_id", "appointment_id"];
+            isOneToOne: false;
+            referencedRelation: "appointments";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "appointment_status_events_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      appointment_transitions: {
+        Row: {
+          from_status: string;
+          required_permission: string;
+          requires_reason: boolean;
+          to_status: string;
+        };
+        Insert: {
+          from_status: string;
+          required_permission: string;
+          requires_reason?: boolean;
+          to_status: string;
+        };
+        Update: {
+          from_status?: string;
+          required_permission?: string;
+          requires_reason?: boolean;
+          to_status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "appointment_transitions_required_permission_fkey";
+            columns: ["required_permission"];
+            isOneToOne: false;
+            referencedRelation: "permissions";
+            referencedColumns: ["code"];
+          },
+        ];
+      };
+      appointments: {
+        Row: {
+          box_id: string | null;
+          cancellation_reason: string | null;
+          cancelled_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          customer_id: string;
+          delivered_at: string | null;
+          id: string;
+          is_walk_in: boolean;
+          notes: string | null;
+          ready_at: string | null;
+          received_at: string | null;
+          scheduled_end: string;
+          scheduled_start: string;
+          started_at: string | null;
+          status: string;
+          total_minor: number;
+          updated_at: string;
+          vehicle_id: string;
+          version: number;
+          workspace_id: string;
+        };
+        Insert: {
+          box_id?: string | null;
+          cancellation_reason?: string | null;
+          cancelled_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_id: string;
+          delivered_at?: string | null;
+          id?: string;
+          is_walk_in?: boolean;
+          notes?: string | null;
+          ready_at?: string | null;
+          received_at?: string | null;
+          scheduled_end: string;
+          scheduled_start: string;
+          started_at?: string | null;
+          status?: string;
+          total_minor?: number;
+          updated_at?: string;
+          vehicle_id: string;
+          version?: number;
+          workspace_id: string;
+        };
+        Update: {
+          box_id?: string | null;
+          cancellation_reason?: string | null;
+          cancelled_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_id?: string;
+          delivered_at?: string | null;
+          id?: string;
+          is_walk_in?: boolean;
+          notes?: string | null;
+          ready_at?: string | null;
+          received_at?: string | null;
+          scheduled_end?: string;
+          scheduled_start?: string;
+          started_at?: string | null;
+          status?: string;
+          total_minor?: number;
+          updated_at?: string;
+          vehicle_id?: string;
+          version?: number;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "appointments_workspace_id_box_id_fkey";
+            columns: ["workspace_id", "box_id"];
+            isOneToOne: false;
+            referencedRelation: "boxes";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "appointments_workspace_id_customer_id_fkey";
+            columns: ["workspace_id", "customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customer_stats";
+            referencedColumns: ["workspace_id", "customer_id"];
+          },
+          {
+            foreignKeyName: "appointments_workspace_id_customer_id_fkey";
+            columns: ["workspace_id", "customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "appointments_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "appointments_workspace_id_vehicle_id_fkey";
+            columns: ["workspace_id", "vehicle_id"];
+            isOneToOne: false;
+            referencedRelation: "vehicles";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
+      };
       audit_logs: {
         Row: {
           action: string;
@@ -84,6 +419,565 @@ export type Database = {
           },
         ];
       };
+      boxes: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          location_id: string;
+          name: string;
+          sort_order: number;
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          location_id: string;
+          name: string;
+          sort_order?: number;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          location_id?: string;
+          name?: string;
+          sort_order?: number;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "boxes_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "boxes_workspace_id_location_id_fkey";
+            columns: ["workspace_id", "location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
+      };
+      business_hours: {
+        Row: {
+          closes_at: string;
+          created_at: string;
+          id: string;
+          is_closed: boolean;
+          opens_at: string;
+          updated_at: string;
+          weekday: number;
+          workspace_id: string;
+        };
+        Insert: {
+          closes_at?: string;
+          created_at?: string;
+          id?: string;
+          is_closed?: boolean;
+          opens_at?: string;
+          updated_at?: string;
+          weekday: number;
+          workspace_id: string;
+        };
+        Update: {
+          closes_at?: string;
+          created_at?: string;
+          id?: string;
+          is_closed?: boolean;
+          opens_at?: string;
+          updated_at?: string;
+          weekday?: number;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "business_hours_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      cash_movements: {
+        Row: {
+          amount_minor: number;
+          cash_session_id: string;
+          created_at: string;
+          id: string;
+          idempotency_key: string;
+          movement_type: string;
+          occurred_at: string;
+          reason: string;
+          recorded_by: string;
+          status: string;
+          void_reason: string | null;
+          voided_at: string | null;
+          voided_by: string | null;
+          workspace_id: string;
+        };
+        Insert: {
+          amount_minor: number;
+          cash_session_id: string;
+          created_at?: string;
+          id?: string;
+          idempotency_key: string;
+          movement_type: string;
+          occurred_at?: string;
+          reason: string;
+          recorded_by: string;
+          status?: string;
+          void_reason?: string | null;
+          voided_at?: string | null;
+          voided_by?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          amount_minor?: number;
+          cash_session_id?: string;
+          created_at?: string;
+          id?: string;
+          idempotency_key?: string;
+          movement_type?: string;
+          occurred_at?: string;
+          reason?: string;
+          recorded_by?: string;
+          status?: string;
+          void_reason?: string | null;
+          voided_at?: string | null;
+          voided_by?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "cash_movements_workspace_id_cash_session_id_fkey";
+            columns: ["workspace_id", "cash_session_id"];
+            isOneToOne: false;
+            referencedRelation: "cash_sessions";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "cash_movements_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      cash_registers: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          location_id: string;
+          name: string;
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          location_id: string;
+          name?: string;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          location_id?: string;
+          name?: string;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "cash_registers_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "cash_registers_workspace_id_location_id_fkey";
+            columns: ["workspace_id", "location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
+      };
+      cash_sessions: {
+        Row: {
+          cash_register_id: string;
+          closed_at: string | null;
+          closed_by: string | null;
+          counted_cash_minor: number | null;
+          difference_minor: number | null;
+          expected_cash_minor: number | null;
+          id: string;
+          notes: string | null;
+          opened_at: string;
+          opened_by: string;
+          opening_float_minor: number;
+          status: string;
+          workspace_id: string;
+        };
+        Insert: {
+          cash_register_id: string;
+          closed_at?: string | null;
+          closed_by?: string | null;
+          counted_cash_minor?: number | null;
+          difference_minor?: number | null;
+          expected_cash_minor?: number | null;
+          id?: string;
+          notes?: string | null;
+          opened_at?: string;
+          opened_by: string;
+          opening_float_minor: number;
+          status?: string;
+          workspace_id: string;
+        };
+        Update: {
+          cash_register_id?: string;
+          closed_at?: string | null;
+          closed_by?: string | null;
+          counted_cash_minor?: number | null;
+          difference_minor?: number | null;
+          expected_cash_minor?: number | null;
+          id?: string;
+          notes?: string | null;
+          opened_at?: string;
+          opened_by?: string;
+          opening_float_minor?: number;
+          status?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "cash_sessions_workspace_id_cash_register_id_fkey";
+            columns: ["workspace_id", "cash_register_id"];
+            isOneToOne: false;
+            referencedRelation: "cash_registers";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "cash_sessions_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      customer_followups: {
+        Row: {
+          assigned_member_id: string | null;
+          closed_at: string | null;
+          created_at: string;
+          customer_id: string;
+          id: string;
+          next_action_at: string | null;
+          opened_by: string | null;
+          reason: string | null;
+          status: string;
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          assigned_member_id?: string | null;
+          closed_at?: string | null;
+          created_at?: string;
+          customer_id: string;
+          id?: string;
+          next_action_at?: string | null;
+          opened_by?: string | null;
+          reason?: string | null;
+          status?: string;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          assigned_member_id?: string | null;
+          closed_at?: string | null;
+          created_at?: string;
+          customer_id?: string;
+          id?: string;
+          next_action_at?: string | null;
+          opened_by?: string | null;
+          reason?: string | null;
+          status?: string;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "customer_followups_workspace_id_assigned_member_id_fkey";
+            columns: ["workspace_id", "assigned_member_id"];
+            isOneToOne: false;
+            referencedRelation: "workspace_members";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "customer_followups_workspace_id_customer_id_fkey";
+            columns: ["workspace_id", "customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customer_stats";
+            referencedColumns: ["workspace_id", "customer_id"];
+          },
+          {
+            foreignKeyName: "customer_followups_workspace_id_customer_id_fkey";
+            columns: ["workspace_id", "customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "customer_followups_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      customers: {
+        Row: {
+          anonymized_at: string | null;
+          archived_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          email: string | null;
+          full_name: string;
+          id: string;
+          notes: string | null;
+          phone_e164: string | null;
+          phone_raw: string | null;
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          anonymized_at?: string | null;
+          archived_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          email?: string | null;
+          full_name: string;
+          id?: string;
+          notes?: string | null;
+          phone_e164?: string | null;
+          phone_raw?: string | null;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          anonymized_at?: string | null;
+          archived_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          email?: string | null;
+          full_name?: string;
+          id?: string;
+          notes?: string | null;
+          phone_e164?: string | null;
+          phone_raw?: string | null;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "customers_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      employees: {
+        Row: {
+          created_at: string;
+          full_name: string;
+          hired_at: string | null;
+          id: string;
+          is_active: boolean;
+          member_id: string | null;
+          phone_e164: string | null;
+          position: string | null;
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          full_name: string;
+          hired_at?: string | null;
+          id?: string;
+          is_active?: boolean;
+          member_id?: string | null;
+          phone_e164?: string | null;
+          position?: string | null;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          full_name?: string;
+          hired_at?: string | null;
+          id?: string;
+          is_active?: boolean;
+          member_id?: string | null;
+          phone_e164?: string | null;
+          position?: string | null;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "employees_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "employees_workspace_id_member_id_fkey";
+            columns: ["workspace_id", "member_id"];
+            isOneToOne: false;
+            referencedRelation: "workspace_members";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
+      };
+      expense_categories: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          name: string;
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "expense_categories_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      expenses: {
+        Row: {
+          amount_minor: number;
+          cash_session_id: string | null;
+          created_at: string;
+          description: string;
+          expense_category_id: string;
+          id: string;
+          idempotency_key: string;
+          occurred_at: string;
+          payment_method_id: string;
+          recorded_by: string;
+          status: string;
+          void_reason: string | null;
+          voided_at: string | null;
+          voided_by: string | null;
+          workspace_id: string;
+        };
+        Insert: {
+          amount_minor: number;
+          cash_session_id?: string | null;
+          created_at?: string;
+          description: string;
+          expense_category_id: string;
+          id?: string;
+          idempotency_key: string;
+          occurred_at?: string;
+          payment_method_id: string;
+          recorded_by: string;
+          status?: string;
+          void_reason?: string | null;
+          voided_at?: string | null;
+          voided_by?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          amount_minor?: number;
+          cash_session_id?: string | null;
+          created_at?: string;
+          description?: string;
+          expense_category_id?: string;
+          id?: string;
+          idempotency_key?: string;
+          occurred_at?: string;
+          payment_method_id?: string;
+          recorded_by?: string;
+          status?: string;
+          void_reason?: string | null;
+          voided_at?: string | null;
+          voided_by?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "expenses_workspace_id_cash_session_id_fkey";
+            columns: ["workspace_id", "cash_session_id"];
+            isOneToOne: false;
+            referencedRelation: "cash_sessions";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "expenses_workspace_id_expense_category_id_fkey";
+            columns: ["workspace_id", "expense_category_id"];
+            isOneToOne: false;
+            referencedRelation: "expense_categories";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "expenses_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "expenses_workspace_id_payment_method_id_fkey";
+            columns: ["workspace_id", "payment_method_id"];
+            isOneToOne: false;
+            referencedRelation: "payment_methods";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
+      };
       features: {
         Row: {
           code: string;
@@ -107,6 +1001,171 @@ export type Database = {
           name?: string;
         };
         Relationships: [];
+      };
+      followup_activities: {
+        Row: {
+          activity_type: string;
+          actor_user_id: string | null;
+          body: string;
+          created_at: string;
+          followup_id: string;
+          id: string;
+          workspace_id: string;
+        };
+        Insert: {
+          activity_type: string;
+          actor_user_id?: string | null;
+          body: string;
+          created_at?: string;
+          followup_id: string;
+          id?: string;
+          workspace_id: string;
+        };
+        Update: {
+          activity_type?: string;
+          actor_user_id?: string | null;
+          body?: string;
+          created_at?: string;
+          followup_id?: string;
+          id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "followup_activities_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "followup_activities_workspace_id_followup_id_fkey";
+            columns: ["workspace_id", "followup_id"];
+            isOneToOne: false;
+            referencedRelation: "customer_followups";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
+      };
+      income_categories: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          name: string;
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "income_categories_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      locations: {
+        Row: {
+          address: string | null;
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          is_default: boolean;
+          name: string;
+          phone_e164: string | null;
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          address?: string | null;
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          is_default?: boolean;
+          name?: string;
+          phone_e164?: string | null;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          address?: string | null;
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          is_default?: boolean;
+          name?: string;
+          phone_e164?: string | null;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "locations_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      message_templates: {
+        Row: {
+          body: string;
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          template_key: string;
+          title: string;
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          body: string;
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          template_key: string;
+          title: string;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          template_key?: string;
+          title?: string;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "message_templates_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       organization_subscriptions: {
         Row: {
@@ -194,6 +1253,173 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      payment_methods: {
+        Row: {
+          affects_cash_drawer: boolean;
+          code: string;
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          name: string;
+          sort_order: number;
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          affects_cash_drawer?: boolean;
+          code: string;
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          sort_order?: number;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          affects_cash_drawer?: boolean;
+          code?: string;
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          sort_order?: number;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payment_methods_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      payments: {
+        Row: {
+          amount_minor: number;
+          appointment_id: string | null;
+          cash_session_id: string | null;
+          created_at: string;
+          customer_id: string | null;
+          id: string;
+          idempotency_key: string;
+          income_category_id: string | null;
+          kind: string;
+          notes: string | null;
+          occurred_at: string;
+          payment_method_id: string;
+          recorded_by: string;
+          reference: string | null;
+          status: string;
+          void_reason: string | null;
+          voided_at: string | null;
+          voided_by: string | null;
+          workspace_id: string;
+        };
+        Insert: {
+          amount_minor: number;
+          appointment_id?: string | null;
+          cash_session_id?: string | null;
+          created_at?: string;
+          customer_id?: string | null;
+          id?: string;
+          idempotency_key: string;
+          income_category_id?: string | null;
+          kind?: string;
+          notes?: string | null;
+          occurred_at?: string;
+          payment_method_id: string;
+          recorded_by: string;
+          reference?: string | null;
+          status?: string;
+          void_reason?: string | null;
+          voided_at?: string | null;
+          voided_by?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          amount_minor?: number;
+          appointment_id?: string | null;
+          cash_session_id?: string | null;
+          created_at?: string;
+          customer_id?: string | null;
+          id?: string;
+          idempotency_key?: string;
+          income_category_id?: string | null;
+          kind?: string;
+          notes?: string | null;
+          occurred_at?: string;
+          payment_method_id?: string;
+          recorded_by?: string;
+          reference?: string | null;
+          status?: string;
+          void_reason?: string | null;
+          voided_at?: string | null;
+          voided_by?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payments_workspace_id_appointment_id_fkey";
+            columns: ["workspace_id", "appointment_id"];
+            isOneToOne: false;
+            referencedRelation: "appointment_balances";
+            referencedColumns: ["workspace_id", "appointment_id"];
+          },
+          {
+            foreignKeyName: "payments_workspace_id_appointment_id_fkey";
+            columns: ["workspace_id", "appointment_id"];
+            isOneToOne: false;
+            referencedRelation: "appointments";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "payments_workspace_id_cash_session_id_fkey";
+            columns: ["workspace_id", "cash_session_id"];
+            isOneToOne: false;
+            referencedRelation: "cash_sessions";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "payments_workspace_id_customer_id_fkey";
+            columns: ["workspace_id", "customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customer_stats";
+            referencedColumns: ["workspace_id", "customer_id"];
+          },
+          {
+            foreignKeyName: "payments_workspace_id_customer_id_fkey";
+            columns: ["workspace_id", "customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "payments_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payments_workspace_id_income_category_id_fkey";
+            columns: ["workspace_id", "income_category_id"];
+            isOneToOne: false;
+            referencedRelation: "income_categories";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "payments_workspace_id_payment_method_id_fkey";
+            columns: ["workspace_id", "payment_method_id"];
+            isOneToOne: false;
+            referencedRelation: "payment_methods";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
       };
       permissions: {
         Row: {
@@ -403,6 +1629,187 @@ export type Database = {
           },
         ];
       };
+      schedule_exceptions: {
+        Row: {
+          closes_at: string | null;
+          created_at: string;
+          exception_date: string;
+          id: string;
+          is_closed: boolean;
+          opens_at: string | null;
+          reason: string | null;
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          closes_at?: string | null;
+          created_at?: string;
+          exception_date: string;
+          id?: string;
+          is_closed?: boolean;
+          opens_at?: string | null;
+          reason?: string | null;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          closes_at?: string | null;
+          created_at?: string;
+          exception_date?: string;
+          id?: string;
+          is_closed?: boolean;
+          opens_at?: string | null;
+          reason?: string | null;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "schedule_exceptions_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      service_categories: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          name: string;
+          sort_order: number;
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          sort_order?: number;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          sort_order?: number;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "service_categories_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      service_price_history: {
+        Row: {
+          changed_at: string;
+          changed_by: string | null;
+          id: string;
+          price_minor: number;
+          service_id: string;
+          workspace_id: string;
+        };
+        Insert: {
+          changed_at?: string;
+          changed_by?: string | null;
+          id?: string;
+          price_minor: number;
+          service_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          changed_at?: string;
+          changed_by?: string | null;
+          id?: string;
+          price_minor?: number;
+          service_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "service_price_history_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_price_history_workspace_id_service_id_fkey";
+            columns: ["workspace_id", "service_id"];
+            isOneToOne: false;
+            referencedRelation: "services";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
+      };
+      services: {
+        Row: {
+          category_id: string | null;
+          complexity_points: number;
+          created_at: string;
+          description: string | null;
+          estimated_minutes: number;
+          id: string;
+          is_active: boolean;
+          name: string;
+          price_minor: number;
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          category_id?: string | null;
+          complexity_points?: number;
+          created_at?: string;
+          description?: string | null;
+          estimated_minutes: number;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          price_minor: number;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          category_id?: string | null;
+          complexity_points?: number;
+          created_at?: string;
+          description?: string | null;
+          estimated_minutes?: number;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          price_minor?: number;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "services_workspace_id_category_id_fkey";
+            columns: ["workspace_id", "category_id"];
+            isOneToOne: false;
+            referencedRelation: "service_categories";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "services_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       user_profiles: {
         Row: {
           avatar_path: string | null;
@@ -435,6 +1842,82 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      vehicles: {
+        Row: {
+          archived_at: string | null;
+          brand: string;
+          color: string | null;
+          created_at: string;
+          customer_id: string;
+          id: string;
+          model: string;
+          notes: string | null;
+          plate_format: string;
+          plate_normalized: string | null;
+          plate_raw: string | null;
+          updated_at: string;
+          vehicle_type: string;
+          workspace_id: string;
+          year: number | null;
+        };
+        Insert: {
+          archived_at?: string | null;
+          brand: string;
+          color?: string | null;
+          created_at?: string;
+          customer_id: string;
+          id?: string;
+          model: string;
+          notes?: string | null;
+          plate_format?: string;
+          plate_normalized?: string | null;
+          plate_raw?: string | null;
+          updated_at?: string;
+          vehicle_type?: string;
+          workspace_id: string;
+          year?: number | null;
+        };
+        Update: {
+          archived_at?: string | null;
+          brand?: string;
+          color?: string | null;
+          created_at?: string;
+          customer_id?: string;
+          id?: string;
+          model?: string;
+          notes?: string | null;
+          plate_format?: string;
+          plate_normalized?: string | null;
+          plate_raw?: string | null;
+          updated_at?: string;
+          vehicle_type?: string;
+          workspace_id?: string;
+          year?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "vehicles_workspace_id_customer_id_fkey";
+            columns: ["workspace_id", "customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customer_stats";
+            referencedColumns: ["workspace_id", "customer_id"];
+          },
+          {
+            foreignKeyName: "vehicles_workspace_id_customer_id_fkey";
+            columns: ["workspace_id", "customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "vehicles_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       workspace_feature_overrides: {
         Row: {
@@ -712,7 +2195,47 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      appointment_balances: {
+        Row: {
+          appointment_id: string | null;
+          balance_due_minor: number | null;
+          net_paid_minor: number | null;
+          paid_minor: number | null;
+          payment_status: string | null;
+          refunded_minor: number | null;
+          total_minor: number | null;
+          workspace_id: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "appointments_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      customer_stats: {
+        Row: {
+          completed_visits: number | null;
+          customer_id: string | null;
+          last_visit_at: string | null;
+          total_billed_minor: number | null;
+          total_paid_minor: number | null;
+          total_visits: number | null;
+          workspace_id: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "customers_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Functions: {
       accept_invitation: {
@@ -725,6 +2248,91 @@ export type Database = {
           workspace_name: string;
           workspace_slug: string;
         }[];
+      };
+      anonymize_customer: {
+        Args: { p_customer_id: string };
+        Returns: {
+          anonymized_at: string | null;
+          archived_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          email: string | null;
+          full_name: string;
+          id: string;
+          notes: string | null;
+          phone_e164: string | null;
+          phone_raw: string | null;
+          updated_at: string;
+          workspace_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "customers";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      archive_customer: {
+        Args: { p_customer_id: string };
+        Returns: {
+          anonymized_at: string | null;
+          archived_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          email: string | null;
+          full_name: string;
+          id: string;
+          notes: string | null;
+          phone_e164: string | null;
+          phone_raw: string | null;
+          updated_at: string;
+          workspace_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "customers";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      archive_vehicle: {
+        Args: { p_vehicle_id: string };
+        Returns: {
+          archived_at: string | null;
+          brand: string;
+          color: string | null;
+          created_at: string;
+          customer_id: string;
+          id: string;
+          model: string;
+          notes: string | null;
+          plate_format: string;
+          plate_normalized: string | null;
+          plate_raw: string | null;
+          updated_at: string;
+          vehicle_type: string;
+          workspace_id: string;
+          year: number | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "vehicles";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      assign_employee: {
+        Args: {
+          p_appointment_id: string;
+          p_appointment_service_id?: string;
+          p_employee_id: string;
+          p_role?: string;
+        };
+        Returns: string;
+      };
+      cancel_appointment: {
+        Args: { p_appointment_id: string; p_reason: string };
+        Returns: string;
       };
       change_member_role: {
         Args: { p_member_id: string; p_new_role_id: string };
@@ -747,6 +2355,42 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      check_availability: {
+        Args: {
+          p_date: string;
+          p_duration_minutes?: number;
+          p_workspace_id: string;
+        };
+        Returns: {
+          box_id: string;
+          box_name: string;
+          is_available: boolean;
+          slot_end: string;
+          slot_start: string;
+        }[];
+      };
+      close_cash_session: {
+        Args: {
+          p_cash_session_id: string;
+          p_counted_cash_minor: number;
+          p_notes?: string;
+        };
+        Returns: Json;
+      };
+      create_appointment: {
+        Args: {
+          p_box_id: string;
+          p_customer_id: string;
+          p_discounts_minor?: number[];
+          p_is_walk_in?: boolean;
+          p_notes?: string;
+          p_scheduled_start: string;
+          p_service_ids: string[];
+          p_vehicle_id: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
       };
       create_custom_role: {
         Args: {
@@ -813,8 +2457,41 @@ export type Database = {
           workspace_slug: string;
         }[];
       };
+      crm_segmented_customers: {
+        Args: { p_workspace_id: string };
+        Returns: {
+          customer_id: string;
+          days_since_last_visit: number;
+          full_name: string;
+          last_visit_at: string;
+          open_followup_id: string;
+          open_followup_status: string;
+          phone_e164: string;
+          primary_vehicle_model: string;
+          primary_vehicle_plate: string;
+          segment: string;
+          total_paid_minor: number;
+          total_visits: number;
+        }[];
+      };
+      dashboard_summary: {
+        Args: {
+          p_period?: string;
+          p_ref_date?: string;
+          p_workspace_id: string;
+        };
+        Returns: Json;
+      };
       export_suspended_workspace_data: {
         Args: { p_workspace_id: string };
+        Returns: Json;
+      };
+      finance_report: {
+        Args: {
+          p_period?: string;
+          p_ref_date?: string;
+          p_workspace_id: string;
+        };
         Returns: Json;
       };
       get_invitation_preview: {
@@ -828,6 +2505,27 @@ export type Database = {
           status: string;
           workspace_name: string;
           workspace_slug: string;
+        }[];
+      };
+      get_my_assigned_jobs: {
+        Args: { p_include_completed?: boolean; p_workspace_id: string };
+        Returns: {
+          appointment_id: string;
+          assignment_id: string;
+          assignment_role: string;
+          box_name: string;
+          customer_first_name: string;
+          notes: string;
+          scheduled_end: string;
+          scheduled_start: string;
+          services: Json;
+          status: string;
+          vehicle_brand: string;
+          vehicle_color: string;
+          vehicle_model: string;
+          vehicle_notes: string;
+          vehicle_plate: string;
+          vehicle_type: string;
         }[];
       };
       get_my_permissions: {
@@ -894,6 +2592,27 @@ export type Database = {
         };
       };
       leave_workspace: { Args: { p_workspace_id: string }; Returns: undefined };
+      link_employee_to_member: {
+        Args: { p_employee_id: string; p_member_id?: string };
+        Returns: {
+          created_at: string;
+          full_name: string;
+          hired_at: string | null;
+          id: string;
+          is_active: boolean;
+          member_id: string | null;
+          phone_e164: string | null;
+          position: string | null;
+          updated_at: string;
+          workspace_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "employees";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       list_workspace_members: {
         Args: { p_workspace_id: string };
         Returns: {
@@ -911,6 +2630,32 @@ export type Database = {
           user_id: string;
           workspace_id: string;
         }[];
+      };
+      log_followup_activity: {
+        Args: {
+          p_activity_type: string;
+          p_body: string;
+          p_followup_id: string;
+        };
+        Returns: string;
+      };
+      open_cash_session: {
+        Args: {
+          p_cash_register_id: string;
+          p_notes?: string;
+          p_opening_float_minor: number;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      open_followup: {
+        Args: {
+          p_customer_id: string;
+          p_next_action_at?: string;
+          p_reason?: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
       };
       platform_invite_owner: {
         Args: {
@@ -960,9 +2705,29 @@ export type Database = {
           total_workspaces: number;
         }[];
       };
+      platform_operational_summary: {
+        Args: never;
+        Returns: {
+          active_workspaces_with_activity_30d: number;
+          delivered_appointments_30d: number;
+          total_appointments_30d: number;
+        }[];
+      };
       platform_update_audit_retention: {
         Args: { p_retention_days: number };
         Returns: Json;
+      };
+      productivity_by_employee: {
+        Args: { p_from: string; p_to: string; p_workspace_id: string };
+        Returns: {
+          employee_id: string;
+          employee_name: string;
+          employee_position: string;
+          estimated_minutes_total: number;
+          services_count: number;
+          vehicles_count: number;
+          weighted_complexity_points: number;
+        }[];
       };
       reactivate_member: {
         Args: { p_member_id: string };
@@ -1013,6 +2778,75 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      register_cash_movement: {
+        Args: {
+          p_amount_minor: number;
+          p_cash_session_id: string;
+          p_idempotency_key: string;
+          p_movement_type: string;
+          p_reason: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      register_expense: {
+        Args: {
+          p_amount_minor: number;
+          p_description: string;
+          p_expense_category_id: string;
+          p_idempotency_key: string;
+          p_payment_method_id: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      register_payment: {
+        Args: {
+          p_amount_minor: number;
+          p_appointment_id?: string;
+          p_customer_id?: string;
+          p_idempotency_key: string;
+          p_income_category_id?: string;
+          p_notes?: string;
+          p_payment_method_id: string;
+          p_reference?: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      register_refund: {
+        Args: {
+          p_amount_minor: number;
+          p_appointment_id: string;
+          p_idempotency_key: string;
+          p_notes: string;
+          p_payment_method_id: string;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
+      reschedule_appointment: {
+        Args: {
+          p_appointment_id: string;
+          p_box_id?: string;
+          p_expected_version: number;
+          p_scheduled_start: string;
+        };
+        Returns: number;
+      };
+      revenue_series: {
+        Args: {
+          p_period?: string;
+          p_ref_date?: string;
+          p_workspace_id: string;
+        };
+        Returns: {
+          bucket_date: string;
+          expenses_minor: number;
+          net_minor: number;
+          revenue_minor: number;
+        }[];
       };
       revoke_invitation: {
         Args: { p_invitation_id: string };
@@ -1109,6 +2943,48 @@ export type Database = {
         Args: { p_target_member_id: string; p_workspace_id: string };
         Returns: undefined;
       };
+      transfer_vehicle_owner: {
+        Args: {
+          p_new_customer_id: string;
+          p_reason?: string;
+          p_vehicle_id: string;
+        };
+        Returns: {
+          archived_at: string | null;
+          brand: string;
+          color: string | null;
+          created_at: string;
+          customer_id: string;
+          id: string;
+          model: string;
+          notes: string | null;
+          plate_format: string;
+          plate_normalized: string | null;
+          plate_raw: string | null;
+          updated_at: string;
+          vehicle_type: string;
+          workspace_id: string;
+          year: number | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "vehicles";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      transition_appointment: {
+        Args: {
+          p_appointment_id: string;
+          p_reason?: string;
+          p_to_status: string;
+        };
+        Returns: string;
+      };
+      unassign_employee: {
+        Args: { p_assignment_id: string };
+        Returns: undefined;
+      };
       update_custom_role_permissions: {
         Args: { p_permission_codes: string[]; p_role_id: string };
         Returns: {
@@ -1127,6 +3003,22 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      update_followup_status: {
+        Args: { p_followup_id: string; p_note?: string; p_status: string };
+        Returns: undefined;
+      };
+      void_cash_movement: {
+        Args: { p_movement_id: string; p_reason: string };
+        Returns: undefined;
+      };
+      void_expense: {
+        Args: { p_expense_id: string; p_reason: string };
+        Returns: undefined;
+      };
+      void_payment: {
+        Args: { p_payment_id: string; p_reason: string };
+        Returns: undefined;
       };
     };
     Enums: {

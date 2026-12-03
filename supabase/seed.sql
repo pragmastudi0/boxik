@@ -188,3 +188,201 @@ begin
      and revoked_at is null;
 end;
 $$;
+
+-- Datos operativos locales Fases 3–7 (Org A y Org B, idempotente)
+do $$
+declare
+  v_ws_a uuid := '30000000-0000-4000-8000-000000000001';
+  v_ws_b uuid := '30000000-0000-4000-8000-000000000002';
+  v_u_owner_a uuid := '40000000-0000-4000-8000-000000000001';
+  v_u_recep_a uuid := '40000000-0000-4000-8000-000000000003';
+  v_u_oper_a  uuid := '40000000-0000-4000-8000-000000000004';
+  v_u_fin_a   uuid := '40000000-0000-4000-8000-000000000005';
+  v_u_owner_b uuid := '40000000-0000-4000-8000-000000000007';
+  v_u_oper_b  uuid := '40000000-0000-4000-8000-000000000008';
+
+  v_loc_a uuid;
+  v_loc_b uuid;
+  v_reg_a uuid;
+  v_pm_cash_a uuid;
+  v_pm_mp_a uuid;
+  v_exp_cat_a uuid;
+  v_inc_cat_a uuid;
+  v_mem_oper_a uuid;
+  v_mem_oper_b uuid;
+
+  v_box_a1 uuid := '50000000-0000-4000-8000-000000000001';
+  v_box_a2 uuid := '50000000-0000-4000-8000-000000000002';
+  v_box_b1 uuid := '50000000-0000-4000-8000-000000000011';
+
+  v_cat_a1 uuid := '51000000-0000-4000-8000-000000000001';
+  v_cat_a2 uuid := '51000000-0000-4000-8000-000000000002';
+  v_svc_a1 uuid := '52000000-0000-4000-8000-000000000001';
+  v_svc_a2 uuid := '52000000-0000-4000-8000-000000000002';
+  v_svc_b1 uuid := '52000000-0000-4000-8000-000000000011';
+
+  v_cust_a1 uuid := '53000000-0000-4000-8000-000000000001';
+  v_cust_a2 uuid := '53000000-0000-4000-8000-000000000002';
+  v_cust_a3 uuid := '53000000-0000-4000-8000-000000000003';
+  v_cust_b1 uuid := '53000000-0000-4000-8000-000000000011';
+
+  v_veh_a1 uuid := '54000000-0000-4000-8000-000000000001';
+  v_veh_a2 uuid := '54000000-0000-4000-8000-000000000002';
+  v_veh_a3 uuid := '54000000-0000-4000-8000-000000000003';
+  v_veh_b1 uuid := '54000000-0000-4000-8000-000000000011';
+
+  v_emp_a1 uuid := '55000000-0000-4000-8000-000000000001';
+  v_emp_a2 uuid := '55000000-0000-4000-8000-000000000002';
+  v_emp_b1 uuid := '55000000-0000-4000-8000-000000000011';
+
+  v_appt_a1 uuid := '56000000-0000-4000-8000-000000000001';
+  v_appt_a2 uuid := '56000000-0000-4000-8000-000000000002';
+  v_appt_a3 uuid := '56000000-0000-4000-8000-000000000003';
+  v_appt_b1 uuid := '56000000-0000-4000-8000-000000000011';
+
+  v_sess_a1 uuid := '57000000-0000-4000-8000-000000000001';
+  v_foll_a1 uuid := '58000000-0000-4000-8000-000000000001';
+  v_today date := (now() at time zone 'America/Argentina/Buenos_Aires')::date;
+begin
+  select id into v_loc_a from public.locations where workspace_id = v_ws_a and is_default = true limit 1;
+  select id into v_loc_b from public.locations where workspace_id = v_ws_b and is_default = true limit 1;
+  select id into v_reg_a from public.cash_registers where workspace_id = v_ws_a limit 1;
+  select id into v_pm_cash_a from public.payment_methods where workspace_id = v_ws_a and code = 'cash' limit 1;
+  select id into v_pm_mp_a from public.payment_methods where workspace_id = v_ws_a and code = 'qr' limit 1;
+  select id into v_exp_cat_a from public.expense_categories where workspace_id = v_ws_a limit 1;
+  select id into v_inc_cat_a from public.income_categories where workspace_id = v_ws_a limit 1;
+  select id into v_mem_oper_a from public.workspace_members where workspace_id = v_ws_a and user_id = v_u_oper_a limit 1;
+  select id into v_mem_oper_b from public.workspace_members where workspace_id = v_ws_b and user_id = v_u_oper_b limit 1;
+
+  -- Boxes y horarios comerciales
+  insert into public.boxes (id, workspace_id, location_id, name, sort_order) values
+    (v_box_a1, v_ws_a, v_loc_a, 'Box 1 · Express', 1),
+    (v_box_a2, v_ws_a, v_loc_a, 'Box 2 · Detailing', 2),
+    (v_box_b1, v_ws_b, v_loc_b, 'Box A · Principal', 1)
+  on conflict (id) do nothing;
+
+  insert into public.business_hours (workspace_id, weekday, opens_at, closes_at, is_closed)
+  select ws.id, d.wd, '08:30:00'::time, '19:30:00'::time, (d.wd = 0)
+  from (values (v_ws_a), (v_ws_b)) as ws(id)
+  cross join generate_series(0, 6) as d(wd)
+  on conflict (workspace_id, weekday) do nothing;
+
+  -- Categorías y servicios (importes en centavos ARS)
+  insert into public.service_categories (id, workspace_id, name, sort_order) values
+    (v_cat_a1, v_ws_a, 'Lavados', 1),
+    (v_cat_a2, v_ws_a, 'Estética vehicular', 2)
+  on conflict (id) do nothing;
+
+  insert into public.services (id, workspace_id, category_id, name, description, price_minor, estimated_minutes, complexity_points) values
+    (v_svc_a1, v_ws_a, v_cat_a1, 'Lavado completo + cera', 'Carrocería, interior completo y protección rápida', 2200000, 45, 1.50),
+    (v_svc_a2, v_ws_a, v_cat_a2, 'Limpieza profunda interior', 'Tapizados, plásticos y ozono', 3800000, 90, 2.50),
+    (v_svc_b1, v_ws_b, null,     'Lavado Norte Full', 'Servicio integral AutoSpa Norte', 2500000, 50, 1.50)
+  on conflict (id) do nothing;
+
+  -- Clientes y vehículos
+  insert into public.customers (id, workspace_id, full_name, phone_raw, phone_e164, email, notes, created_by) values
+    (v_cust_a1, v_ws_a, 'Juan Pérez', '11 4455 6677', '+5491144556677', 'juan.perez@test.local', 'Prefiere aromatizador cítrico', v_u_recep_a),
+    (v_cust_a2, v_ws_a, 'María Gómez', '11 5588 1122', '+5491155881122', 'maria.gomez@test.local', null, v_u_recep_a),
+    (v_cust_a3, v_ws_a, 'Carlos Rodríguez', '11 6677 9900', '+5491166779900', null, 'Cliente a recuperar', v_u_owner_a),
+    (v_cust_b1, v_ws_b, 'Cliente Privado B', '11 3322 1100', '+5491133221100', 'privado.b@test.local', 'Dato exclusivo de Org B', v_u_owner_b)
+  on conflict (id) do nothing;
+
+  insert into public.vehicles (id, workspace_id, customer_id, plate_raw, plate_format, vehicle_type, brand, model, color, year) values
+    (v_veh_a1, v_ws_a, v_cust_a1, 'AE 456 BC', 'mercosur_car', 'suv',    'Toyota',     'Corolla Cross', 'Blanco', 2023),
+    (v_veh_a2, v_ws_a, v_cust_a2, 'AD 123 XY', 'mercosur_car', 'car',    'Volkswagen', 'Golf',          'Gris',   2021),
+    (v_veh_a3, v_ws_a, v_cust_a3, 'ABC 987',   'old_1995',     'pickup', 'Ford',       'Ranger',        'Negro',  2018),
+    (v_veh_b1, v_ws_b, v_cust_b1, 'AF 999 ZZ', 'mercosur_car', 'car',    'Peugeot',    '208',           'Azul',   2024)
+  on conflict (id) do nothing;
+
+  -- Empleados vinculados a operadores
+  insert into public.employees (id, workspace_id, member_id, full_name, phone_e164, position, hired_at) values
+    (v_emp_a1, v_ws_a, v_mem_oper_a, 'Tomás Operador A', '+5491140000004', 'Lavador senior', '2025-03-01'),
+    (v_emp_a2, v_ws_a, null,         'Mateo Detailing',  '+5491140000099', 'Especialista estética', '2025-06-15'),
+    (v_emp_b1, v_ws_b, v_mem_oper_b, 'Bruno Operador B', '+5491140000008', 'Operador Norte', '2025-04-10')
+  on conflict (id) do nothing;
+
+  -- Turnos en distintos estados (Org A + Org B)
+  insert into public.appointments (
+    id, workspace_id, customer_id, vehicle_id, box_id, status, is_walk_in,
+    scheduled_start, scheduled_end, received_at, started_at, ready_at, delivered_at, total_minor, created_by
+  ) values
+    (
+      v_appt_a1, v_ws_a, v_cust_a1, v_veh_a1, v_box_a1, 'delivered', false,
+      (v_today::timestamp + time '09:00') at time zone 'America/Argentina/Buenos_Aires',
+      (v_today::timestamp + time '09:45') at time zone 'America/Argentina/Buenos_Aires',
+      now() - interval '3 hours', now() - interval '2 hours 45 minutes', now() - interval '2 hours', now() - interval '1 hour 30 minutes',
+      2200000, v_u_recep_a
+    ),
+    (
+      v_appt_a2, v_ws_a, v_cust_a2, v_veh_a2, v_box_a2, 'in_progress', true,
+      (v_today::timestamp + time '11:00') at time zone 'America/Argentina/Buenos_Aires',
+      (v_today::timestamp + time '12:30') at time zone 'America/Argentina/Buenos_Aires',
+      now() - interval '40 minutes', now() - interval '20 minutes', null, null,
+      3800000, v_u_recep_a
+    ),
+    (
+      v_appt_a3, v_ws_a, v_cust_a3, v_veh_a3, v_box_a1, 'delivered', false,
+      ((v_today - 65)::timestamp + time '10:00') at time zone 'America/Argentina/Buenos_Aires',
+      ((v_today - 65)::timestamp + time '10:45') at time zone 'America/Argentina/Buenos_Aires',
+      now() - interval '65 days', now() - interval '65 days', now() - interval '65 days', now() - interval '65 days',
+      2200000, v_u_owner_a
+    ),
+    (
+      v_appt_b1, v_ws_b, v_cust_b1, v_veh_b1, v_box_b1, 'received', false,
+      (v_today::timestamp + time '10:00') at time zone 'America/Argentina/Buenos_Aires',
+      (v_today::timestamp + time '10:50') at time zone 'America/Argentina/Buenos_Aires',
+      now() - interval '15 minutes', null, null, null,
+      2500000, v_u_owner_b
+    )
+  on conflict (id) do nothing;
+
+  insert into public.appointment_services (
+    id, workspace_id, appointment_id, service_id, service_name_snapshot,
+    unit_price_minor, discount_minor, estimated_minutes_snapshot, complexity_points_snapshot
+  ) values
+    ('56100000-0000-4000-8000-000000000001', v_ws_a, v_appt_a1, v_svc_a1, 'Lavado completo + cera',    2200000, 0, 45, 1.50),
+    ('56100000-0000-4000-8000-000000000002', v_ws_a, v_appt_a2, v_svc_a2, 'Limpieza profunda interior', 3800000, 0, 90, 2.50),
+    ('56100000-0000-4000-8000-000000000003', v_ws_a, v_appt_a3, v_svc_a1, 'Lavado completo + cera',    2200000, 0, 45, 1.50),
+    ('56100000-0000-4000-8000-000000000011', v_ws_b, v_appt_b1, v_svc_b1, 'Lavado Norte Full',         2500000, 0, 50, 1.50)
+  on conflict (id) do nothing;
+
+  insert into public.appointment_assignments (
+    id, workspace_id, appointment_id, employee_id, assignment_role, assigned_by
+  ) values
+    ('56200000-0000-4000-8000-000000000001', v_ws_a, v_appt_a1, v_emp_a1, 'worker', v_u_recep_a),
+    ('56200000-0000-4000-8000-000000000002', v_ws_a, v_appt_a2, v_emp_a1, 'worker', v_u_recep_a),
+    ('56200000-0000-4000-8000-000000000003', v_ws_a, v_appt_a2, v_emp_a2, 'worker', v_u_recep_a),
+    ('56200000-0000-4000-8000-000000000011', v_ws_b, v_appt_b1, v_emp_b1, 'worker', v_u_owner_b)
+  on conflict (id) do nothing;
+
+  -- Caja abierta + cobro + egreso en Org A
+  insert into public.cash_sessions (id, workspace_id, cash_register_id, status, opening_float_minor, opened_by)
+  values (v_sess_a1, v_ws_a, v_reg_a, 'open', 1000000, v_u_fin_a)
+  on conflict (id) do nothing;
+
+  insert into public.payments (
+    id, workspace_id, appointment_id, customer_id, cash_session_id, payment_method_id, income_category_id,
+    kind, amount_minor, status, idempotency_key, recorded_by
+  ) values
+    ('57100000-0000-4000-8000-000000000001', v_ws_a, v_appt_a1, v_cust_a1, v_sess_a1, v_pm_cash_a, v_inc_cat_a, 'payment', 2200000, 'confirmed', 'seed-pay-a1', v_u_recep_a),
+    ('57100000-0000-4000-8000-000000000002', v_ws_a, v_appt_a2, v_cust_a2, v_sess_a1, v_pm_mp_a,   v_inc_cat_a, 'payment', 1500000, 'confirmed', 'seed-pay-a2', v_u_recep_a)
+  on conflict (id) do nothing;
+
+  insert into public.expenses (
+    id, workspace_id, cash_session_id, payment_method_id, expense_category_id,
+    amount_minor, description, status, idempotency_key, recorded_by
+  ) values (
+    '57200000-0000-4000-8000-000000000001', v_ws_a, v_sess_a1, v_pm_cash_a, v_exp_cat_a,
+    450000, 'Bidón shampoo neutro 5L', 'confirmed', 'seed-exp-a1', v_u_fin_a
+  ) on conflict (id) do nothing;
+
+  -- Seguimiento CRM en cliente inactivo Carlos Rodríguez
+  insert into public.customer_followups (id, workspace_id, customer_id, status, reason, opened_by)
+  values (v_foll_a1, v_ws_a, v_cust_a3, 'pending', 'Más de 60 días sin visita', v_u_owner_a)
+  on conflict (id) do nothing;
+
+  insert into public.followup_activities (id, workspace_id, followup_id, activity_type, body, actor_user_id)
+  values ('58100000-0000-4000-8000-000000000001', v_ws_a, v_foll_a1, 'note', 'Preparar mensaje de recuperación con descuento sugerido.', v_u_owner_a)
+  on conflict (id) do nothing;
+end;
+$$;
