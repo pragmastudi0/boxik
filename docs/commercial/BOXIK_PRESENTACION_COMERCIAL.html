@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Boxik — Presentación comercial</title>
 <!--
-  Boxik · Presentación comercial (4 páginas A4).
+  Boxik · Presentación comercial (5 páginas A4).
   Archivo fuente editable. Para regenerar el PDF:  node docs/commercial/build-pdf.mjs
   Todos los recursos son locales (assets/): tipografías, logos, capturas y generador de QR.
   Datos de contacto: editar el objeto CONTACTO al final de este archivo.
@@ -91,7 +91,12 @@ body{font-family:"Archivo",Arial,sans-serif;color:var(--asfalto);background:#DAD
 .quote{position:absolute;left:48px;right:48px;display:flex;align-items:center;gap:14px;border-top:2px solid var(--asfalto);padding-top:12px}
 .quote p{font-size:19px;font-weight:650;font-stretch:112%;letter-spacing:-.02em;line-height:1.15}
 
-/* ---------- PÁGINA 4 ---------- */
+.steps{position:absolute;left:48px;right:48px;display:grid;grid-template-columns:repeat(3,1fr);column-gap:28px}
+.steps div{border-top:3px solid var(--naranja);padding-top:10px}
+.steps .k{font:600 9.5px/1 "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--naranja-prof)}
+.steps h3{font-size:14px;font-weight:650;letter-spacing:-.01em;margin-top:8px}
+.steps p{font-size:11.5px;line-height:1.42;color:var(--grafito);margin-top:4px}
+/* ---------- PÁGINA 5 ---------- */
 .price{position:absolute;left:48px;top:250px}
 .price .amt{font-size:92px;line-height:.9;font-weight:650;font-stretch:118%;letter-spacing:-.045em}
 .price .amt sup{font-size:.42em;vertical-align:top;position:relative;top:.16em;margin-right:4px;letter-spacing:0}
@@ -152,7 +157,7 @@ body{font-family:"Archivo",Arial,sans-serif;color:var(--asfalto);background:#DAD
 
   <div class="foot">
     <span class="by">Desarrollado por <img src="assets/logos/firma-crema.png" alt="PRAGMA Studio"></span>
-    <span>Capturas reales · datos de demostración <span class="n" style="margin-left:12px">01 / 04</span></span>
+    <span>Capturas reales · datos de demostración <span class="n" style="margin-left:12px">01 / 05</span></span>
   </div>
 </section>
 
@@ -188,48 +193,73 @@ body{font-family:"Archivo",Arial,sans-serif;color:var(--asfalto);background:#DAD
 
   <div class="foot">
     <span>Boxik · Presentación comercial</span>
-    <span>Capturas reales · datos de demostración <span class="n" style="margin-left:12px">02 / 04</span></span>
+    <span>Capturas reales · datos de demostración <span class="n" style="margin-left:12px">02 / 05</span></span>
   </div>
 </section>
 
 <!-- ====================================================== PÁGINA 3 · NEGOCIO -->
 <section class="page p3">
-  <div>
-    <div class="top">
-      <span class="kicker" style="color:var(--humo)">03 — El control del negocio</span>
-      <img src="assets/logos/boxik-isotipo-color.svg" alt="" style="height:40px;margin:-8px -8px 0 0">
-    </div>
-    <h2 class="ttl display" style="top:92px">No solo laves autos.<br><span class="or">Gestioná tu negocio.</span></h2>
-    <p class="intro" style="top:196px;width:520px">Conocé qué está pasando en tu lavadero, tomá mejores decisiones y detectá oportunidades para mejorar tus resultados.</p>
+  <div class="top">
+    <span class="kicker" style="color:var(--humo)">03 — El control del negocio</span>
+    <img src="assets/logos/boxik-isotipo-color.svg" alt="" style="height:40px;margin:-8px -8px 0 0">
   </div>
+  <h2 class="ttl display" style="top:92px">No solo laves autos.<br><span class="or">Gestioná tu negocio.</span></h2>
+  <p class="intro" style="top:196px;width:520px">Conocé qué está pasando en tu lavadero, tomá mejores decisiones y detectá oportunidades para mejorar tus resultados.</p>
 
   <div class="dev desk" style="left:48px;top:262px;width:698px"><img src="assets/img/panel-indicadores.jpg" alt="Panel de indicadores de Boxik"></div>
-  <img class="shot" src="assets/img/crm-whatsapp.png" alt="Mensaje preparado para WhatsApp desde el CRM de Boxik" style="left:452px;top:618px;width:320px">
-  <div class="cap" style="left:48px;top:752px;width:350px"><b></b>Panel del día · ingresos, egresos y equipo</div>
-  <div class="cap" style="left:452px;top:838px"><b></b>CRM · mensaje listo para WhatsApp</div>
+  <div class="cap" style="left:48px;top:850px"><b></b>Panel del día · ingresos, egresos, vehículos y equipo</div>
 
-  <div class="pillars" style="top:858px">
+  <div class="pillars" style="top:884px">
     <div class="pil"><h3><span class="k">01</span>Caja y finanzas</h3><ul><li>Registrá ingresos y egresos, y controlá los cobros.</li><li>Abrí y cerrá la caja con su arqueo.</li><li>Conocé los movimientos de tu negocio.</li></ul></div>
     <div class="pil"><h3><span class="k">02</span>Indicadores de gestión</h3><ul><li>Visualizá el rendimiento del día, la semana y el mes.</li><li>Consultá ingresos y actividad de tus boxes.</li><li>Evaluá el desempeño y los servicios de tu equipo.</li></ul></div>
-    <div class="pil"><h3><span class="k">03</span>Clientes que vuelven</h3><ul><li>Consultá el historial de tus clientes.</li><li>Identificá a quienes dejaron de venir.</li><li>Organizá el seguimiento y la recuperación.</li></ul></div>
-    <div class="pil"><h3><span class="k">04</span>Comunicación por WhatsApp</h3><ul><li>Confirmá turnos y avisá cuando el vehículo está listo.</li><li>Mensajes preparados desde Boxik, con un toque.</li><li>Vos los revisás y los enviás desde tu WhatsApp.</li></ul></div>
   </div>
 
   <div class="quote" style="top:1032px">
-    <span class="boxes" style="color:var(--asfalto)"><i></i><i></i><i></i><i></i></span>
+    <span class="boxes"><i></i><i></i><i></i><i></i></span>
     <p>Lo que no podés medir, difícilmente lo puedas mejorar.</p>
   </div>
 
   <div class="foot">
     <span>Boxik · Presentación comercial</span>
-    <span>Capturas reales · datos de demostración <span class="n" style="margin-left:12px">03 / 04</span></span>
+    <span>Capturas reales · datos de demostración <span class="n" style="margin-left:12px">03 / 05</span></span>
   </div>
 </section>
 
-<!-- ====================================================== PÁGINA 4 · PROPUESTA -->
+<!-- ====================================================== PÁGINA 4 · CRM -->
+<section class="page p4crm">
+  <div class="top">
+    <span class="kicker" style="color:var(--humo)">04 — Clientes y CRM</span>
+    <img src="assets/logos/boxik-isotipo-color.svg" alt="" style="height:40px;margin:-8px -8px 0 0">
+  </div>
+  <h2 class="ttl display" style="top:92px">Clientes que vuelven.<br><span class="or">Mensajes listos para enviar.</span></h2>
+  <p class="intro" style="top:196px;width:600px">Boxik guarda el historial de cada cliente, te muestra quiénes dejaron de venir y te prepara el mensaje para retomar el contacto. Vos lo revisás y lo enviás desde tu WhatsApp.</p>
+
+  <div class="steps" style="top:272px">
+    <div><span class="k">01 · Detectá</span><h3>Segmentos de clientes</h3><p>Según la frecuencia de visita: VIP, frecuentes, nuevos, en riesgo e inactivos.</p></div>
+    <div><span class="k">02 · Prepará</span><h3>Plantillas de mensajes</h3><p>Confirmación de turno, vehículo listo, agradecimiento o recuperación. Editables antes de enviar.</p></div>
+    <div><span class="k">03 · Seguí</span><h3>Seguimiento de cada contacto</h3><p>Pendiente, contactado, respondió o convertido, para saber en qué quedó cada cliente.</p></div>
+  </div>
+
+  <div class="dev desk" style="left:48px;top:400px;width:600px"><img src="assets/img/crm-segmentos.jpg" alt="CRM de Boxik con el segmento de clientes inactivos"></div>
+  <img class="shot" src="assets/img/crm-whatsapp.png" alt="Mensaje preparado para WhatsApp desde el CRM de Boxik" style="left:436px;top:700px;width:310px">
+  <div class="cap" style="left:48px;top:876px"><b></b>CRM · clientes inactivos</div>
+  <div class="cap" style="right:48px;top:916px"><b></b>Mensaje listo para WhatsApp</div>
+
+  <div class="pillars" style="top:946px">
+    <div class="pil"><h3><span class="k">01</span>Clientes que vuelven</h3><ul><li>Consultá el historial de tus clientes.</li><li>Identificá a quienes dejaron de venir.</li><li>Organizá el seguimiento y la recuperación.</li></ul></div>
+    <div class="pil"><h3><span class="k">02</span>Comunicación por WhatsApp</h3><ul><li>Confirmá turnos y avisá cuando el vehículo está listo.</li><li>Mensajes preparados desde Boxik, con un toque.</li><li>Vos los revisás y los enviás desde tu WhatsApp.</li></ul></div>
+  </div>
+
+  <div class="foot">
+    <span>Boxik · Presentación comercial</span>
+    <span>Capturas reales · datos de demostración <span class="n" style="margin-left:12px">04 / 05</span></span>
+  </div>
+</section>
+
+<!-- ====================================================== PÁGINA 5 · PROPUESTA -->
 <section class="page p4">
   <div class="top">
-    <span class="kicker" style="color:var(--humo)">04 — Propuesta comercial</span>
+    <span class="kicker" style="color:var(--humo)">05 — Propuesta comercial</span>
     <img src="assets/logos/boxik-isotipo-color.svg" alt="" style="height:40px;margin:-8px -8px 0 0">
   </div>
 
@@ -290,7 +320,7 @@ body{font-family:"Archivo",Arial,sans-serif;color:var(--asfalto);background:#DAD
 
   <div class="foot">
     <span>Boxik · Presentación comercial</span>
-    <span>Solicitá una demostración <span class="n" style="margin-left:12px">04 / 04</span></span>
+    <span>Solicitá una demostración <span class="n" style="margin-left:12px">05 / 05</span></span>
   </div>
 </section>
 

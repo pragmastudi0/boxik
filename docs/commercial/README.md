@@ -1,6 +1,6 @@
 # Boxik · Presentación comercial
 
-- `BOXIK_PRESENTACION_COMERCIAL.html`: fuente editable (4 páginas A4).
+- `BOXIK_PRESENTACION_COMERCIAL.html`: fuente editable (5 páginas A4).
 - `BOXIK_PRESENTACION_COMERCIAL.pdf`: versión para enviar.
 - `assets/`: tipografías (Archivo, IBM Plex Mono; licencia OFL), logos de Boxik y PRAGMA Studio, capturas y generador de QR (`qrcode-generator`, MIT). No hay recursos remotos.
 
