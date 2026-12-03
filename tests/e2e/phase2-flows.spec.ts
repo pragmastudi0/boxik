@@ -56,9 +56,9 @@ test.describe("Fase 2 — Auth, Multi-workspace, RBAC y SUPERADMIN", () => {
       .getByRole("button", { name: "Ingresar al espacio" })
       .first()
       .click();
-    await expect(page).toHaveURL(/\/w\/autospa-norte$/);
+    await expect(page).toHaveURL(/\/w\/autospa-norte(\/trabajos)?$/);
     await expect(
-      page.getByRole("heading", { name: "AutoSpa Norte" }),
+      page.getByRole("heading", { name: "Mis trabajos asignados" }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Equipo y roles" }),
@@ -67,6 +67,10 @@ test.describe("Fase 2 — Auth, Multi-workspace, RBAC y SUPERADMIN", () => {
       0,
     );
     await expect(page.getByRole("link", { name: "Auditoría" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Clientes" })).toHaveCount(0);
+    await expect(
+      page.getByRole("link", { name: "Caja y finanzas" }),
+    ).toHaveCount(0);
   });
 
   test("workspace suspendido muestra pantalla informativa y permite exportación propia al Owner (D-06)", async ({
