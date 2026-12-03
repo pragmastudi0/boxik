@@ -2,8 +2,8 @@
 
 Boxik es la plataforma SaaS multi-workspace de PRAGMA Studio para la gestión integral de lavaderos de vehículos.
 
-> **Estado del proyecto:** FASES 0, 1 y 2 completadas. A la espera de aprobación explícita para iniciar la FASE 3.
-> La fundación PWA (Fase 1) y el núcleo multi-workspace, Auth, RBAC, RLS, auditoría y consola SUPERADMIN (Fase 2) están implementados y verificados en local; los módulos operativos (Fases 3 a 7) permanecen sin implementar hasta su fase correspondiente.
+> **Estado del proyecto:** FASES 0 a 9 completadas y verificadas en entorno local.
+> Todo el núcleo multi-workspace, autenticación, RBAC, RLS, operación integral (clientes, vehículos, servicios, sucursal D-05, boxes/horarios/agenda, empleados y trabajos acotados D-08, caja/finanzas inmutables, CRM, WhatsApp `wa.me`, Dashboard con Recharts, auditoría, exportación D-06 y consola SUPERADMIN D-07/D-09/D-10) está implementado y probado en local. Resta únicamente la Fase 10 (creación del repositorio privado en GitHub y primer push a `main` tras confirmación explícita del nombre).
 
 ## Cómo leer esta documentación
 
@@ -34,19 +34,19 @@ Boxik es la plataforma SaaS multi-workspace de PRAGMA Studio para la gestión in
 |---|---|---|
 | 0 | Discovery y arquitectura | ✅ Completada y aprobada |
 | 1 | Fundación local y PWA | ✅ Completada y aprobada |
-| 2 | Multi-workspace, autenticación, RBAC y RLS | ✅ Completada — pendiente de aprobación |
-| 3 | Clientes, vehículos, servicios y agenda | ⏳ Bloqueada hasta aprobación de Fase 2 |
-| 4 | Empleados y trabajos | — |
-| 5 | Caja y finanzas | — |
-| 6 | CRM y WhatsApp | — |
-| 7 | Dashboard e indicadores | — |
-| 8 | Experiencia final, PWA y auditoría | — |
-| 9 | Documentación y revisión integral | — |
-| 10 | Repositorio GitHub y primer push a main | — |
+| 2 | Multi-workspace, autenticación, RBAC y RLS | ✅ Completada y aprobada |
+| 3 | Clientes, vehículos, servicios y agenda | ✅ Completada ([PHASE_3_REPORT](phases/PHASE_3_REPORT.md)) |
+| 4 | Empleados y trabajos | ✅ Completada ([PHASE_4_REPORT](phases/PHASE_4_REPORT.md)) |
+| 5 | Caja y finanzas | ✅ Completada ([PHASE_5_REPORT](phases/PHASE_5_REPORT.md)) |
+| 6 | CRM y WhatsApp | ✅ Completada ([PHASE_6_REPORT](phases/PHASE_6_REPORT.md)) |
+| 7 | Dashboard e indicadores | ✅ Completada ([PHASE_7_REPORT](phases/PHASE_7_REPORT.md)) |
+| 8 | Experiencia final, PWA y auditoría | ✅ Completada ([PHASE_8_REPORT](phases/PHASE_8_REPORT.md)) |
+| 9 | Documentación y revisión integral | ✅ Completada ([PHASE_9_REPORT](phases/PHASE_9_REPORT.md)) |
+| 10 | Repositorio GitHub y primer push a `main` | ⏳ Esperando confirmación del nombre del repositorio |
 
 ## Convenciones de la documentación
 
 - Idioma: español rioplatense, voseo.
 - Los identificadores técnicos (tablas, columnas, funciones, permisos) se escriben en inglés y en `snake_case`.
 - Cada decisión con impacto de largo plazo tiene un ADR.
-- Toda afirmación del tipo "está implementado" debe estar respaldada por código y pruebas. Hasta la Fase 1, todo es diseño.
+- Toda afirmación del tipo "está implementado" está respaldada por código, migraciones versionadas y pruebas ejecutadas en local.
