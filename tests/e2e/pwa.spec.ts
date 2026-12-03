@@ -106,4 +106,41 @@ test.describe("PWA y aislamiento de superficie platform", () => {
     });
     await expect(page.getByTestId("connectivity-banner")).toBeHidden();
   });
+
+  test("CSP estricta sin violaciones en la app y en la consola PRAGMA", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("boxik-tema", "oscuro");
+      document.addEventListener("securitypolicyviolation", (event) => {
+        const list = JSON.parse(
+          sessionStorage.getItem("csp") ?? "[]",
+        ) as string[];
+        // Zod prueba `new Function` una vez y sigue sin JIT si está bloqueado.
+        if (event.blockedURI !== "eval") {
+          list.push(`${event.violatedDirective} ${event.blockedURI}`);
+        }
+        sessionStorage.setItem("csp", JSON.stringify(list));
+      });
+    });
+
+    for (const url of ["/login", "/platform.html"]) {
+      await page.goto(url);
+      await expect(page.locator("input[type=email]").first()).toBeVisible();
+      const policy = await page
+        .locator('meta[http-equiv="Content-Security-Policy"]')
+        .getAttribute("content");
+      const scripts = policy
+        ?.split("; ")
+        .find((d) => d.startsWith("script-src"));
+      expect(scripts).toContain("'self'");
+      expect(scripts).not.toContain("unsafe");
+      expect(
+        await page.evaluate(() => sessionStorage.getItem("csp") ?? "[]"),
+      ).toBe("[]");
+    }
+
+    await page.goto("/login");
+    await expect(page.locator("html")).toHaveAttribute("data-tema", "oscuro");
+  });
 });

@@ -1,5 +1,15 @@
 import { z } from "zod";
 
+function isValidTimeZone(value: string): boolean {
+  if (!value.includes("/")) return false;
+  try {
+    new Intl.DateTimeFormat("es-AR", { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export const workspaceSettingsSchema = z
   .object({
     name: z
@@ -7,7 +17,9 @@ export const workspaceSettingsSchema = z
       .trim()
       .min(2, "El nombre debe tener al menos 2 caracteres.")
       .max(120, "Máximo 120 caracteres."),
-    timezone: z.string().trim().min(3, "Seleccioná una zona horaria."),
+    timezone: z.string().trim().refine(isValidTimeZone, {
+      error: "Zona horaria inválida (ej. America/Argentina/Buenos_Aires).",
+    }),
     brandColor: z
       .string()
       .regex(/^#[0-9A-Fa-f]{6}$/, "Color hexadecimal inválido (#RRGGBB)."),

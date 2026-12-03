@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildSafeWhatsAppTemplateUrl,
+  findUnresolvedPlaceholders,
   interpolateMessageTemplate,
 } from "@/shared/lib/whatsapp";
 
@@ -25,6 +26,16 @@ describe("whatsapp template helpers", () => {
       customer_name: "Ana",
     });
     expect(msg).toBe("Hola Ana {extra}");
+  });
+
+  it("detecta variables sin completar para no enviarlas al cliente", () => {
+    const msg = interpolateMessageTemplate(
+      "Hola {customer_name}, {service_name} el {appointment_date}",
+      { customer_name: "Ana", service_name: "Lavado completo" },
+    );
+    expect(msg).toBe("Hola Ana, Lavado completo el {appointment_date}");
+    expect(findUnresolvedPlaceholders(msg)).toEqual(["{appointment_date}"]);
+    expect(findUnresolvedPlaceholders("Hola Ana")).toEqual([]);
   });
 
   it("builds valid wa.me URL for valid E.164 phone", () => {

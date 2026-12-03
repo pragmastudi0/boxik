@@ -1,5 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
@@ -12,15 +16,24 @@ import { ConfirmDialog } from "@/shared/components/ConfirmDialog";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { ErrorState } from "@/shared/components/ErrorState";
 import { LoadingSkeleton } from "@/shared/components/LoadingSkeleton";
+import {
+  StatusChip,
+  type OperationalStatus,
+} from "@/shared/components/StatusChip";
+import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue";
 import { useOnlineStatus } from "@/shared/hooks/useOnlineStatus";
 import { mapDatabaseErrorMessage } from "@/shared/lib/errors";
+import { fetchAllPages } from "@/shared/lib/fetch-all";
+import { formatMoneyFromMinor } from "@/shared/lib/money";
 import {
   formatPlateForDisplay,
   validateAndNormalizePlate,
   type PlateFormat,
 } from "@/shared/lib/plate";
 import { workspaceQueryKey } from "@/shared/lib/query-client";
+import { toIlikeTerm } from "@/shared/lib/search";
 import { getSupabaseClient } from "@/shared/lib/supabase";
+import { DEFAULT_TIME_ZONE, formatInZone } from "@/shared/lib/workspace-time";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
@@ -33,6 +46,8 @@ import {
 } from "@/shared/ui/dialog";
 import { FormField } from "@/shared/ui/form";
 import { Input } from "@/shared/ui/input";
+
+const LIST_PAGE = 50;
 
 const PLATE_FORMAT_OPTIONS: Array<{ value: PlateFormat; label: string }> = [
   { value: "mercosur_car", label: "Mercosur auto (AB 123 CD)" },
@@ -386,6 +401,110 @@ function VehicleModal({
   );
 }
 
+/** Servicios realizados al vehículo, con cualquiera de sus titulares (FR-VEH-05). */
+function VehicleHistoryDialog({
+  wsId,
+  vehicle,
+  timeZone,
+  onClose,
+}: {
+  wsId: string;
+  vehicle: VehicleRow;
+  timeZone: string;
+  onClose: () => void;
+}) {
+  const supabase = getSupabaseClient();
+  const historyQuery = useQuery({
+    queryKey: workspaceQueryKey(wsId, "vehicle-history", vehicle.id),
+    enabled: Boolean(supabase && wsId),
+    queryFn: async () => {
+      if (!supabase) return [];
+      const { data, error } = await supabase
+        .from("appointments")
+        .select(
+          "id, status, scheduled_start, total_minor, appointment_services(id, service_name_snapshot)",
+        )
+        .eq("workspace_id", wsId)
+        .eq("vehicle_id", vehicle.id)
+        .order("scheduled_start", { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogContent className="max-w-[560px]">
+        <DialogHeader>
+          <DialogTitle>
+            Historial · {vehicle.brand} {vehicle.model}
+          </DialogTitle>
+        </DialogHeader>
+        <div className="px-6 py-4 space-y-2 max-h-[70vh] overflow-y-auto">
+          {vehicle.notes && (
+            <p className="text-[13px] text-[var(--texto-2)]">
+              Cuidados: {vehicle.notes}
+            </p>
+          )}
+          {historyQuery.isLoading ? (
+            <LoadingSkeleton rows={3} />
+          ) : historyQuery.isError ? (
+            <ErrorState
+              description="No pudimos cargar el historial del vehículo."
+              onRetry={() => {
+                void historyQuery.refetch();
+              }}
+            />
+          ) : (historyQuery.data ?? []).length === 0 ? (
+            <p className="text-[13px] text-[var(--texto-3)]">
+              Este vehículo todavía no tiene turnos.
+            </p>
+          ) : (
+            (historyQuery.data ?? []).map((a) => (
+              <div
+                key={a.id}
+                className="rounded-[8px] border border-[var(--borde)] px-3 py-2 text-[13px] space-y-1"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span>
+                    {formatInZone(
+                      a.scheduled_start,
+                      "dd/MM/yyyy HH:mm",
+                      timeZone,
+                    )}
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <span className="num-tabular">
+                      {formatMoneyFromMinor(a.total_minor)}
+                    </span>
+                    <StatusChip status={a.status as OperationalStatus} />
+                  </span>
+                </div>
+                <div className="text-[var(--texto-3)]">
+                  {a.appointment_services
+                    .map((sv) => sv.service_name_snapshot)
+                    .join(", ")}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+        <DialogFooter>
+          <Button type="button" variant="secondary" onClick={onClose}>
+            Cerrar
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export function VehiclesPage() {
   const { activeWorkspace } = useWorkspace();
   const canRead = usePermission("vehicles.read");
@@ -396,7 +515,13 @@ export function VehiclesPage() {
   const supabase = getSupabaseClient();
   const wsId = activeWorkspace?.workspace_id ?? "";
 
+  const timeZone = activeWorkspace?.timezone ?? DEFAULT_TIME_ZONE;
+  const canReadAgenda = usePermission("agenda.read");
+
   const [search, setSearch] = useState("");
+  const term = useDebouncedValue(search);
+  const [listLimit, setListLimit] = useState(LIST_PAGE);
+  const [historyTarget, setHistoryTarget] = useState<VehicleRow | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<VehicleRow | null>(null);
   const [transferTarget, setTransferTarget] = useState<VehicleRow | null>(null);
@@ -406,37 +531,59 @@ export function VehiclesPage() {
   const [busy, setBusy] = useState(false);
 
   const vehiclesQuery = useQuery({
-    queryKey: workspaceQueryKey(wsId, "vehicles"),
+    queryKey: workspaceQueryKey(wsId, "vehicles", { term, listLimit }),
+    placeholderData: keepPreviousData,
     enabled: Boolean(supabase && wsId && canRead),
     queryFn: async () => {
       if (!supabase) return { vehicles: [], customers: [] };
-      const [{ data: vehs, error: vErr }, { data: custs, error: cErr }] =
-        await Promise.all([
-          supabase
-            .from("vehicles")
-            .select(
-              "id, customer_id, plate_raw, plate_normalized, plate_format, vehicle_type, brand, model, color, year, notes, archived_at",
-            )
-            .eq("workspace_id", wsId)
-            .is("archived_at", null)
-            .order("created_at", { ascending: false }),
-          supabase
-            .from("customers")
-            .select("id, full_name")
-            .eq("workspace_id", wsId)
-            .is("archived_at", null)
-            .is("anonymized_at", null)
-            .order("full_name", { ascending: true }),
-        ]);
-      if (vErr) throw vErr;
-      if (cErr) throw cErr;
+      const customers = await fetchAllPages((from, to) =>
+        supabase
+          .from("customers")
+          .select("id, full_name")
+          .eq("workspace_id", wsId)
+          .is("archived_at", null)
+          .is("anonymized_at", null)
+          .order("full_name", { ascending: true })
+          .order("id", { ascending: true })
+          .range(from, to),
+      );
 
-      const custMap = new Map(custs.map((c) => [c.id, c.full_name]));
+      let q = supabase
+        .from("vehicles")
+        .select(
+          "id, customer_id, plate_raw, plate_normalized, plate_format, vehicle_type, brand, model, color, year, notes, archived_at",
+        )
+        .eq("workspace_id", wsId)
+        .is("archived_at", null)
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: true })
+        .limit(listLimit);
+      const like = toIlikeTerm(term);
+      if (like) {
+        const filters = [`brand.ilike.${like}`, `model.ilike.${like}`];
+        // La patente se guarda sin espacios: "AB 123 CD" busca "AB123CD"
+        const plate = term.replace(/[^a-z0-9]/gi, "");
+        if (plate) filters.push(`plate_normalized.ilike."%${plate}%"`);
+        const owners = customers
+          .filter((c) =>
+            c.full_name.toLowerCase().includes(term.trim().toLowerCase()),
+          )
+          .slice(0, 100)
+          .map((c) => c.id);
+        if (owners.length > 0) {
+          filters.push(`customer_id.in.(${owners.join(",")})`);
+        }
+        q = q.or(filters.join(","));
+      }
+      const { data: vehs, error: vErr } = await q;
+      if (vErr) throw vErr;
+
+      const custMap = new Map(customers.map((c) => [c.id, c.full_name]));
       const vehicles: VehicleRow[] = vehs.map((v) => ({
         ...v,
-        customer_name: custMap.get(v.customer_id) ?? "Cliente",
+        customer_name: custMap.get(v.customer_id) ?? "Cliente archivado",
       }));
-      return { vehicles, customers: custs };
+      return { vehicles, customers };
     },
   });
 
@@ -514,18 +661,8 @@ export function VehiclesPage() {
     );
   }
 
-  const vehicles = vehiclesQuery.data?.vehicles ?? [];
+  const filtered = vehiclesQuery.data?.vehicles ?? [];
   const customers = vehiclesQuery.data?.customers ?? [];
-  const term = search.trim().toLowerCase();
-  const filtered = vehicles.filter((v) => {
-    if (!term) return true;
-    return (
-      (v.plate_normalized ?? "").toLowerCase().includes(term) ||
-      v.brand.toLowerCase().includes(term) ||
-      v.model.toLowerCase().includes(term) ||
-      v.customer_name.toLowerCase().includes(term)
-    );
-  });
 
   return (
     <div className="space-y-6">
@@ -556,6 +693,7 @@ export function VehiclesPage() {
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
+            setListLimit(LIST_PAGE);
           }}
         />
       </Card>
@@ -613,6 +751,18 @@ export function VehiclesPage() {
                       .join(" · ") || "—"}
                   </td>
                   <td className="py-3 px-4 text-right space-x-2 whitespace-nowrap">
+                    {canReadAgenda && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => {
+                          setHistoryTarget(v);
+                        }}
+                      >
+                        Historial
+                      </Button>
+                    )}
                     {canWrite && (
                       <>
                         <Button
@@ -662,7 +812,33 @@ export function VehiclesPage() {
               ))}
             </tbody>
           </table>
+          {filtered.length >= listLimit && (
+            <div className="p-3 text-center">
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                loading={vehiclesQuery.isFetching}
+                onClick={() => {
+                  setListLimit((n) => n + LIST_PAGE);
+                }}
+              >
+                Ver más
+              </Button>
+            </div>
+          )}
         </Card>
+      )}
+
+      {historyTarget && (
+        <VehicleHistoryDialog
+          wsId={wsId}
+          vehicle={historyTarget}
+          timeZone={timeZone}
+          onClose={() => {
+            setHistoryTarget(null);
+          }}
+        />
       )}
 
       {modalOpen && (

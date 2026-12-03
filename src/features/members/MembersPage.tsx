@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { useAuth } from "@/features/auth/useAuth";
+import { CustomRolesSection } from "@/features/members/CustomRolesSection";
 import {
   customRoleSchema,
   inviteMemberSchema,
@@ -36,6 +37,12 @@ import {
 } from "@/shared/ui/dialog";
 import { FormField } from "@/shared/ui/form";
 import { Input } from "@/shared/ui/input";
+
+const INVITATION_LABELS: Record<string, string> = {
+  pending: "Pendiente",
+  expired: "Vencida",
+  revoked: "Revocada",
+};
 
 export function MembersPage() {
   const { user, session } = useAuth();
@@ -532,7 +539,7 @@ export function MembersPage() {
                           inv.status === "pending" ? "warning" : "neutral"
                         }
                       >
-                        {inv.status}
+                        {INVITATION_LABELS[inv.status] ?? inv.status}
                       </Badge>
                     </div>
                     <div className="text-[12px] text-[var(--texto-3)]">
@@ -562,6 +569,15 @@ export function MembersPage() {
           </div>
         )}
       </Card>
+
+      {canManageRoles && (
+        <CustomRolesSection
+          wsId={wsId}
+          roles={roles.filter((r) => !r.is_system)}
+          allowedPermissions={actorAllowedPermissions}
+          onSaved={invalidateMembers}
+        />
+      )}
 
       {/* Dialog Invitar */}
       <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>

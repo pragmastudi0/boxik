@@ -5,6 +5,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { loginSchema, type LoginValues } from "@/features/auth/schemas";
+import { AuditRetentionPanel } from "@/features/platform-admin/AuditRetentionPanel";
+import { PlatformPlansSection } from "@/features/platform-admin/PlatformPlansSection";
 import {
   createPlatformWorkspaceSchema,
   suspendWorkspaceSchema,
@@ -63,7 +65,7 @@ export function PlatformConsoleApp() {
     name: string;
   } | null>(null);
   const [inviteOwnerEmail, setInviteOwnerEmail] = useState("");
-  const [retentionDaysInput, setRetentionDaysInput] = useState("365");
+  const [retentionDaysInput, setRetentionDaysInput] = useState("731");
 
   useEffect(() => {
     if (!supabase) {
@@ -787,6 +789,18 @@ export function PlatformConsoleApp() {
               </div>
             </Card>
 
+            <PlatformPlansSection
+              organizations={[
+                ...new Map(
+                  (workspacesQuery.data ?? []).map((ws) => [
+                    ws.organization_id,
+                    { id: ws.organization_id, name: ws.organization_name },
+                  ]),
+                ).values(),
+              ]}
+              onChanged={refreshPlatformData}
+            />
+
             {/* Política retención auditoría (D-10) y log administrativo */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Card
@@ -798,16 +812,18 @@ export function PlatformConsoleApp() {
                 }}
               >
                 <h2 className="text-[16px] font-semibold">
-                  Retención de auditoría (D-10)
+                  Retención de auditoría (D-16)
                 </h2>
                 <p className="text-[13px] text-[#A9B0B6]">
-                  Parámetro global configurable antes de producción (actual:{" "}
-                  {metricsQuery.data?.audit_retention_days ?? 365} días).
+                  Auditoría operativa general. Plazo actual:{" "}
+                  {metricsQuery.data?.audit_retention_days ?? "—"} días (mínimo
+                  180, máximo 3650).
                 </p>
                 <div className="flex items-center gap-2">
                   <Input
                     type="number"
-                    min={30}
+                    min={180}
+                    aria-label="Días de retención"
                     max={3650}
                     value={retentionDaysInput}
                     onChange={(e) => {
@@ -826,6 +842,7 @@ export function PlatformConsoleApp() {
                     Actualizar días
                   </Button>
                 </div>
+                <AuditRetentionPanel />
               </Card>
 
               <Card

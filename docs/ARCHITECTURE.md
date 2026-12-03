@@ -12,7 +12,7 @@ flowchart LR
     SW["Service Worker<br/>(solo shell estática)"]
   end
 
-  subgraph Supabase["Supabase (local en Docker durante Fases 1–9)"]
+  subgraph Supabase["Supabase (local en Docker)"]
     AUTH["Auth (GoTrue)"]
     REST["PostgREST<br/>tablas + RPC"]
     STO["Storage"]
@@ -45,7 +45,7 @@ flowchart LR
 | Finanzas | Registros de solo inserción con anulación, nunca borrado | [ADR-0006](ADR/0006-append-only-finance.md) |
 | PWA offline | Solo lectura de la shell; sin datos sensibles en caché persistente | [ADR-0007](ADR/0007-pwa-offline-scope.md) |
 | SUPERADMIN | Tabla propia `platform_admins`, independiente de los workspaces | [ADR-0008](ADR/0008-platform-admin-separation.md) |
-| Tokens de sesión | Almacenamiento por defecto de supabase-js con mitigaciones (decisión pendiente) | [ADR-0009](ADR/0009-session-token-storage.md) |
+| Tokens de sesión | Almacenamiento por defecto de supabase-js con mitigaciones (D-04 aprobada) | [ADR-0009](ADR/0009-session-token-storage.md) |
 | Patentes y teléfonos | Normalización + validación en cliente y en base | [ADR-0010](ADR/0010-plate-phone-normalization.md) |
 | Agenda | Exclusión de superposiciones con `EXCLUDE USING gist` | [ADR-0011](ADR/0011-appointment-overlap-exclusion.md) |
 | Lógica de negocio | RPC en PostgreSQL para operaciones multi-paso y financieras | [ADR-0012](ADR/0012-business-logic-placement.md) |
@@ -62,7 +62,9 @@ flowchart LR
 | **SPA** | Experiencia, validación de formularios (Zod compartido), caché en memoria (TanStack Query), formato es-AR | Decidir quién puede ver o hacer qué |
 | **Service Worker** | Precache de la shell y assets estáticos, aviso de actualización | Cachear respuestas de la API |
 
-## 4. Estructura de carpetas (objetivo a partir de la Fase 1)
+## 4. Estructura de carpetas
+
+Los módulos de `features/` son planos: páginas, secciones, esquemas y `__tests__/` en la misma carpeta, sin subcarpetas `api/` ni `hooks/`. Las rutas se registran en `src/app/router.tsx`. WhatsApp no es un módulo propio: vive en `shared/lib/whatsapp.ts` y `shared/components/WhatsAppDialog.tsx`.
 
 ```
 boxik/
@@ -72,12 +74,9 @@ boxik/
 ├── src/
 │   ├── app/                   Arranque de la app de workspaces
 │   │   ├── main.tsx
-│   │   ├── router.tsx         Rutas y guards
-│   │   ├── providers.tsx      QueryClient, Auth, Theme, Toaster
-│   │   └── layouts/           AuthLayout, WorkspaceLayout, ErrorLayout
+│   │   └── router.tsx         Rutas, guards y navegación
 │   ├── platform/              Arranque del panel SUPERADMIN (entrada separada)
-│   │   ├── main.tsx
-│   │   └── router.tsx
+│   │   └── main.tsx
 │   ├── features/              Un directorio por módulo, autocontenido
 │   │   ├── auth/
 │   │   ├── workspaces/        Selector de espacio, contexto activo
@@ -91,14 +90,12 @@ boxik/
 │   │   ├── jobs/
 │   │   ├── finance/
 │   │   ├── crm/
-│   │   ├── whatsapp/
 │   │   ├── settings/
 │   │   └── platform-admin/
-│   │       └── (cada módulo)  api/ · components/ · hooks/ · schemas/ · routes.tsx · types.ts · __tests__/
 │   ├── shared/
 │   │   ├── ui/                Componentes shadcn/ui (generados y adaptados a la marca)
-│   │   ├── components/        AppShell, DataTable, EmptyState, StatusChip, ConfirmDialog…
-│   │   ├── lib/               supabase.ts, query-client.ts, env.ts, money.ts, dates.ts, plate.ts, phone.ts, permissions.ts
+│   │   ├── components/        AppShell, EmptyState, StatusChip, ConfirmDialog, WhatsAppDialog…
+│   │   ├── lib/               supabase, query-client, env, errors, money, plate, phone, color, whatsapp, search, fetch-all, workspace-time
 │   │   ├── hooks/
 │   │   └── types/database.ts  Tipos generados por `supabase gen types`
 │   └── styles/                tokens.css (desde brand/assets/tokens.css), globals.css
@@ -110,8 +107,7 @@ boxik/
 │   └── tests/                 Pruebas pgTAP (*.test.sql)
 ├── tests/
 │   ├── integration/           Vitest + supabase-js contra Supabase local
-│   ├── e2e/                   Playwright
-│   └── fixtures/              Usuarios y datos de las organizaciones de prueba
+│   └── e2e/                   Playwright (los usuarios de prueba están en supabase/seed.sql)
 ├── index.html                 Entrada de la app
 ├── platform.html              Entrada del panel SUPERADMIN
 └── vite.config.ts
@@ -145,9 +141,9 @@ No se usa un store global adicional (Redux, Zustand) salvo necesidad demostrada.
 - Las RPC de negocio lanzan errores con código propio en `HINT`/`DETAIL` para mostrar el mensaje correcto.
 - Feedback inmediato con toasts (máximo tres, "Deshacer" cuando la operación lo permite) y estados de carga sin saltos de layout.
 
-## 8. Dependencias previstas
+## 8. Dependencias
 
-Versiones exactas se fijan en la Fase 1 con `npm install --save-exact` tras verificar la última estable compatible (ver [ADR-0001](ADR/0001-vite-react-spa.md)). Se registran en `package.json`, `package-lock.json` y en la tabla de [LOCAL_DEVELOPMENT.md](LOCAL_DEVELOPMENT.md#versiones).
+Versiones exactas (`--save-exact`). Se registran en `package.json`, `package-lock.json` y en la tabla de [LOCAL_DEVELOPMENT.md](LOCAL_DEVELOPMENT.md#versiones).
 
 | Paquete | Para qué | Justificación |
 |---|---|---|
@@ -177,7 +173,7 @@ Toda dependencia nueva fuera de esta tabla requiere justificación en el informe
 1. Registrar el módulo en `features` (catálogo de entitlements) y sus permisos en `permissions` mediante una migración.
 2. Crear tablas con `workspace_id`, FK compuestas, triggers estándar y políticas RLS del template (ver [RLS_POLICIES.md](RLS_POLICIES.md)).
 3. Agregar pruebas pgTAP de aislamiento usando los helpers comunes.
-4. Crear `src/features/<modulo>/` con su `routes.tsx`, registrar las rutas y el ítem de navegación condicionado al permiso y al entitlement.
+4. Crear `src/features/<modulo>/`, registrar la ruta en `src/app/router.tsx` y el ítem de navegación condicionado al permiso y al entitlement.
 5. Actualizar RBAC.md, DATABASE.md, ERD.md y CHANGELOG.md.
 
 No se necesita tocar la infraestructura ni crear instalaciones por cliente.

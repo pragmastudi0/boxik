@@ -1,6 +1,6 @@
 # Modelo de datos — Boxik
 
-> **Estado de implementación:** Las tablas de la sección **2.1 Plataforma e identidad** (`user_profiles`, `platform_admins`, `platform_settings`, `features`, `plans`, `plan_features`, `organizations`, `organization_subscriptions`, `workspaces`, `workspace_settings`, `workspace_feature_overrides`, `permissions`, `roles`, `role_permissions`, `workspace_members`, `workspace_invitations`, `audit_logs`) ya están implementadas y verificadas mediante las migraciones versionadas `20261202000002` a `20261202000006`. Las secciones **2.3 a 2.7** permanecen como diseño hasta sus fases respectivas (Fases 3 a 6).
+> **Estado:** todo el modelo de este documento está implementado en las 13 migraciones de `supabase/migrations/` (`20261202000001` a `20261203000007`): 43 tablas en `public`, todas con RLS habilitado y forzado, y 2 vistas (`customer_stats`, `appointment_balances`). Ante una duda manda la migración, no este archivo.
 
 ## 1. Convenciones
 
@@ -51,30 +51,30 @@
 |---|---|---|
 | `workspace_settings` | Preferencias 1:1 | `slot_minutes` (15), `crm_recent_max_days` (30), `crm_recover_max_days` (60), `crm_inactive_max_days` (90) con `CHECK` ascendente, `allow_walk_ins` |
 | `locations` | Sucursal (una por defecto) | Ver decisión D-05 |
-| `business_hours` | Horario semanal | `weekday` 0–6, `opens_at`, `closes_at`; varias franjas por día; `CHECK (closes_at > opens_at)` |
-| `schedule_exceptions` | Feriados y horarios especiales | `date`, `is_closed`, `opens_at`, `closes_at`, `reason` |
-| `boxes` | Puestos de trabajo | `location_id`, `name`, `category`, `sort_order`, `is_active`; `unique (workspace_id, name)` |
+| `business_hours` | Horario semanal | `weekday` 0–6, `opens_at`, `closes_at`, `is_closed`; una franja por día |
+| `schedule_exceptions` | Feriados y horarios especiales | `exception_date`, `is_closed`, `opens_at`, `closes_at`, `reason` |
+| `boxes` | Puestos de trabajo | `location_id`, `name`, `sort_order`, `is_active`; límite `max_boxes` del plan por trigger |
 
 ### 2.3 Clientes, vehículos y servicios (Fase 3)
 
 | Tabla | Propósito | Columnas clave | Constraints e índices |
 |---|---|---|---|
 | `customers` | Clientes | `full_name`, `phone_e164`, `phone_raw`, `email`, `notes`, `created_by`, `archived_at`, `anonymized_at` | Índice trigram en `full_name`; índice `(workspace_id, phone_e164)` (no único: un teléfono puede ser familiar; la UI avisa duplicados) |
-| `vehicles` | Vehículos | `customer_id`, `plate_normalized`, `plate_format`, `brand`, `model`, `color`, `vehicle_type`, `notes`, `archived_at` | FK compuesta a `customers`; único parcial `(workspace_id, plate_normalized) where archived_at is null and plate_normalized is not null`; `CHECK` de formato según `plate_format` |
-| `service_categories` | Categorías | `name`, `sort_order` | `unique (workspace_id, name)` |
-| `services` | Catálogo | `category_id`, `name`, `description`, `price_minor`, `estimated_minutes`, `complexity_points` (numeric(5,2), def. 1), `is_active`, `archived_at` | `CHECK (price_minor >= 0)`, `CHECK (estimated_minutes between 5 and 1440)` |
-| `service_price_history` | Historial de tarifas | `service_id`, `price_minor`, `valid_from`, `changed_by` | Insertada por trigger al cambiar `services.price_minor` |
+| `vehicles` | Vehículos | `customer_id`, `plate_raw`, `plate_normalized`, `plate_format`, `brand`, `model`, `color`, `year`, `vehicle_type`, `notes`, `archived_at` | FK compuesta a `customers`; único parcial `(workspace_id, plate_normalized) where archived_at is null and plate_normalized is not null`; `CHECK` de formato según `plate_format` |
+| `service_categories` | Categorías | `name`, `sort_order`, `is_active` | `unique (workspace_id, name)` |
+| `services` | Catálogo | `category_id`, `name`, `description`, `price_minor`, `estimated_minutes`, `complexity_points` (numeric, > 0), `is_active` | `CHECK (price_minor >= 0)`, `CHECK (estimated_minutes between 5 and 1440)` |
+| `service_price_history` | Historial de tarifas | `service_id`, `price_minor`, `changed_at`, `changed_by` | Insertada por trigger al cambiar `services.price_minor` |
 
-**Métricas de cliente** (última visita, cantidad de visitas, gasto acumulado) se calculan con la vista `customer_stats` (`security_invoker = true`, respeta RLS) a partir de visitas entregadas y pagos confirmados. Si el volumen lo exige, se materializa con refresco incremental (decisión de la Fase 7, no antes).
+**Métricas de cliente** (última visita, cantidad de visitas, gasto acumulado) se calculan con la vista `customer_stats` (`security_invoker = true`, respeta RLS) a partir de visitas reales (no cuentan reservas futuras, canceladas ni ausentes) y pagos confirmados. No está materializada.
 
 ### 2.4 Agenda y visitas (Fase 3)
 
 | Tabla | Propósito | Columnas clave | Constraints e índices |
 |---|---|---|---|
-| `appointments` | Turno/visita: el paso de un vehículo por el lavadero | `customer_id`, `vehicle_id`, `box_id` (nullable), `scheduled_start`, `scheduled_end`, `status`, `source` (`booking`/`walk_in`), `notes`, `cancel_reason`, `version`, `created_by` | FK compuestas; `status in ('reserved','received','in_progress','ready','delivered','cancelled','no_show')`; `CHECK (scheduled_end > scheduled_start)`; **exclusión de superposición** por box (ver abajo); índices `(workspace_id, scheduled_start)`, `(workspace_id, status)` |
-| `appointment_services` | Servicios de la visita con precio congelado | `appointment_id`, `service_id`, `service_name_snapshot`, `unit_price_minor`, `quantity`, `discount_minor`, `estimated_minutes_snapshot`, `complexity_points_snapshot` | `CHECK (discount_minor between 0 and unit_price_minor * quantity)` |
-| `appointment_status_events` | Historial inmutable de estados y reprogramaciones | `appointment_id`, `event_type` (`status_change`/`rescheduled`/`box_changed`), `from_status`, `to_status`, `payload` (jsonb), `actor_user_id`, `created_at` | Solo inserción (desde RPC) |
-| `appointment_transitions` | Tabla de referencia de transiciones válidas | `from_status`, `to_status`, `permission_code` | Datos fijos por migración |
+| `appointments` | Turno/visita: el paso de un vehículo por el lavadero | `customer_id`, `vehicle_id`, `box_id` (nullable), `scheduled_start`, `scheduled_end`, `status`, `is_walk_in`, `received_at`, `started_at`, `ready_at`, `delivered_at`, `cancelled_at`, `cancellation_reason`, `notes`, `total_minor`, `version`, `created_by`, `is_off_hours`, `off_hours_reason`, `off_hours_authorized_by` (D-11) | FK compuestas; `status in ('reserved','received','in_progress','ready','delivered','cancelled','no_show')`; `CHECK (scheduled_end > scheduled_start)`; **exclusión de superposición** por box (ver abajo); índices `(workspace_id, scheduled_start)`, `(workspace_id, status)` |
+| `appointment_services` | Servicios de la visita con precio congelado | `appointment_id`, `service_id`, `service_name_snapshot`, `unit_price_minor`, `discount_minor`, `line_total_minor` (generada), `estimated_minutes_snapshot`, `complexity_points_snapshot` | `CHECK (discount_minor <= unit_price_minor)`; no hay cantidad: una fila por servicio |
+| `appointment_status_events` | Historial inmutable de estados y reprogramaciones | `appointment_id`, `event_type` (`status_change`/`rescheduled`/`details_updated`/`off_hours_authorized`), `from_status`, `to_status`, `reason`, `payload` (jsonb), `actor_user_id`, `occurred_at` | Solo inserción (desde RPC) |
+| `appointment_transitions` | Tabla de referencia de transiciones válidas | `from_status`, `to_status`, `required_permission`, `requires_reason` | Datos fijos por migración |
 
 **Superposición:**
 
@@ -88,6 +88,8 @@ alter table public.appointments
   )
   where (box_id is not null and status in ('reserved', 'received', 'in_progress'));
 ```
+
+El trigger `trg_appointments_lock_boxes` (migración `20261203000007`) toma un bloqueo transaccional por box antes de escribir. Sin él, varias reservas simultáneas podían terminar en un deadlock (`40P01`) en lugar de un rechazo limpio (`23P01`).
 
 Un vehículo LISTO ya no ocupa el box (se asume que espera fuera); los estados terminales no ocupan. Ver [ADR-0011](ADR/0011-appointment-overlap-exclusion.md).
 
@@ -106,9 +108,9 @@ stateDiagram-v2
   in_progress --> received: volver atrás (con motivo)
   ready --> delivered
   ready --> in_progress: retrabajo (con motivo)
+  cancelled --> reserved: reactivar (con motivo)
+  no_show --> reserved: reactivar (con motivo)
   delivered --> [*]
-  cancelled --> [*]
-  no_show --> [*]
 ```
 
 ### 2.5 Empleados y trabajos (Fase 4)
@@ -118,7 +120,7 @@ stateDiagram-v2
 | `employees` | Personas del equipo | `member_id` (nullable: un lavador puede no tener usuario), `full_name`, `phone_e164`, `position`, `is_active`, `hired_at`; único parcial por `member_id` |
 | `appointment_assignments` | Quién recibió, trabajó y entregó | `appointment_id`, `appointment_service_id` (nullable), `employee_id`, `assignment_role` (`receiver`/`worker`/`deliverer`), `assigned_at`, `unassigned_at`, `assigned_by`. Reasignar = cerrar la vigente (`unassigned_at`) e insertar otra. Único parcial: un receptor y un entregador vigentes por visita |
 
-**Productividad:** se mide en **puntos de complejidad** completados (`complexity_points_snapshot × quantity` de los servicios entregados), repartidos en partes iguales entre los trabajadores asignados a ese servicio, y se acompaña con minutos estimados y cantidad de vehículos como métricas secundarias. Así un pulido con sellado no vale lo mismo que un lavado exterior.
+**Productividad:** se mide en **puntos de complejidad** completados (`complexity_points_snapshot` de los servicios entregados), repartidos en partes iguales entre los trabajadores asignados a ese servicio, y se acompaña con minutos estimados y cantidad de vehículos como métricas secundarias. Así un pulido con sellado no vale lo mismo que un lavado exterior.
 
 ### 2.6 Caja y finanzas (Fase 5)
 
@@ -142,14 +144,26 @@ flowchart LR
 
 | Tabla | Propósito | Columnas clave | Reglas |
 |---|---|---|---|
-| `payment_methods` | Medios de pago | `code`, `name`, `kind` (`cash`/`transfer`/`debit`/`credit`/`qr`/`other`), `affects_cash_drawer`, `is_active` | Se crean los estándar al dar de alta el workspace |
+| `payment_methods` | Medios de pago | `code`, `name`, `affects_cash_drawer`, `is_active`, `sort_order` | Se crean los estándar al dar de alta el workspace |
 | `cash_registers` | Cajas físicas | `location_id`, `name`, `is_active` | Una por defecto |
-| `cash_sessions` | Apertura–cierre | `cash_register_id`, `status`, `opened_by`, `opened_at`, `opening_float_minor`, `closed_by`, `closed_at`, `expected_cash_minor`, `counted_cash_minor`, `difference_minor`, `close_notes` | Único parcial: **una sesión abierta por caja**; cierre por RPC con bloqueo de fila |
+| `cash_sessions` | Apertura–cierre | `cash_register_id`, `status`, `opened_by`, `opened_at`, `opening_float_minor`, `closed_by`, `closed_at`, `expected_cash_minor`, `counted_cash_minor`, `difference_minor`, `notes` | Único parcial: **una sesión abierta por caja**; cierre por RPC con bloqueo de fila |
 | `income_categories` | Ingresos no ligados a visitas (ej. venta de productos) | `name` | |
-| `payments` | Cobros y devoluciones | `appointment_id` (nullable), `customer_id`, `income_category_id`, `cash_session_id`, `payment_method_id`, `kind` (`payment`/`refund`), `refund_of_payment_id`, `amount_minor` (> 0), `status` (`confirmed`/`voided`), `void_reason`, `voided_by`, `voided_at`, `idempotency_key`, `created_by` | `unique (workspace_id, idempotency_key)`; debe tener `appointment_id` o `income_category_id`; medio que afecta caja ⇒ sesión abierta obligatoria; una devolución no supera lo cobrado neto del pago original; sin UPDATE salvo anulación por RPC; sin DELETE |
+| `payments` | Cobros y devoluciones | `appointment_id` (nullable), `customer_id`, `income_category_id`, `cash_session_id`, `payment_method_id`, `kind` (`payment`/`refund`), `refund_of_payment_id`, `amount_minor` (> 0), `status` (`confirmed`/`voided`), `void_reason`, `voided_by`, `voided_at`, `idempotency_key`, `reference`, `notes`, `recorded_by`, `occurred_at` | `unique (workspace_id, idempotency_key)`; un cobro con devoluciones confirmadas no se anula (`payment_has_refunds`); medio que afecta caja ⇒ sesión abierta obligatoria; una devolución no supera lo cobrado neto del pago original; sin UPDATE salvo anulación por RPC; sin DELETE |
 | `expense_categories` | Categorías de egreso | `name` | |
-| `expenses` | Egresos operativos | `category_id`, `payment_method_id`, `cash_session_id`, `amount_minor`, `description`, `incurred_at`, `status`, `void_*`, `idempotency_key` | Mismas reglas de inmutabilidad |
-| `cash_movements` | Movimientos internos | `cash_session_id`, `movement_type` (`deposit`/`withdrawal`/`adjustment`), `amount_minor`, `reason`, `status`, `void_*`, `idempotency_key` | Excluidos del resultado operativo |
+| `expenses` | Egresos operativos | `expense_category_id`, `payment_method_id`, `cash_session_id`, `amount_minor`, `description`, `occurred_at`, `status`, `void_*`, `idempotency_key` | Mismas reglas de inmutabilidad |
+| `cash_movements` | Movimientos internos | `cash_session_id`, `movement_type` (`deposit`/`withdrawal`/`adjustment_in`/`adjustment_out`), `amount_minor`, `reason`, `status`, `void_*`, `idempotency_key` | Excluidos del resultado operativo |
+
+**Cobro ≤ saldo (D-12):** `register_payment` bloquea el turno, vuelve a comprobar la idempotencia y rechaza con `payment_exceeds_balance`. Tampoco se puede llegar a un sobrepago quitando servicios (`total_below_paid`) ni anulando una devolución.
+
+**Caja cerrada (D-13):** `private.require_open_cash_session` impide insertar en una sesión cerrada y `prevent_financial_mutation` impide anular sus registros. `register_correction` agrega el registro compensatorio:
+
+| Origen | Corrección |
+|---|---|
+| Cobro | `payments` con `kind = 'refund'`, `is_correction` y `refund_of_payment_id` |
+| Egreso | `expenses.correction_of_expense_id` |
+| Movimiento interno | `cash_movements.correction_of_movement_id` |
+
+Las correcciones no tienen `cash_session_id`, llevan la fecha real y restan en los reportes del día en que se cargan. Devoluciones y correcciones comparten el máximo reversible del original. `finance_inconsistencies` lista sobrepagos y anulaciones posteriores a un cierre, sin modificar nada.
 
 **Saldo de una visita** = Σ servicios − Σ pagos confirmados + Σ devoluciones confirmadas (vista `appointment_balances`).
 
@@ -159,9 +173,9 @@ flowchart LR
 
 | Tabla | Propósito | Reglas |
 |---|---|---|
-| `customer_followups` | Seguimiento de recuperación | `customer_id`, `status` (`pending`/`contacted`/`responded`/`recovered`/`closed`), `segment_at_open`, `next_followup_at`, `assigned_member_id`, `closed_at`. **Único parcial: un seguimiento abierto por cliente** |
-| `followup_activities` | Acciones y resultados | `followup_id`, `activity_type` (`whatsapp_link`/`call`/`note`/`other`), `outcome`, `notes`, `template_key`, `created_by`. Solo inserción |
-| `message_templates` | Plantillas | `template_key` (`confirm_appointment`, `remind_appointment`, `vehicle_received`, `vehicle_ready`, `thank_you`, `recover_customer`), `name`, `body`, `is_active`; `unique (workspace_id, template_key)` |
+| `customer_followups` | Seguimiento de recuperación | `customer_id`, `status` (`pending`/`contacted`/`responded`/`converted` = "Recuperado"/`dismissed`), `reason`, `next_action_at`, `assigned_member_id`, `closed_at`. **Único parcial: un seguimiento abierto por cliente** |
+| `followup_activities` | Acciones y resultados | `followup_id`, `activity_type` (`note`/`whatsapp_link_generated`/`call`/`status_change`), `body`, `actor_user_id`. Solo inserción; no se guarda el texto del mensaje de WhatsApp |
+| `message_templates` | Plantillas | `template_key` (`confirm_appointment`, `remind_appointment`, `vehicle_received`, `vehicle_ready`, `thank_you`, `recover_customer`), `title`, `body`, `is_active`; `unique (workspace_id, template_key)` |
 
 Registramos "se generó/abrió el enlace de WhatsApp", **no** "se envió": Boxik no puede saber si el usuario envió el mensaje.
 
@@ -171,14 +185,16 @@ Registramos "se generó/abrió el enlace de WhatsApp", **no** "se envió": Boxik
 |---|---|---|---|
 | `private.set_updated_at()` | trigger BEFORE UPDATE | Tablas editables | Mantener `updated_at` |
 | `private.prevent_workspace_change()` | trigger BEFORE UPDATE | Todas las tablas con `workspace_id` | `workspace_id` inmutable |
-| `private.audit_row_change()` | trigger AFTER INSERT/UPDATE/DELETE | Tablas sensibles | Escribir en `audit_logs` |
+| `private.write_audit_log(...)` | función llamada desde las RPC (más triggers en `workspaces` y `workspace_settings`) | Operaciones sensibles | Escribir en `audit_logs` |
+| `private.lock_appointment_boxes()` | trigger BEFORE INSERT/UPDATE | `appointments` | Serializar reservas del mismo box |
+| `private.enforce_member_limit()` / `enforce_box_limit()` | trigger | `workspace_members`, `boxes` | Límites del plan |
 | `private.prevent_financial_mutation()` | trigger BEFORE UPDATE/DELETE | `payments`, `expenses`, `cash_movements`, `cash_sessions` cerradas | Solo permite la transición `confirmed → voided` con datos de anulación |
 | `private.record_service_price()` | trigger AFTER INSERT/UPDATE OF price_minor | `services` | Historial de precios |
 | `private.handle_new_user()` | trigger AFTER INSERT en `auth.users` | — | Crear `user_profiles` |
 | `private.workspaces_with_permission(text)` | función STABLE SECURITY DEFINER | Políticas RLS | Workspaces donde el usuario tiene el permiso, el workspace está activo y el módulo habilitado |
 | `private.has_permission(uuid, text)` | función STABLE SECURITY DEFINER | RPC | Verificación puntual |
 | `private.assert_permission(uuid, text)` | función | RPC | Lanza `42501` si no hay permiso |
-| `private.is_platform_admin()` | función STABLE SECURITY DEFINER | Políticas de plataforma | SUPERADMIN vigente (y `aal2` si se aprueba D-07) |
+| `private.is_platform_admin()` | función STABLE SECURITY DEFINER | Políticas de plataforma | SUPERADMIN vigente con sesión `aal2` (D-07) |
 | `private.feature_enabled(uuid, text)` | función STABLE SECURITY DEFINER | Autorización | Resolución de entitlements |
 | `private.normalize_plate(text)` / `private.validate_plate(text, text)` | funciones IMMUTABLE | `vehicles` | Misma regla que en la SPA |
 
@@ -202,14 +218,16 @@ Detalle de las RPC por módulo en [RLS_POLICIES.md](RLS_POLICIES.md#rpc).
 | Entidad | Estrategia | Motivo |
 |---|---|---|
 | Turnos/visitas | Nunca se borran; se cancelan o marcan ausentes | Historial operativo y métricas |
-| Pagos, egresos, movimientos, sesiones | Nunca se borran; se anulan con motivo | Trazabilidad financiera |
+| Pagos, egresos, movimientos, sesiones | Nunca se borran; se anulan con motivo si la caja está abierta y se corrigen si ya cerró (D-13) | Trazabilidad financiera |
 | Clientes y vehículos | `archived_at` (archivo reversible) | Tienen historial asociado |
-| Cliente con pedido de supresión (Ley 25.326) | **Anonimización**: se reemplazan nombre, teléfono, email y notas; se conserva el id y los registros financieros | Derecho de supresión sin romper la contabilidad |
-| Servicios | `is_active` + `archived_at` | El precio histórico vive en `appointment_services` |
+| Cliente con pedido de supresión (Ley 25.326) | **Anonimización** (D-14): datos del cliente, patente y notas de sus vehículos actuales, textos de turnos, cobros y CRM, y sus copias en auditoría; se conservan ids, importes y fechas | Derecho de supresión sin romper la contabilidad |
+| Servicios | `is_active` | El precio histórico vive en `appointment_services` |
 | Membresías | `status = 'revoked'` | Auditoría de accesos |
 | Invitaciones | Vencen; se conservan como historial | |
-| `audit_logs` | Nunca se borran desde la app; retención a definir (D-10) | |
+| `audit_logs` | La app no los borra. `private.run_audit_retention` elimina por lotes solo los operativos vencidos (D-16). **Desactivado** (`purge_enabled = false`) | Ver [DEPLOYMENT](DEPLOYMENT.md#5-limpieza-de-auditoría-d-16) |
 | Configuración (franjas horarias, categorías sin uso) | Borrado físico permitido | Sin valor histórico |
+
+Tablas de D-16 en el esquema `private`, sin acceso por API: `audit_action_policies` (categoría por acción; lo que no figura no se borra), `audit_legal_holds` (retención por incidente, por workspace o global) y `audit_retention_runs` (una fila por ejecución).
 
 ## 6. Estrategia de migraciones
 

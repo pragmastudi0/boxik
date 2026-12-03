@@ -1,6 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { format, startOfMonth } from "date-fns";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -17,6 +16,12 @@ import { mapDatabaseErrorMessage } from "@/shared/lib/errors";
 import { normalizePhoneToE164 } from "@/shared/lib/phone";
 import { workspaceQueryKey } from "@/shared/lib/query-client";
 import { getSupabaseClient } from "@/shared/lib/supabase";
+import {
+  DEFAULT_TIME_ZONE,
+  periodRange,
+  todayInZone,
+  zonedToIso,
+} from "@/shared/lib/workspace-time";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
@@ -240,13 +245,16 @@ export function EmployeesPage() {
   const queryClient = useQueryClient();
   const supabase = getSupabaseClient();
   const wsId = activeWorkspace?.workspace_id ?? "";
+  const timeZone = activeWorkspace?.timezone ?? DEFAULT_TIME_ZONE;
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<EmployeeRow | null>(null);
-  const [fromDate, setFromDate] = useState(() =>
-    format(startOfMonth(new Date()), "yyyy-MM-dd"),
-  );
-  const [toDate, setToDate] = useState(() => format(new Date(), "yyyy-MM-dd"));
+  // null = mes en curso en la zona del lavadero
+  const [pickedFrom, setFromDate] = useState<string | null>(null);
+  const [pickedTo, setToDate] = useState<string | null>(null);
+  const today = todayInZone(timeZone);
+  const fromDate = pickedFrom ?? `${today.slice(0, 8)}01`;
+  const toDate = pickedTo ?? today;
 
   const empQuery = useQuery({
     queryKey: workspaceQueryKey(wsId, "employees", { fromDate, toDate }),
@@ -263,8 +271,8 @@ export function EmployeesPage() {
         canReadProductivity
           ? supabase.rpc("productivity_by_employee", {
               p_workspace_id: wsId,
-              p_from: new Date(`${fromDate}T00:00:00`).toISOString(),
-              p_to: new Date(`${toDate}T23:59:59`).toISOString(),
+              p_from: zonedToIso(fromDate, "00:00", timeZone),
+              p_to: periodRange(toDate, "day", timeZone).endIso,
             })
           : Promise.resolve({ data: [], error: null }),
         canReadMembers

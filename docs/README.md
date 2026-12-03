@@ -2,15 +2,17 @@
 
 Boxik es la plataforma SaaS multi-workspace de PRAGMA Studio para la gestión integral de lavaderos de vehículos.
 
-> **Estado del proyecto:** FASES 0 a 9 completadas y verificadas en entorno local.
-> Todo el núcleo multi-workspace, autenticación, RBAC, RLS, operación integral (clientes, vehículos, servicios, sucursal D-05, boxes/horarios/agenda, empleados y trabajos acotados D-08, caja/finanzas inmutables, CRM, WhatsApp `wa.me`, Dashboard con Recharts, auditoría, exportación D-06 y consola SUPERADMIN D-07/D-09/D-10) está implementado y probado en local. Resta únicamente la Fase 10 (creación del repositorio privado en GitHub y primer push a `main` tras confirmación explícita del nombre).
+> **Estado:** la versión 1 está implementada en local y no está desplegada. El único informe de estado vigente es [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Cómo leer esta documentación
 
 | Si querés… | Leé |
 |---|---|
+| **Saber qué está hecho y qué falta** | [PROJECT_STATUS.md](PROJECT_STATUS.md) |
+| **Aprender a usar Boxik** | [MANUAL_DE_USUARIO.md](MANUAL_DE_USUARIO.md) |
+| Trabajar en el código (personas o agentes) | [AGENTS.md](../AGENTS.md) |
 | Entender el producto | [PRODUCT_OVERVIEW.md](PRODUCT_OVERVIEW.md) |
-| Ver qué se va a construir y con qué criterios | [REQUIREMENTS.md](REQUIREMENTS.md) |
+| Ver los requisitos | [REQUIREMENTS.md](REQUIREMENTS.md) |
 | Entender la arquitectura técnica | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Entender el aislamiento entre empresas | [MULTI_TENANCY.md](MULTI_TENANCY.md) |
 | Ver el modelo de datos | [DATABASE.md](DATABASE.md) · [ERD.md](ERD.md) |
@@ -26,7 +28,7 @@ Boxik es la plataforma SaaS multi-workspace de PRAGMA Studio para la gestión in
 | Ver el plan por fases | [ROADMAP.md](ROADMAP.md) |
 | Ver el historial de cambios | [CHANGELOG.md](CHANGELOG.md) |
 | Ver decisiones de arquitectura | [ADR/](ADR/README.md) |
-| Ver informes de fase | [phases/](phases/) |
+| Ver informes de fase (históricos) | [phases/](phases/) |
 
 ## Estado por fase
 
@@ -42,7 +44,8 @@ Boxik es la plataforma SaaS multi-workspace de PRAGMA Studio para la gestión in
 | 7 | Dashboard e indicadores | ✅ Completada ([PHASE_7_REPORT](phases/PHASE_7_REPORT.md)) |
 | 8 | Experiencia final, PWA y auditoría | ✅ Completada ([PHASE_8_REPORT](phases/PHASE_8_REPORT.md)) |
 | 9 | Documentación y revisión integral | ✅ Completada ([PHASE_9_REPORT](phases/PHASE_9_REPORT.md)) |
-| 10 | Repositorio GitHub y primer push a `main` | ⏳ Esperando confirmación del nombre del repositorio |
+| 10 | Repositorio GitHub | A cargo de PRAGMA: `cf88974` está en `origin` (repositorio público) |
+| Cierre v1 | Verificación contra requisitos | ✅ Implementado en local ([PROJECT_STATUS](PROJECT_STATUS.md)) |
 
 ## Convenciones de la documentación
 

@@ -67,27 +67,29 @@ Ver [RBAC.md](RBAC.md) y [RLS_POLICIES.md](RLS_POLICIES.md). Principio: **la int
 | Secreto | Dónde vive | Nunca |
 |---|---|---|
 | URL y clave pública (anon/publishable) | `.env.local` como `VITE_*` | — (es pública por diseño; la seguridad la da RLS) |
-| Service role / secret key | Solo en Edge Functions (variables del runtime) y en pruebas de integración locales (`.env.test.local`) | En el bundle, en variables `VITE_*`, en el repositorio |
+| Service role / secret key | Solo en Edge Functions (variables del runtime) y en pruebas de integración locales (tomada de `supabase status`) | En el bundle, en variables `VITE_*`, en el repositorio |
 | Claves locales de Supabase CLI | Generadas por `supabase start` | Se publican o se reutilizan fuera de local |
 
-Se agrega un script `scripts/check-env.mjs` (Fase 1) que falla el build si detecta variables `VITE_*` con nombres como `SERVICE`, `SECRET` o un JWT con `role: service_role`.
+El script `scripts/check-env.mjs` falla el build si detecta variables `VITE_*` con nombres como `SERVICE`, `SECRET` o un JWT con `role: service_role`.
 
 ## 8. Cabeceras HTTP (para el futuro despliegue)
 
-`Content-Security-Policy` (default-src 'self'; connect-src a Supabase; img-src 'self' data: blob: y Storage; frame-ancestors 'none'), `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` restrictiva. En desarrollo se valida la CSP con una meta etiqueta equivalente.
+`Content-Security-Policy` (default-src 'self'; connect-src a Supabase; img-src 'self' data: blob: y Storage; frame-ancestors 'none'), `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` restrictiva. **Implementado:** `vite build` inyecta la CSP como meta etiqueta en `index.html` y `platform.html`, con hash para el único script inline y sin `unsafe-inline` ni `unsafe-eval` en scripts (`vite.config.ts`, probado en `tests/e2e/pwa.spec.ts`). Los estilos sí admiten `unsafe-inline`, por los atributos `style` de la interfaz. El servidor de desarrollo no la aplica. **Pendiente de producción:** `frame-ancestors` y las demás cabeceras, que solo pueden enviarse desde el hosting.
 
 ## 9. Auditoría
 
 Se auditan como mínimo: membresías, roles, permisos, invitaciones, configuración del workspace, suspensiones, planes y overrides, acciones de SUPERADMIN, cobros, anulaciones, devoluciones, egresos, movimientos internos, apertura y cierre de caja (con diferencia), cancelaciones de turnos, cambios de precio, archivo, exportación de workspace suspendido y anonimización de clientes.
 
-Cada registro guarda actor, si actuó como SUPERADMIN, acción, entidad, estado anterior y posterior (**evitando acumular datos personales innecesarios, credenciales, tokens o información sensible dentro de los logs**), workspace y fecha. `audit_logs` no admite modificaciones ni borrados desde la app; su retención se gobierna mediante una **política de retención configurable a nivel de plataforma** (**D-10 aprobada**, valores definitivos a cerrar antes de producción).
+Cada registro guarda actor, si actuó como SUPERADMIN, acción, entidad, estado anterior y posterior (**evitando acumular datos personales innecesarios, credenciales, tokens o información sensible dentro de los logs**), workspace y fecha. `audit_logs` no admite modificaciones ni borrados desde la app; su retención se gobierna mediante una **política de retención configurable a nivel de plataforma** (**D-10 aprobada**). D-16 fija 24 meses para la auditoría operativa e implementa la limpieza, **desactivada** hasta su aprobación ([DEPLOYMENT](DEPLOYMENT.md#5-limpieza-de-auditoría-d-16)).
 
 ## 10. Privacidad (Ley 25.326)
 
 - Minimización: solo se piden los datos necesarios (email del cliente es opcional).
 - Finalidad: los datos de clientes los administra cada workspace (responsable); PRAGMA actúa como encargado del tratamiento. Requiere términos de servicio y acuerdo de tratamiento de datos (tarea legal, fuera del alcance técnico).
-- Derecho de supresión: anonimización (`anonymize_customer`) que preserva registros financieros.
-- Exportación de datos del workspace: prevista para fases posteriores.
+- Derecho de supresión (D-14): `anonymize_customer`, solo Owner, transaccional e idempotente. Deja un evento sin datos personales.
+- **Qué no alcanza:** vehículos que ya son de otro titular; nombres escritos a mano en registros de terceros, egresos o movimientos de caja; `payments.reference`; marca, modelo, color y año; exportaciones ya descargadas; registros fuera de la base; [copias de seguridad](BACKUP_AND_RECOVERY.md#3-recuperación-ante-errores-operativos-de-negocio).
+- Es una medida técnica. **No garantiza por sí sola el cumplimiento de la Ley 25.326**: requiere revisión legal.
+- Exportación: disponible para el Owner de un workspace suspendido (D-06). No hay exportación general para workspaces activos.
 
 ## 11. Checklist de seguridad por fase
 
@@ -98,6 +100,8 @@ Cada registro guarda actor, si actuó como SUPERADMIN, acción, entidad, estado 
 - [ ] Sin `dangerouslySetInnerHTML`, `eval` ni scripts externos.
 - [ ] Errores de la base no exponen detalles internos al usuario final.
 - [ ] Documentación de seguridad actualizada.
+
+> `npm audit` al 2026-12-03: 4 vulnerabilidades moderadas, ninguna alta ni crítica, todas en la cadena de build `vite-plugin-pwa → workbox-build → glob/minimatch`. La corrección que ofrece npm es un downgrade incompatible de `vite-plugin-pwa`, por lo que no se aplicó.
 
 ## 12. Respuesta ante incidentes (futuro)
 

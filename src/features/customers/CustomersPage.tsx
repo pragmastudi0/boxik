@@ -1,5 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
@@ -17,13 +21,17 @@ import {
   StatusChip,
   type OperationalStatus,
 } from "@/shared/components/StatusChip";
+import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue";
 import { useOnlineStatus } from "@/shared/hooks/useOnlineStatus";
 import { mapDatabaseErrorMessage } from "@/shared/lib/errors";
+import { chunk } from "@/shared/lib/fetch-all";
 import { formatMoneyFromMinor } from "@/shared/lib/money";
 import { normalizePhoneToE164 } from "@/shared/lib/phone";
 import { formatPlateForDisplay, type PlateFormat } from "@/shared/lib/plate";
+import { toIlikeTerm } from "@/shared/lib/search";
 import { workspaceQueryKey } from "@/shared/lib/query-client";
 import { getSupabaseClient } from "@/shared/lib/supabase";
+import { DEFAULT_TIME_ZONE, formatInZone } from "@/shared/lib/workspace-time";
 import { Alert } from "@/shared/ui/alert";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
@@ -38,6 +46,8 @@ import {
 } from "@/shared/ui/dialog";
 import { FormField } from "@/shared/ui/form";
 import { Input } from "@/shared/ui/input";
+
+const LIST_PAGE = 50;
 
 const customerSchema = z.object({
   fullName: z
@@ -82,14 +92,12 @@ function CustomerModal({
   onOpenChange,
   wsId,
   editing,
-  existingPhones,
   onSaved,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   wsId: string;
   editing: CustomerRow | null;
-  existingPhones: Array<{ id: string; phone_e164: string; full_name: string }>;
   onSaved: () => Promise<void>;
 }) {
   const { user } = useAuth();
@@ -111,12 +119,26 @@ function CustomerModal({
     watchedPhone.trim().length > 0
       ? normalizePhoneToE164(watchedPhone, "AR")
       : null;
-  const duplicatePhone =
-    parsedPhone?.valid && parsedPhone.e164
-      ? existingPhones.find(
-          (c) => c.phone_e164 === parsedPhone.e164 && c.id !== editing?.id,
-        )
-      : undefined;
+  const phoneToCheck = useDebouncedValue(
+    parsedPhone?.valid ? (parsedPhone.e164 ?? "") : "",
+  );
+  const duplicateQuery = useQuery({
+    queryKey: workspaceQueryKey(wsId, "customer-phone", phoneToCheck),
+    enabled: Boolean(supabase && wsId && phoneToCheck),
+    queryFn: async () => {
+      if (!supabase) return [];
+      const { data, error } = await supabase
+        .from("customers")
+        .select("id, full_name")
+        .eq("workspace_id", wsId)
+        .eq("phone_e164", phoneToCheck)
+        .is("archived_at", null)
+        .limit(2);
+      if (error) throw error;
+      return data;
+    },
+  });
+  const duplicatePhone = duplicateQuery.data?.find((c) => c.id !== editing?.id);
 
   const onSubmit = form.handleSubmit(async (values) => {
     if (!supabase || !wsId) return;
@@ -280,7 +302,11 @@ export function CustomersPage() {
   const supabase = getSupabaseClient();
   const wsId = activeWorkspace?.workspace_id ?? "";
 
+  const timeZone = activeWorkspace?.timezone ?? DEFAULT_TIME_ZONE;
+
   const [search, setSearch] = useState("");
+  const term = useDebouncedValue(search);
+  const [listLimit, setListLimit] = useState(LIST_PAGE);
   const [showArchived, setShowArchived] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<CustomerRow | null>(null);
@@ -295,7 +321,12 @@ export function CustomersPage() {
   const [actionLoading, setActionLoading] = useState(false);
 
   const customersQuery = useQuery({
-    queryKey: workspaceQueryKey(wsId, "customers", { showArchived }),
+    queryKey: workspaceQueryKey(wsId, "customers", {
+      showArchived,
+      term,
+      listLimit,
+    }),
+    placeholderData: keepPreviousData,
     enabled: Boolean(supabase && wsId && canRead),
     queryFn: async () => {
       if (!supabase)
@@ -306,22 +337,38 @@ export function CustomersPage() {
           "id, full_name, phone_raw, phone_e164, email, notes, archived_at, anonymized_at, created_at",
         )
         .eq("workspace_id", wsId)
-        .order("full_name", { ascending: true });
+        .order("full_name", { ascending: true })
+        .order("id", { ascending: true })
+        .limit(listLimit);
       if (!showArchived) {
         q = q.is("archived_at", null);
       }
-      const [{ data: rows, error: rErr }, { data: statsRows, error: sErr }] =
-        await Promise.all([
-          q,
+      const like = toIlikeTerm(term);
+      if (like) {
+        q = q.or(
+          ["full_name", "phone_e164", "phone_raw", "email"]
+            .map((column) => `${column}.ilike.${like}`)
+            .join(","),
+        );
+      }
+      const { data: rows, error: rErr } = await q;
+      if (rErr) throw rErr;
+      const statsPages = await Promise.all(
+        chunk(rows.map((r) => r.id)).map((ids) =>
           supabase
             .from("customer_stats")
             .select(
               "customer_id, total_visits, completed_visits, last_visit_at, total_billed_minor, total_paid_minor",
             )
-            .eq("workspace_id", wsId),
-        ]);
-      if (rErr) throw rErr;
-      if (sErr) throw sErr;
+            .eq("workspace_id", wsId)
+            .in("customer_id", ids),
+        ),
+      );
+      const statsRows: CustomerStatsRow[] = [];
+      for (const page of statsPages) {
+        if (page.error) throw page.error;
+        statsRows.push(...page.data);
+      }
       const statsMap = new Map<string, CustomerStatsRow>();
       for (const s of statsRows) {
         if (s.customer_id) statsMap.set(s.customer_id, s);
@@ -386,9 +433,7 @@ export function CustomersPage() {
           toast.error(mapDatabaseErrorMessage(error));
           return;
         }
-        toast.success(
-          "Datos personales del cliente anonimizados (Ley 25.326).",
-        );
+        toast.success("Datos personales del cliente anonimizados.");
       }
       setConfirmAction(null);
       setDetailCustomer(null);
@@ -424,29 +469,12 @@ export function CustomersPage() {
     );
   }
 
-  const allCustomers = customersQuery.data?.customers ?? [];
+  const filtered = customersQuery.data?.customers ?? [];
   const statsMap =
     customersQuery.data?.stats ?? new Map<string, CustomerStatsRow>();
-  const existingPhones = allCustomers
-    .filter((c): c is CustomerRow & { phone_e164: string } =>
-      Boolean(c.phone_e164),
-    )
-    .map((c) => ({
-      id: c.id,
-      phone_e164: c.phone_e164,
-      full_name: c.full_name,
-    }));
-
-  const term = search.trim().toLowerCase();
-  const filtered = allCustomers.filter((c) => {
-    if (!term) return true;
-    return (
-      c.full_name.toLowerCase().includes(term) ||
-      (c.phone_e164 ?? "").toLowerCase().includes(term) ||
-      (c.phone_raw ?? "").toLowerCase().includes(term) ||
-      (c.email ?? "").toLowerCase().includes(term)
-    );
-  });
+  const detailLastVisit = detailCustomer
+    ? statsMap.get(detailCustomer.id)?.last_visit_at
+    : null;
 
   return (
     <div className="space-y-6">
@@ -479,6 +507,7 @@ export function CustomersPage() {
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
+              setListLimit(LIST_PAGE);
             }}
           />
         </div>
@@ -595,6 +624,21 @@ export function CustomersPage() {
               })}
             </tbody>
           </table>
+          {filtered.length >= listLimit && (
+            <div className="p-3 text-center">
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                loading={customersQuery.isFetching}
+                onClick={() => {
+                  setListLimit((n) => n + LIST_PAGE);
+                }}
+              >
+                Ver más
+              </Button>
+            </div>
+          )}
         </Card>
       )}
 
@@ -605,7 +649,6 @@ export function CustomersPage() {
           onOpenChange={setModalOpen}
           wsId={wsId}
           editing={editing}
-          existingPhones={existingPhones}
           onSaved={refresh}
         />
       )}
@@ -627,6 +670,30 @@ export function CustomersPage() {
           <div className="px-6 py-4 space-y-4 max-h-[70vh] overflow-y-auto">
             {detailCustomer?.notes && (
               <Alert variant="info">{detailCustomer.notes}</Alert>
+            )}
+
+            {detailCustomer && (
+              <p className="text-[13px] text-[var(--texto-2)]">
+                Alta:{" "}
+                {formatInZone(
+                  detailCustomer.created_at,
+                  "dd/MM/yyyy",
+                  timeZone,
+                )}{" "}
+                · Última visita:{" "}
+                {detailLastVisit
+                  ? formatInZone(detailLastVisit, "dd/MM/yyyy", timeZone)
+                  : "sin visitas"}
+              </p>
+            )}
+
+            {detailQuery.isError && (
+              <ErrorState
+                description="No pudimos cargar los vehículos y turnos del cliente."
+                onRetry={() => {
+                  void detailQuery.refetch();
+                }}
+              />
             )}
 
             <div>
@@ -683,10 +750,11 @@ export function CustomersPage() {
                       className="flex items-center justify-between rounded-[8px] border border-[var(--borde)] px-3 py-2 text-[13px]"
                     >
                       <span>
-                        {new Date(a.scheduled_start).toLocaleString("es-AR", {
-                          dateStyle: "short",
-                          timeStyle: "short",
-                        })}
+                        {formatInZone(
+                          a.scheduled_start,
+                          "dd/MM/yy HH:mm",
+                          timeZone,
+                        )}
                       </span>
                       <div className="flex items-center gap-2">
                         <span className="num-tabular font-medium">
@@ -765,13 +833,16 @@ export function CustomersPage() {
         }
         description={
           confirmAction?.type === "anonymize"
-            ? `Se eliminarán permanentemente el nombre, teléfono, correo y notas de ${confirmAction.row.full_name} conservando los IDs contables y turnos históricos (Ley 25.326). Esta acción no se puede deshacer.`
+            ? `Esta acción es IRREVERSIBLE. Se borran los datos de contacto y las notas de ${confirmAction.row.full_name}, las patentes y notas de sus vehículos actuales, los textos de sus turnos, cobros y seguimientos, y las copias en auditoría. Se conservan importes, fechas e historial de servicios. No alcanza a copias de seguridad ni a archivos ya exportados.`
             : `¿Confirmás archivar a ${confirmAction?.row.full_name ?? ""}?`
         }
         confirmLabel={
           confirmAction?.type === "anonymize" ? "Anonimizar" : "Archivar"
         }
         destructive={confirmAction?.type === "anonymize"}
+        confirmPhrase={
+          confirmAction?.type === "anonymize" ? "ANONIMIZAR" : undefined
+        }
         loading={actionLoading}
         onConfirm={() => {
           void executeConfirm();

@@ -1,7 +1,8 @@
+import { createHash } from "node:crypto";
 import path from "node:path";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 function stripPlatformManifestPlugin(): Plugin {
@@ -20,7 +21,46 @@ function stripPlatformManifestPlugin(): Plugin {
   };
 }
 
-export default defineConfig({
+/**
+ * CSP estricta del build (ADR-0009): sin `unsafe-inline` ni `unsafe-eval` en scripts.
+ * Los scripts inline propios se autorizan por hash. `frame-ancestors` no funciona en
+ * una meta etiqueta: va como cabecera HTTP del hosting (docs/DEPLOYMENT.md).
+ */
+function contentSecurityPolicyPlugin(supabaseUrl: string): Plugin {
+  return {
+    name: "content-security-policy",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler(html) {
+        const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
+          ([, code]) =>
+            `'sha256-${createHash("sha256")
+              .update(code ?? "")
+              .digest("base64")}'`,
+        );
+        const api = new URL(supabaseUrl).origin;
+        const policy = [
+          "default-src 'self'",
+          ["script-src 'self'", ...hashes].join(" "),
+          "style-src 'self' 'unsafe-inline'",
+          `img-src 'self' data: blob: ${api}`,
+          "font-src 'self' data:",
+          `connect-src 'self' ${api} ${api.replace(/^http/, "ws")}`,
+          "object-src 'none'",
+          "base-uri 'self'",
+          "form-action 'self'",
+        ].join("; ");
+        return html.replace(
+          /(<meta charset="UTF-8" \/>)/i,
+          `$1\n    <meta http-equiv="Content-Security-Policy" content="${policy}" />`,
+        );
+      },
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     tailwindcss(),
@@ -92,6 +132,10 @@ export default defineConfig({
       },
     }),
     stripPlatformManifestPlugin(),
+    contentSecurityPolicyPlugin(
+      loadEnv(mode, import.meta.dirname, "VITE_").VITE_SUPABASE_URL ??
+        "http://127.0.0.1:54421",
+    ),
   ],
   resolve: {
     alias: {
@@ -127,4 +171,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

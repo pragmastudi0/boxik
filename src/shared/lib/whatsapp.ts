@@ -4,10 +4,21 @@ export interface WhatsAppTemplateVariables {
   customer_name?: string;
   vehicle_plate?: string;
   vehicle_model?: string;
+  service_name?: string;
   appointment_date?: string;
   appointment_time?: string;
   workspace_name?: string;
 }
+
+export const TEMPLATE_VARIABLES = [
+  "customer_name",
+  "vehicle_model",
+  "vehicle_plate",
+  "service_name",
+  "appointment_date",
+  "appointment_time",
+  "workspace_name",
+] as const;
 
 const PLACEHOLDER_RE = /\{([a-z0-9_]+)\}/g;
 
@@ -21,6 +32,11 @@ export function interpolateMessageTemplate(
       ? val.trim()
       : fullMatch;
   });
+}
+
+/** Variables sin reemplazar: no deben llegar al cliente (ej. "{appointment_date}"). */
+export function findUnresolvedPlaceholders(message: string): string[] {
+  return [...new Set(message.match(PLACEHOLDER_RE) ?? [])];
 }
 
 export function buildSafeWhatsAppTemplateUrl(

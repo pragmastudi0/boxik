@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { BoxikIcon } from "@/shared/components/BoxikIcons";
 import { Button } from "@/shared/ui/button";
 import {
@@ -8,6 +9,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/shared/ui/dialog";
+import { FormField } from "@/shared/ui/form";
+import { Input } from "@/shared/ui/input";
 
 export function ConfirmDialog({
   open,
@@ -18,6 +21,7 @@ export function ConfirmDialog({
   cancelLabel = "Volver",
   destructive = false,
   loading = false,
+  confirmPhrase,
   onConfirm,
 }: {
   open: boolean;
@@ -28,17 +32,24 @@ export function ConfirmDialog({
   cancelLabel?: string;
   destructive?: boolean;
   loading?: boolean;
+  /** Texto que hay que escribir para habilitar una acción irreversible. */
+  confirmPhrase?: string;
   onConfirm: () => void;
 }) {
+  const [typed, setTyped] = useState("");
+  const handleOpenChange = (next: boolean) => {
+    setTyped("");
+    onOpenChange(next);
+  };
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <button
             type="button"
             onClick={() => {
-              onOpenChange(false);
+              handleOpenChange(false);
             }}
             aria-label="Cerrar"
             className="focus-boxik w-8 h-8 rounded-[6px] flex items-center justify-center text-[var(--texto-3)] hover:bg-black/5 cursor-pointer"
@@ -48,6 +59,23 @@ export function ConfirmDialog({
         </DialogHeader>
         <div className="px-6 py-4">
           <DialogDescription>{description}</DialogDescription>
+          {confirmPhrase && (
+            <div className="mt-4">
+              <FormField
+                label={`Escribí ${confirmPhrase} para confirmar`}
+                htmlFor="confirm-phrase"
+              >
+                <Input
+                  id="confirm-phrase"
+                  autoComplete="off"
+                  value={typed}
+                  onChange={(e) => {
+                    setTyped(e.target.value);
+                  }}
+                />
+              </FormField>
+            </div>
+          )}
         </div>
         <DialogFooter>
           <Button
@@ -55,7 +83,7 @@ export function ConfirmDialog({
             variant="secondary"
             disabled={loading}
             onClick={() => {
-              onOpenChange(false);
+              handleOpenChange(false);
             }}
           >
             {cancelLabel}
@@ -64,7 +92,11 @@ export function ConfirmDialog({
             type="button"
             variant={destructive ? "destructive" : "primary"}
             loading={loading}
-            onClick={onConfirm}
+            disabled={Boolean(confirmPhrase) && typed.trim() !== confirmPhrase}
+            onClick={() => {
+              setTyped("");
+              onConfirm();
+            }}
           >
             {confirmLabel}
           </Button>

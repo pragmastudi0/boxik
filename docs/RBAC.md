@@ -36,6 +36,7 @@ Ser SUPERADMIN **no** convierte a nadie en miembro de un workspace, y ser Owner 
 | services | `services.read` · `services.manage` | Catálogo y precios |
 | agenda | `agenda.read` | Ver la agenda completa |
 | agenda | `appointments.create` · `appointments.update` · `appointments.cancel` | Turnos |
+| agenda | `appointments.schedule_exception` | Autorizar turnos fuera de horario (D-11) |
 | agenda | `appointments.receive` · `appointments.deliver` | Recepción y entrega |
 | agenda | `appointments.work` | Pasar a EN PROCESO / LISTO |
 | agenda | `availability.manage` | Boxes, horarios, excepciones |
@@ -70,11 +71,12 @@ Ser SUPERADMIN **no** convierte a nadie en miembro de un workspace, y ser Owner 
 | `customers.read` / `vehicles.read` | ✅ | ✅ | ✅ | ✅ ¹ | ✅ |
 | `customers.write` / `vehicles.write` | ✅ | ✅ | ✅ | — | — |
 | `customers.archive` / `vehicles.archive` | ✅ | ✅ | — | — | — |
-| `customers.anonymize` | ✅ | — | — | — | — |
+| `customers.anonymize` ³ | ✅ | — | — | — | — |
 | `services.read` | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `services.manage` | ✅ | ✅ | — | — | — |
 | `agenda.read` | ✅ | ✅ | ✅ | — | ✅ |
 | `appointments.create/update/cancel` | ✅ | ✅ | ✅ | — | — |
+| `appointments.schedule_exception` | ✅ | ✅ | — | — | — |
 | `appointments.receive/deliver` | ✅ | ✅ | ✅ | — | — |
 | `appointments.work` | ✅ | ✅ | — | ✅ | — |
 | `availability.manage` | ✅ | ✅ | — | — | — |
@@ -95,11 +97,13 @@ Ser SUPERADMIN **no** convierte a nadie en miembro de un workspace, y ser Owner 
 | `whatsapp.use` | ✅ | ✅ | ✅ | — | — |
 | `whatsapp.templates.manage` | ✅ | ✅ | — | — | — |
 
-¹ El Operator lee clientes y vehículos **solo a través de sus trabajos asignados** (alcance `assigned`): ve nombre, patente, vehículo y observaciones del vehículo, sin acceso a PII comercial completa, historial ni gasto (**D-08 aprobada**). En la Fase 2 (`20261202000003` + `20261202000006`), `Operator` posee `workspace.read`, `services.read`, `appointments.work` y `jobs.read_assigned` (`agenda.read` de `Owner`/`Admin` cubre el alcance inferior `jobs.read_assigned` al administrar roles).
+¹ El Operator lee clientes y vehículos **solo a través de sus trabajos asignados** (alcance `assigned`): ve nombre, patente, vehículo y observaciones del vehículo, sin acceso a PII comercial completa, historial ni gasto (**D-08 aprobada**). El rol `operator` **no tiene** `customers.read` ni `vehicles.read`: usa la RPC `get_my_assigned_jobs`. Posee `workspace.read`, `services.read`, `appointments.work` y `jobs.read_assigned` (`agenda.read` de `Owner`/`Admin` cubre el alcance inferior `jobs.read_assigned` al administrar roles).
 
 ² Recepción puede **cobrar** (es habitual en el mostrador) pero no abrir ni cerrar caja, anular, devolver ni ver reportes financieros. Requiere que haya una sesión de caja abierta por alguien con `cash.operate`. Es configurable mediante roles personalizados.
 
 > Admin no tiene permisos financieros sensibles por defecto: el pedido lo define como "administrador operativo". Un Owner puede crear un rol personalizado que los combine.
+
+³ `anonymize_customer` exige además el rol Owner: otorgar el permiso a un rol personalizado no alcanza (D-14). Las correcciones de caja cerrada (D-13) usan los permisos existentes: `payments.void`, `expenses.manage` y `cash.operate`.
 
 ## 5. Reglas contra el escalamiento de privilegios
 
@@ -110,7 +114,7 @@ Todas se aplican **en RPC del lado servidor**; no existen políticas que permita
 3. **Nadie cambia su propio rol ni se revoca a sí mismo** (salvo "abandonar el espacio", que no puede dejar el workspace sin Owner).
 4. **Siempre queda al menos un Owner activo** (verificado con bloqueo de filas).
 5. **Los roles de sistema son inmutables**; los personalizados pertenecen a un único workspace y no pueden asignarse en otro.
-6. **`platform_admins` no tiene políticas de escritura** para `authenticated`. Solo `grant_platform_admin`, que exige ser SUPERADMIN vigente (y MFA si se aprueba D-07), y queda auditada.
+6. **`platform_admins` no tiene políticas de escritura** para `authenticated`. Solo `grant_platform_admin`, que exige ser SUPERADMIN vigente con MFA (`aal2`, D-07), y queda auditada.
 7. **Un miembro con `members.manage` no puede modificar a otro con más permisos** que él (Admin no puede tocar a un Owner).
 8. **Invitaciones:** el rol queda fijado en la invitación; aceptar no permite elegir otro rol.
 

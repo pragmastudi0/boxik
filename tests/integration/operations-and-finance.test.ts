@@ -13,13 +13,19 @@ const VEH_A1_ID = "54000000-0000-4000-8000-000000000001";
 const CUST_A2_ID = "53000000-0000-4000-8000-000000000002";
 const VEH_A2_ID = "54000000-0000-4000-8000-000000000002";
 
+/** Horario hábil (10:00 en Argentina, nunca domingo) a partir de N días. */
+function businessSlot(daysAhead: number): string {
+  const day = new Date(Date.now() + daysAhead * 86_400_000);
+  if (day.getUTCDay() === 0) day.setUTCDate(day.getUTCDate() + 1);
+  day.setUTCHours(13, 0, 0, 0);
+  return day.toISOString();
+}
+
 describe("integración operativa, concurrencia y finanzas (Fases 3-7)", () => {
   it("rechaza exactamente 1 de 2 reservas concurrentes sobre mismo box y horario (23P01)", async () => {
     const { client: recepA } = await signInAs("recep.a@test.local");
     const randomDays = 30 + Math.floor(Math.random() * 240);
-    const slotIso = new Date(
-      Date.now() + randomDays * 24 * 60 * 60 * 1000,
-    ).toISOString();
+    const slotIso = businessSlot(randomDays);
 
     const results = await Promise.all([
       recepA.rpc("create_appointment", {
@@ -52,6 +58,112 @@ describe("integración operativa, concurrencia y finanzas (Fases 3-7)", () => {
         p_reason: "Limpieza test concurrencia",
       });
     }
+  });
+
+  it("ocho reservas simultáneas al mismo box: una entra y el resto recibe 23P01, sin deadlocks", async () => {
+    const { client: recepA } = await signInAs("recep.a@test.local");
+    const slotIso = businessSlot(300 + Math.floor(Math.random() * 2000));
+
+    const results = await Promise.all(
+      Array.from({ length: 8 }, (_, i) =>
+        recepA.rpc("create_appointment", {
+          p_workspace_id: WS_A_ID,
+          p_customer_id: i % 2 ? CUST_A1_ID : CUST_A2_ID,
+          p_vehicle_id: i % 2 ? VEH_A1_ID : VEH_A2_ID,
+          p_box_id: BOX_A1_ID,
+          p_scheduled_start: slotIso,
+          p_service_ids: [SVC_A1_ID],
+        }),
+      ),
+    );
+
+    const codes = results.map((r) => r.error?.code ?? "ok").sort();
+    expect(codes).toEqual([...Array<string>(7).fill("23P01"), "ok"]);
+
+    const createdId = results.find((r) => r.error === null)?.data;
+    if (createdId) {
+      await recepA.rpc("cancel_appointment", {
+        p_appointment_id: createdId,
+        p_reason: "Limpieza test concurrencia",
+      });
+    }
+  });
+
+  it("D-12: cobros simultáneos no superan el saldo y el reintento con igual clave no duplica", async () => {
+    const { client: recepA } = await signInAs("recep.a@test.local");
+    const { client: finA } = await signInAs("fin.a@test.local");
+    const { data: method } = await finA
+      .from("payment_methods")
+      .select("id")
+      .eq("workspace_id", WS_A_ID)
+      .eq("code", "qr")
+      .single();
+    const created = await recepA.rpc("create_appointment", {
+      p_workspace_id: WS_A_ID,
+      p_customer_id: CUST_A1_ID,
+      p_vehicle_id: VEH_A1_ID,
+      p_box_id: BOX_A1_ID,
+      p_scheduled_start: businessSlot(
+        2400 + Math.floor(Math.random() * 20_000),
+      ),
+      p_service_ids: [SVC_A1_ID],
+    });
+    expect(created.error).toBeNull();
+    const appointmentId = created.data ?? "";
+    const { data: appt } = await finA
+      .from("appointments")
+      .select("total_minor")
+      .eq("id", appointmentId)
+      .single();
+    const total = appt?.total_minor ?? 0;
+    expect(total).toBeGreaterThan(0);
+
+    const pay = (client: typeof finA, amount: number, key: string) =>
+      client.rpc("register_payment", {
+        p_workspace_id: WS_A_ID,
+        p_payment_method_id: method?.id ?? "",
+        p_amount_minor: amount,
+        p_idempotency_key: key,
+        p_appointment_id: appointmentId,
+      });
+
+    // 6 cobros del 40% desde dos usuarios: solo entran 2
+    const part = Math.round(total * 0.4);
+    const results = await Promise.all(
+      Array.from({ length: 6 }, (_, i) =>
+        pay(i % 2 ? recepA : finA, part, `d12-${crypto.randomUUID()}`),
+      ),
+    );
+    expect(results.filter((r) => r.error === null)).toHaveLength(2);
+    expect(
+      results.filter((r) => r.error?.message === "payment_exceeds_balance"),
+    ).toHaveLength(4);
+
+    // Doble clic sobre el saldo exacto: mismo cobro, sin error
+    const key = `d12-${crypto.randomUUID()}`;
+    const [a, b] = await Promise.all([
+      pay(finA, total - 2 * part, key),
+      pay(finA, total - 2 * part, key),
+    ]);
+    expect(a.error).toBeNull();
+    expect(b.error).toBeNull();
+    expect(a.data).toBe(b.data);
+
+    const { data: balance } = await finA
+      .from("appointment_balances")
+      .select("net_paid_minor, balance_due_minor, payment_status")
+      .eq("appointment_id", appointmentId)
+      .single();
+    expect(balance).toEqual({
+      net_paid_minor: total,
+      balance_due_minor: 0,
+      payment_status: "paid",
+    });
+
+    await recepA.rpc("cancel_appointment", {
+      p_appointment_id: appointmentId,
+      p_reason: "Limpieza test D-12",
+    });
   });
 
   it("idempotencia de cobros: doble llamada con igual idempotency_key devuelve mismo id y no duplica", async () => {

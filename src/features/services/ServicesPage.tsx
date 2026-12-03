@@ -20,6 +20,7 @@ import {
 } from "@/shared/lib/money";
 import { workspaceQueryKey } from "@/shared/lib/query-client";
 import { getSupabaseClient } from "@/shared/lib/supabase";
+import { DEFAULT_TIME_ZONE, formatInZone } from "@/shared/lib/workspace-time";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
@@ -278,6 +279,10 @@ export function ServicesPage() {
   const [editing, setEditing] = useState<ServiceRow | null>(null);
   const [newCategoryName, setNewCategoryName] = useState("");
   const [catOpen, setCatOpen] = useState(false);
+  const [editingCat, setEditingCat] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
   const [historySvc, setHistorySvc] = useState<ServiceRow | null>(null);
 
   const servicesQuery = useQuery({
@@ -342,7 +347,25 @@ export function ServicesPage() {
     }
     toast.success("Categoría creada.");
     setNewCategoryName("");
-    setCatOpen(false);
+    await refresh();
+  };
+
+  const handleUpdateCategory = async (
+    id: string,
+    patch: { name?: string; is_active?: boolean },
+  ) => {
+    if (!supabase) return;
+    const { error } = await supabase
+      .from("service_categories")
+      .update(patch)
+      .eq("workspace_id", wsId)
+      .eq("id", id);
+    if (error) {
+      toast.error(mapDatabaseErrorMessage(error));
+      return;
+    }
+    toast.success("Categoría actualizada.");
+    setEditingCat(null);
     await refresh();
   };
 
@@ -396,7 +419,7 @@ export function ServicesPage() {
                 setCatOpen(true);
               }}
             >
-              Nueva categoría
+              Categorías
             </Button>
             <Button
               type="button"
@@ -514,7 +537,9 @@ export function ServicesPage() {
           onOpenChange={setModalOpen}
           wsId={wsId}
           editing={editing}
-          categories={categories}
+          categories={categories.filter(
+            (c) => c.is_active || c.id === editing?.category_id,
+          )}
           onSaved={refresh}
         />
       )}
@@ -522,9 +547,68 @@ export function ServicesPage() {
       <Dialog open={catOpen} onOpenChange={setCatOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Nueva categoría de servicios</DialogTitle>
+            <DialogTitle>Categorías de servicios</DialogTitle>
           </DialogHeader>
-          <div className="px-6 py-4">
+          <div className="px-6 py-4 space-y-3 max-h-[60vh] overflow-y-auto">
+            {categories.map((c) => (
+              <div key={c.id} className="flex items-center gap-2 text-[14px]">
+                {editingCat?.id === c.id ? (
+                  <Input
+                    aria-label={`Nuevo nombre de ${c.name}`}
+                    className="flex-1"
+                    value={editingCat.name}
+                    onChange={(e) => {
+                      setEditingCat({ id: c.id, name: e.target.value });
+                    }}
+                  />
+                ) : (
+                  <span className="flex-1">
+                    {c.name}
+                    {!c.is_active && (
+                      <span className="text-[var(--texto-3)]"> (inactiva)</span>
+                    )}
+                  </span>
+                )}
+                {editingCat?.id === c.id ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={!isOnline || editingCat.name.trim().length < 2}
+                    onClick={() => {
+                      void handleUpdateCategory(c.id, {
+                        name: editingCat.name.trim(),
+                      });
+                    }}
+                  >
+                    Guardar
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="tertiary"
+                    onClick={() => {
+                      setEditingCat({ id: c.id, name: c.name });
+                    }}
+                  >
+                    Renombrar
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="tertiary"
+                  disabled={!isOnline}
+                  onClick={() => {
+                    void handleUpdateCategory(c.id, {
+                      is_active: !c.is_active,
+                    });
+                  }}
+                >
+                  {c.is_active ? "Desactivar" : "Activar"}
+                </Button>
+              </div>
+            ))}
             <FormField label="Nombre" htmlFor="cat-name" required>
               <Input
                 id="cat-name"
@@ -544,7 +628,7 @@ export function ServicesPage() {
                 setCatOpen(false);
               }}
             >
-              Cancelar
+              Cerrar
             </Button>
             <Button
               type="button"
@@ -583,7 +667,11 @@ export function ServicesPage() {
                   className="flex items-center justify-between rounded-[8px] border border-[var(--borde)] px-3 py-2 text-[13px]"
                 >
                   <span className="text-[var(--texto-2)]">
-                    {new Date(h.changed_at).toLocaleString("es-AR")}
+                    {formatInZone(
+                      h.changed_at,
+                      "dd/MM/yyyy HH:mm",
+                      activeWorkspace?.timezone ?? DEFAULT_TIME_ZONE,
+                    )}
                   </span>
                   <span className="num-tabular font-semibold">
                     {formatMoneyFromMinor(h.price_minor)}

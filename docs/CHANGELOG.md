@@ -4,6 +4,39 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Decisiones D-11 a D-16 (2026-12-03)
+
+#### Agregado
+- **D-11 (`20261203000008`):** permiso `appointments.schedule_exception`, motivo, auditoría y marca en turnos fuera de horario.
+- **D-13 (`20261203000009`):** `register_correction` para registros de cajas cerradas y `finance_inconsistencies`.
+- **D-16 (`20261203000012`):** limpieza de auditoría por lotes con simulación, retenciones y registro de ejecuciones. Desactivada.
+
+#### Cambiado
+- **D-11:** reservar fuera de horario sin permiso o sin motivo se rechaza; antes solo avisaba.
+- **D-12 (`20261203000009`):** un cobro no puede superar el saldo del turno.
+- **D-13:** los registros de una caja cerrada ya no se anulan.
+- **D-14 (`20261203000010`):** la anonimización alcanza patentes, textos de turnos, cobros y CRM, y auditoría. Exige rol Owner y confirmación escrita.
+- **D-15 (`20261203000011`):** el panel separa pendiente de cobro, saldo en curso y reservas.
+- **D-16:** retención inicial de 731 días; límites de 180 a 3650. `service_role` pierde `UPDATE`, `DELETE` y `TRUNCATE` sobre `audit_logs`.
+
+### Cierre funcional de la v1 (2026-12-03)
+
+#### Agregado
+- **Base (`20261203000006`):** edición de turnos (`update_appointment_details`), devoluciones vinculadas al cobro original, segmento CRM "Sin actividad", próximo seguimiento, indicadores de fidelización, límites de plan y gestión de planes.
+- **Agenda:** horarios libres, edición de servicios y notas, historial, quién recibió, trabajó y entregó, y WhatsApp desde el turno.
+- **Caja:** efectivo esperado a la vista, anulación de movimientos internos, medios de pago y categorías administrables.
+- **Otros:** feriados, logo y color aplicados al espacio, edición de roles personalizados, historial por vehículo, búsqueda y duplicados en el servidor, filtros por fecha en el panel, planes en la consola SUPERADMIN.
+- **Seguridad:** CSP estricta inyectada en el build (ADR-0009), que estaba documentada y no existía.
+- `AGENTS.md`, `CLAUDE.md`, `docs/MANUAL_DE_USUARIO.md` y `docs/PROJECT_STATUS.md`.
+
+#### Corregido
+- Deadlock (`40P01`) en reservas simultáneas del mismo box (`20261203000007`).
+- `customer_stats` contaba como visitas turnos que no lo eran.
+- Se podía anular un cobro que ya tenía devoluciones.
+- Fechas visibles en la zona horaria del navegador en lugar de la del workspace.
+- Listados truncados a 1000 filas por el límite de PostgREST.
+- Documentación que no coincidía con el código (modelo de datos, RPC, variables, comandos).
+
 ### Fases 3 a 9 — Operación integral, finanzas, CRM, Dashboard, PWA y revisión local (2026-12-03)
 
 #### Agregado

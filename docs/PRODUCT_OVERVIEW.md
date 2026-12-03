@@ -48,6 +48,8 @@ Cada empresa debe sentir que usa su propio sistema, aunque todas compartan la mi
 | 9 | Configuración | Identidad, horarios, usuarios, roles y plantillas | 2–6 |
 | — | Panel SUPERADMIN | Administración de la plataforma | 2 y 8 |
 
+Todos los módulos están implementados en local; el detalle está en [PROJECT_STATUS.md](PROJECT_STATUS.md) y el uso, en el [manual](MANUAL_DE_USUARIO.md).
+
 ## 5. Fuera de alcance de la versión 1
 
 - WhatsApp Business API, bots o envíos automáticos.

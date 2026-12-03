@@ -58,7 +58,7 @@ La disciplina que hace segura la alternativa elegida está en la sección 3. Ver
 
 Guardar `workspace_id` y rol en el JWT evita una consulta, pero:
 
-- Un JWT vale hasta su vencimiento (1 hora por defecto). Revocar a un miembro no le cortaría el acceso hasta entonces.
+- Un JWT vale hasta su vencimiento (15 minutos en Boxik). Revocar a un miembro no le cortaría el acceso hasta entonces.
 - Un usuario con varios workspaces necesitaría un token por espacio o un claim con todos sus roles, que crece y se desactualiza.
 
 Por eso la membresía se consulta en la base en cada operación, con índices y funciones `STABLE` cacheadas por sentencia (ver [ADR-0003](ADR/0003-db-resolved-authorization.md)). El JWT solo aporta la identidad (`auth.uid()`) y el nivel de autenticación (`aal`) para MFA.
@@ -81,7 +81,7 @@ Suspender no borra datos. La exportación propia del Owner en workspaces suspend
 - `workspace_feature_overrides`: excepciones puntuales que define SUPERADMIN.
 - Resolución: `override del workspace` → `plan de la organización` → deshabilitado.
 - **Aplicación del lado servidor:** cada permiso pertenece a un módulo (`permissions.module_code`). La función de autorización solo devuelve el workspace si el módulo está habilitado. Deshabilitar `crm` corta el acceso a las tablas de CRM aunque el rol tenga el permiso.
-- **Límites** (`max_members`, `max_boxes`): se validan en las RPC/trigger de alta correspondientes.
+- **Límites** (`max_members`, `max_boxes`): se validan con triggers en `workspace_members` y `boxes`. Los planes se crean y asignan desde la consola SUPERADMIN.
 
 ## 7. Usuarios en varios workspaces
 
@@ -91,7 +91,7 @@ Suspender no borra datos. La exportación propia del Owner en workspaces suspend
 
 ## 8. Sucursales (preparación)
 
-Recomendación (decisión pendiente D-05): crear en la Fase 3 la tabla `locations` con **una sucursal por defecto** por workspace, y que `boxes` y `cash_registers` la referencien. Así, habilitar sucursales en el futuro no requiere migrar datos operativos; los turnos heredan la sucursal a través del box. La interfaz no mostrará sucursales hasta que la funcionalidad exista.
+Implementado (D-05): la tabla `locations` tiene **una sucursal por defecto** por workspace, y `boxes` y `cash_registers` la referencian. Así, habilitar sucursales en el futuro no requiere migrar datos operativos; los turnos heredan la sucursal a través del box. La interfaz no mostrará sucursales hasta que la funcionalidad exista.
 
 ## 9. Pruebas de aislamiento obligatorias
 

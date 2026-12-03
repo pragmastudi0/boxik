@@ -68,8 +68,55 @@ const DOMAIN_ERROR_MESSAGES: Record<string, string> = {
     "Necesitás abrir una sesión de caja antes de operar en efectivo.",
   refund_exceeds_net_paid:
     "La devolución no puede superar el importe neto cobrado en el turno.",
+  refund_exceeds_original_payment:
+    "La devolución supera lo que queda por devolver de ese cobro.",
+  payment_has_refunds:
+    "Ese cobro ya tiene devoluciones. Anulá primero la devolución.",
+  appointment_cannot_reschedule_in_status:
+    "Este turno ya no se puede reprogramar en su estado actual.",
+  appointment_cannot_edit_in_status:
+    "Este turno ya no se puede modificar en su estado actual.",
+  at_least_one_service_required:
+    "El turno tiene que conservar al menos un servicio.",
+  service_has_assignments:
+    "Ese servicio tiene personal asignado y no se puede quitar.",
+  followup_closed: "Este seguimiento ya está cerrado.",
+  plan_member_limit_reached:
+    "Tu plan alcanzó el máximo de integrantes activos. Consultá con PRAGMA.",
+  plan_box_limit_reached:
+    "Tu plan alcanzó el máximo de boxes activos. Consultá con PRAGMA.",
+  plan_not_found_or_inactive: "El plan elegido no existe o está inactivo.",
+  invalid_plan_feature:
+    "Hay un límite inválido en el plan. Usá números desde 1 o dejalo vacío.",
   void_reason_required: "Indicá un motivo para anular el movimiento.",
   already_voided: "Este movimiento ya fue anulado anteriormente.",
+  off_hours_permission_required:
+    "Ese horario está fuera de la atención del lavadero. Solo un usuario autorizado puede reservarlo como excepción.",
+  off_hours_reason_required:
+    "Ese horario está fuera de la atención. Ingresá el motivo de la excepción (al menos 3 caracteres).",
+  payment_exceeds_balance:
+    "El importe supera el saldo pendiente del turno. Actualizá la vista y cobrá hasta el saldo.",
+  total_below_paid:
+    "El total no puede quedar por debajo de lo ya cobrado. Devolvé o anulá la diferencia primero.",
+  refund_reason_required:
+    "Ese cobro es de una caja cerrada: indicá el motivo de la devolución.",
+  refund_target_required: "Elegí el cobro original que vas a devolver.",
+  cash_session_closed_use_correction:
+    "Ese registro es de una caja cerrada y no se anula. Usá “Corregir registro” o, si devolviste dinero, una devolución.",
+  correction_source_not_found: "No encontramos el registro a corregir.",
+  invalid_correction_source: "Ese registro no se puede corregir.",
+  correction_reason_required:
+    "Indicá el motivo de la corrección (al menos 3 caracteres).",
+  invalid_correction_amount: "El importe a corregir debe ser mayor a cero.",
+  correction_requires_closed_session:
+    "La caja de ese registro sigue abierta: anulalo en lugar de corregirlo.",
+  correction_exceeds_available:
+    "El importe supera lo que queda por corregir o devolver de ese registro.",
+  owner_required: "Solo un Propietario activo puede realizar esta acción.",
+  retention_days_out_of_range: "La retención debe estar entre 180 y 3650 días.",
+  hold_reason_required:
+    "Indicá el motivo de la retención (al menos 3 caracteres).",
+  audit_hold_not_found: "Esa retención ya fue liberada.",
   open_followup_already_exists:
     "Este cliente ya tiene un seguimiento CRM abierto.",
 };

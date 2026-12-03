@@ -53,7 +53,8 @@ supabase start
 # 3. Copiar variables locales y completar con la salida de `supabase status`
 cp .env.example .env.local
 
-# 4. Aplicar migraciones y seed de desarrollo
+# 4. Solo la primera vez, o para empezar de cero: BORRA la base local
+#    y aplica migraciones + seed
 supabase db reset
 
 # 5. Generar tipos TypeScript desde la base local
@@ -81,7 +82,10 @@ Para evitar colisiones de puertos con otros stacks locales de Docker/Supabase en
 # Crear una migración nueva
 supabase migration new descripcion_del_cambio
 
-# Reconstruir la base desde cero (todas las migraciones + seed.sql)
+# Aplicar solo las migraciones pendientes, conservando los datos
+supabase migration up --local
+
+# Reconstruir desde cero: BORRA todos los datos locales
 supabase db reset
 
 # Regenerar tipos TypeScript
@@ -94,7 +98,17 @@ npm run test:db
 - Nunca editar una migración ya aplicada en una fase cerrada.
 - `supabase/seed.sql` contiene únicamente datos de desarrollo y las organizaciones de prueba A y B.
 
-## 5. Usuarios de prueba (seed de desarrollo — Fase 2)
+### Stack descartable {#stack-descartable}
+
+Para correr integración, E2E o `db reset` sin tocar tu base de trabajo:
+
+1. Copiá el repo a otra carpeta, sin `node_modules`, y corré `npm ci`.
+2. En `supabase/config.toml` de la copia cambiá `project_id` y **todos** los puertos (por ejemplo, `5442x` → `5542x` e inspector `8084` → `8094`).
+3. `supabase start`, y completá el `.env.local` de la copia con los valores de `supabase status`.
+4. Corré `supabase db reset`, `npm run build` y las suites **desde la copia**. Las E2E usan el puerto 4173: no dejes abierto otro `npm run preview`.
+5. Al terminar, desde la copia: `supabase stop --no-backup`.
+
+## 5. Usuarios de prueba
 
 Todos los usuarios de prueba usan correos `*.test.local` capturados por Mailpit y credenciales documentadas solo para entorno local en `supabase/seed.sql`:
 
@@ -136,10 +150,10 @@ npm run test:integration
 |---|---|---|
 | `supabase start` falla por puerto ocupado | Otra instancia de Supabase o Postgres local activa | Detener instancias previas (`supabase stop`) o ajustar puertos en `supabase/config.toml` |
 | Error de conexión a Docker | Docker Desktop detenido | Iniciar Docker Desktop y verificar `docker info` |
-| Tipos TS desincronizados | Se agregó una migración sin regenerar tipos | Ejecutar `supabase db reset && npm run db:types` |
+| Tipos TS desincronizados | Se agregó una migración sin regenerar tipos | Ejecutar `supabase migration up --local && npm run db:types` |
 | Service Worker sirve versión vieja en dev | Caché previa de pruebas de preview | En DevTools → Application → Service Workers → Unregister y Clear site data |
 | Correos de invitación no llegan | En local los correos no salen a internet | Abrir Mailpit en `http://127.0.0.1:54424` |
 
 ## 7. Administración de workspaces en local
 
-Desde el panel SUPERADMIN (`/platform.html`), iniciando sesión con `superadmin@pragma.test.local`, se pueden crear nuevas organizaciones y workspaces, suspender/reactivar espacios y modificar planes/entitlements. Toda acción queda registrada en `audit_logs`.
+Desde el panel SUPERADMIN (`/platform.html`), iniciando sesión con `superadmin@pragma.test.local`, se pueden crear nuevas organizaciones y workspaces, suspender/reactivar espacios y crear y asignar planes con módulos y límites. Toda acción queda registrada en `audit_logs`.
