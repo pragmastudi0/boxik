@@ -27,23 +27,22 @@
 @page{size:A4;margin:0}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{font-family:"Archivo",Arial,sans-serif;color:var(--asfalto);background:#6b7177;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 0}
+body{font-family:"Archivo",Arial,sans-serif;color:var(--asfalto);background:#DADDE0;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 0}
 .mono{font-family:"IBM Plex Mono","Courier New",monospace}
-.page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;break-after:page;background:var(--tiza);margin:0 auto}
+.page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;break-after:page;background:#FFFFFF;margin:0 auto}
 .page:last-child{page-break-after:auto;break-after:auto}
-@media screen{body{padding:24px 0}.page{margin:0 auto 24px;box-shadow:0 10px 40px rgba(0,0,0,.25)}}
-.dark{background:var(--asfalto);color:var(--tiza)}
+@media screen{body{padding:24px 0}.page{margin:0 auto 24px}}
+
 .or{color:var(--naranja)}
 .display{font-weight:650;font-stretch:116%;letter-spacing:-.035em}
 .kicker{font:500 9.5px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
-.boxes{display:flex;gap:5px}.boxes i{display:block;width:12px;height:12px;border-radius:3px;background:currentColor;opacity:.16}.boxes i:last-child{background:var(--naranja);opacity:1}
+.boxes{display:flex;gap:5px}.boxes i{display:block;width:12px;height:12px;border-radius:3px;background:var(--linea)}.boxes i:last-child{background:var(--naranja)}
 .top{position:absolute;left:48px;right:48px;top:40px;display:flex;align-items:center;justify-content:space-between}
 .foot{position:absolute;left:48px;right:48px;bottom:26px;display:flex;align-items:center;justify-content:space-between;font:500 8.5px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--humo)}
-.dark .foot{color:#7D868E}
-.foot .n{color:var(--asfalto)} .dark .foot .n{color:var(--tiza)}
+.foot .n{color:var(--asfalto)}
 
 /* Dispositivos: marcos discretos para capturas reales */
-.dev{position:absolute;background:#07090B;border:1px solid rgba(255,255,255,.10);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.dev{position:absolute;background:#101418;border:1px solid #101418}
 .dev img{display:block;width:100%}
 .dev.desk{border-radius:12px;padding:9px 9px 9px}
 .dev.desk img{border-radius:4px}
@@ -51,22 +50,18 @@ body{font-family:"Archivo",Arial,sans-serif;color:var(--asfalto);background:#6b7
 .dev.tab img{border-radius:12px}
 .dev.ph{border-radius:30px;padding:7px}
 .dev.ph img{border-radius:24px}
-.light-dev{box-shadow:0 20px 44px rgba(16,20,24,.20)}
-.shot{position:absolute;border-radius:10px;overflow:hidden;border:1px solid var(--concreto);box-shadow:0 14px 36px rgba(16,20,24,.14);background:#fff}
-.shot img{display:block;width:100%}
+.shot{position:absolute;display:block;border:1px solid var(--linea);border-radius:10px}
 .cap{position:absolute;font:500 8.5px/1.3 "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--humo);display:flex;gap:7px;align-items:center}
 .cap b{display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--naranja)}
-.dark .cap{color:#8B949B}
 
 /* ---------- PÁGINA 1 ---------- */
-.p1 .pattern{position:absolute;right:-120px;top:150px;width:760px;opacity:.06}
 .p1 h1{position:absolute;left:48px;top:150px;font-size:76px;line-height:.95}
 .p1 .sub{position:absolute;left:48px;top:330px;width:620px;font-size:23px;line-height:1.22;font-weight:500;letter-spacing:-.01em}
-.p1 .lead{position:absolute;left:48px;top:378px;width:450px;font-size:13.5px;line-height:1.55;color:var(--aluminio)}
+.p1 .lead{position:absolute;left:48px;top:378px;width:450px;font-size:13.5px;line-height:1.55;color:var(--humo)}
 .p1 .devices-label{position:absolute;left:48px;bottom:84px;display:flex;gap:22px}
-.p1 .devices-label span{display:flex;align-items:center;gap:7px;font:500 9px/1 "IBM Plex Mono",monospace;letter-spacing:.12em;color:var(--aluminio)}
+.p1 .devices-label span{display:flex;align-items:center;gap:7px;font:500 9px/1 "IBM Plex Mono",monospace;letter-spacing:.12em;color:var(--humo)}
 .p1 .devices-label b{display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--naranja)}
-.p1 .by{display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:.02em;font:400 10px "Archivo",sans-serif;color:#8B949B}
+.p1 .by{display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:.02em;font:400 10px "Archivo",sans-serif;color:var(--humo)}
 .p1 .by img{height:17px;width:auto}
 
 /* ---------- PÁGINA 2 ---------- */
@@ -87,9 +82,7 @@ body{font-family:"Archivo",Arial,sans-serif;color:var(--asfalto);background:#6b7
 .ben p{grid-column:2;font-size:12px;line-height:1.45;color:var(--grafito);margin-top:4px}
 
 /* ---------- PÁGINA 3 ---------- */
-.p3 .band{position:absolute;left:0;right:0;top:0;height:470px;background:var(--asfalto);color:var(--tiza)}
-.p3 .band .pattern{position:absolute;left:-200px;top:20px;width:900px;opacity:.045}
-.pillars{position:absolute;left:48px;right:48px;display:grid;grid-template-columns:1fr 1fr;column-gap:36px;row-gap:14px}
+.pillars{position:absolute;left:48px;right:48px;display:grid;grid-template-columns:1fr 1fr;column-gap:36px;row-gap:8px}
 .pil h3{font-size:14.5px;font-weight:650;letter-spacing:-.01em;display:flex;align-items:center;gap:9px;border-top:1px solid var(--linea);padding-top:10px}
 .pil h3 .k{font:600 10px "IBM Plex Mono",monospace;color:var(--naranja-prof)}
 .pil ul{list-style:none;margin-top:6px}
@@ -99,22 +92,21 @@ body{font-family:"Archivo",Arial,sans-serif;color:var(--asfalto);background:#6b7
 .quote p{font-size:19px;font-weight:650;font-stretch:112%;letter-spacing:-.02em;line-height:1.15}
 
 /* ---------- PÁGINA 4 ---------- */
-.p4 .pattern{position:absolute;left:-60px;bottom:-40px;width:920px;opacity:.035}
 .price{position:absolute;left:48px;top:250px}
 .price .amt{font-size:92px;line-height:.9;font-weight:650;font-stretch:118%;letter-spacing:-.045em}
 .price .amt sup{font-size:.42em;vertical-align:top;position:relative;top:.16em;margin-right:4px;letter-spacing:0}
-.price .per{display:flex;align-items:center;gap:10px;margin-top:12px;font:600 15px "IBM Plex Mono",monospace;letter-spacing:.08em;color:var(--naranja)}
-.price .txt{margin-top:14px;width:380px;font-size:13px;line-height:1.5;color:var(--aluminio)}
+.price .per{display:flex;align-items:center;gap:10px;margin-top:12px;font:600 15px "IBM Plex Mono",monospace;letter-spacing:.08em;color:var(--naranja-prof)}
+.price .txt{margin-top:14px;width:380px;font-size:13px;line-height:1.5;color:var(--humo)}
 .incl{position:absolute;left:470px;right:48px;top:236px}
 .incl ul{list-style:none;margin-top:12px}
-.incl li{font-size:12.5px;white-space:nowrap;line-height:1;padding:7.5px 0 7.5px 18px;border-top:1px solid rgba(245,246,246,.09);position:relative}
+.incl li{font-size:12.5px;white-space:nowrap;line-height:1;padding:7.5px 0 7.5px 18px;border-top:1px solid var(--concreto);position:relative}
 .incl li:before{content:"";position:absolute;left:0;top:9px;width:7px;height:7px;border-radius:2px;background:var(--naranja)}
-.feat{position:absolute;left:48px;right:48px;top:596px;display:grid;grid-template-columns:repeat(4,1fr);border:1px solid rgba(245,246,246,.12);border-radius:10px}
-.feat div{padding:14px 14px 15px;border-left:1px solid rgba(245,246,246,.12)}
+.feat{position:absolute;left:48px;right:48px;top:596px;display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--linea);border-radius:10px}
+.feat div{padding:14px 14px 15px;border-left:1px solid var(--linea)}
 .feat div:first-child{border-left:0}
-.feat .k{font:600 9px/1 "IBM Plex Mono",monospace;letter-spacing:.12em;color:var(--naranja)}
+.feat .k{font:600 9px/1 "IBM Plex Mono",monospace;letter-spacing:.12em;color:var(--naranja-prof)}
 .feat h4{font-size:12.5px;font-weight:600;margin-top:9px;line-height:1.25}
-.feat p{font-size:10.5px;line-height:1.4;color:var(--aluminio);margin-top:4px}
+.feat p{font-size:10.5px;line-height:1.4;color:var(--humo);margin-top:4px}
 .cta{position:absolute;left:48px;right:48px;top:734px;background:var(--naranja);color:var(--asfalto);border-radius:14px;padding:26px 26px 24px;display:grid;grid-template-columns:1fr 128px;gap:22px;align-items:center}
 .cta .q{font-size:16px;font-weight:600;line-height:1.25}
 .cta .a{font-size:34px;font-weight:650;font-stretch:116%;letter-spacing:-.03em;line-height:1;margin-top:8px}
@@ -124,26 +116,25 @@ body{font-family:"Archivo",Arial,sans-serif;color:var(--asfalto);background:#6b7
 .cta .contact .wa{font-weight:600;background:var(--asfalto);color:var(--tiza);padding:7px 10px;border-radius:6px}
 .cta .contact .wa b{background:var(--naranja)}
 .cta .fallback{margin-top:14px;font-size:12.5px;line-height:1.45}
-.qr{background:var(--tiza);border-radius:10px;padding:9px;text-align:center}
+.qr{background:#FFFFFF;border-radius:10px;padding:9px;text-align:center}
 .qr svg,.qr img{display:block;width:100%;height:auto}
 .qr span{display:block;font:600 8px/1.2 "IBM Plex Mono",monospace;letter-spacing:.08em;margin-top:6px;color:var(--asfalto)}
 .sign{position:absolute;left:48px;right:48px;bottom:58px;display:flex;align-items:center;justify-content:space-between}
 .sign .l{display:flex;align-items:center;gap:18px}
-.sign .sep{width:1px;height:26px;background:rgba(245,246,246,.18)}
-.sign small{font:400 10px "Archivo",sans-serif;color:#8B949B}
+.sign .sep{width:1px;height:26px;background:var(--linea)}
+.sign small{font:400 10px "Archivo",sans-serif;color:var(--humo)}
 .hidden{display:none!important}
 </style>
 </head>
 <body>
 
 <!-- ====================================================== PÁGINA 1 · PORTADA -->
-<section class="page dark p1">
-  <img class="pattern" src="assets/img/patron-carriles.svg" alt="">
+<section class="page p1">
   <div class="top">
-    <img src="assets/logos/boxik-logo-horizontal-negativo.svg" alt="Boxik" style="height:52px;margin:-11px 0 0 -9px">
-    <div style="display:flex;align-items:center;gap:14px;color:var(--aluminio)">
+    <img src="assets/logos/boxik-logo-horizontal-color.svg" alt="Boxik" style="height:52px;margin:-11px 0 0 -9px">
+    <div style="display:flex;align-items:center;gap:14px;color:var(--humo)">
       <span class="kicker">Software de gestión para lavaderos</span>
-      <span class="boxes" style="color:var(--tiza)"><i></i><i></i><i></i><i></i></span>
+      <span class="boxes"><i></i><i></i><i></i><i></i></span>
     </div>
   </div>
 
@@ -160,7 +151,7 @@ body{font-family:"Archivo",Arial,sans-serif;color:var(--asfalto);background:#6b7
   </div>
 
   <div class="foot">
-    <span class="by">Desarrollado por <img src="assets/logos/firma-tinta.png" alt="PRAGMA Studio"></span>
+    <span class="by">Desarrollado por <img src="assets/logos/firma-crema.png" alt="PRAGMA Studio"></span>
     <span>Capturas reales · datos de demostración <span class="n" style="margin-left:12px">01 / 04</span></span>
   </div>
 </section>
@@ -183,8 +174,8 @@ body{font-family:"Archivo",Arial,sans-serif;color:var(--asfalto);background:#6b7
     <div class="st" style="--c:var(--asfalto);--f:var(--concreto)"><span class="chip">ENTREGADO</span><p>Retirado. Queda en el historial.</p></div>
   </div>
 
-  <div class="shot" style="left:48px;top:372px;width:560px"><img src="assets/img/agenda-boxes.jpg" alt="Agenda de Boxik organizada por box"></div>
-  <div class="dev ph light-dev" style="left:560px;top:404px;width:188px"><img src="assets/img/celular-trabajos.jpg" alt="Mis trabajos asignados en el celular del operador"></div>
+  <div class="dev desk" style="left:48px;top:372px;width:560px"><img src="assets/img/agenda-boxes.jpg" alt="Agenda de Boxik organizada por box"></div>
+  <div class="dev ph" style="left:560px;top:404px;width:188px"><img src="assets/img/celular-trabajos.jpg" alt="Mis trabajos asignados en el celular del operador"></div>
   <div class="cap" style="left:48px;top:813px"><b></b>Agenda por box · computadora</div>
   <div class="cap" style="right:48px;top:813px"><b></b>Trabajos del operador · celular</div>
 
@@ -203,29 +194,28 @@ body{font-family:"Archivo",Arial,sans-serif;color:var(--asfalto);background:#6b7
 
 <!-- ====================================================== PÁGINA 3 · NEGOCIO -->
 <section class="page p3">
-  <div class="band">
-    <img class="pattern" src="assets/img/patron-carriles.svg" alt="">
+  <div>
     <div class="top">
-      <span class="kicker" style="color:var(--aluminio)">03 — El control del negocio</span>
-      <img src="assets/logos/boxik-isotipo-negativo.svg" alt="" style="height:40px;margin:-8px -8px 0 0">
+      <span class="kicker" style="color:var(--humo)">03 — El control del negocio</span>
+      <img src="assets/logos/boxik-isotipo-color.svg" alt="" style="height:40px;margin:-8px -8px 0 0">
     </div>
     <h2 class="ttl display" style="top:92px">No solo laves autos.<br><span class="or">Gestioná tu negocio.</span></h2>
-    <p class="intro" style="top:196px;width:520px;color:var(--aluminio)">Conocé qué está pasando en tu lavadero, tomá mejores decisiones y detectá oportunidades para mejorar tus resultados.</p>
+    <p class="intro" style="top:196px;width:520px">Conocé qué está pasando en tu lavadero, tomá mejores decisiones y detectá oportunidades para mejorar tus resultados.</p>
   </div>
 
-  <div class="shot" style="left:48px;top:262px;width:698px;border-color:rgba(0,0,0,.2)"><img src="assets/img/panel-indicadores.jpg" alt="Panel de indicadores de Boxik"></div>
-  <div class="shot" style="left:452px;top:594px;width:320px;box-shadow:0 18px 44px rgba(16,20,24,.28)"><img src="assets/img/crm-whatsapp.jpg" alt="Mensaje preparado para WhatsApp desde el CRM de Boxik"></div>
-  <div class="cap" style="left:48px;top:746px;width:350px"><b></b>Panel del día · ingresos, egresos y equipo</div>
-  <div class="cap" style="left:452px;top:816px"><b></b>CRM · mensaje listo para WhatsApp</div>
+  <div class="dev desk" style="left:48px;top:262px;width:698px"><img src="assets/img/panel-indicadores.jpg" alt="Panel de indicadores de Boxik"></div>
+  <img class="shot" src="assets/img/crm-whatsapp.png" alt="Mensaje preparado para WhatsApp desde el CRM de Boxik" style="left:452px;top:618px;width:320px">
+  <div class="cap" style="left:48px;top:752px;width:350px"><b></b>Panel del día · ingresos, egresos y equipo</div>
+  <div class="cap" style="left:452px;top:838px"><b></b>CRM · mensaje listo para WhatsApp</div>
 
-  <div class="pillars" style="top:834px">
+  <div class="pillars" style="top:858px">
     <div class="pil"><h3><span class="k">01</span>Caja y finanzas</h3><ul><li>Registrá ingresos y egresos, y controlá los cobros.</li><li>Abrí y cerrá la caja con su arqueo.</li><li>Conocé los movimientos de tu negocio.</li></ul></div>
     <div class="pil"><h3><span class="k">02</span>Indicadores de gestión</h3><ul><li>Visualizá el rendimiento del día, la semana y el mes.</li><li>Consultá ingresos y actividad de tus boxes.</li><li>Evaluá el desempeño y los servicios de tu equipo.</li></ul></div>
     <div class="pil"><h3><span class="k">03</span>Clientes que vuelven</h3><ul><li>Consultá el historial de tus clientes.</li><li>Identificá a quienes dejaron de venir.</li><li>Organizá el seguimiento y la recuperación.</li></ul></div>
     <div class="pil"><h3><span class="k">04</span>Comunicación por WhatsApp</h3><ul><li>Confirmá turnos y avisá cuando el vehículo está listo.</li><li>Mensajes preparados desde Boxik, con un toque.</li><li>Vos los revisás y los enviás desde tu WhatsApp.</li></ul></div>
   </div>
 
-  <div class="quote" style="top:1030px">
+  <div class="quote" style="top:1032px">
     <span class="boxes" style="color:var(--asfalto)"><i></i><i></i><i></i><i></i></span>
     <p>Lo que no podés medir, difícilmente lo puedas mejorar.</p>
   </div>
@@ -237,11 +227,10 @@ body{font-family:"Archivo",Arial,sans-serif;color:var(--asfalto);background:#6b7
 </section>
 
 <!-- ====================================================== PÁGINA 4 · PROPUESTA -->
-<section class="page dark p4">
-  <img class="pattern" src="assets/img/patron-carriles.svg" alt="">
+<section class="page p4">
   <div class="top">
-    <span class="kicker" style="color:var(--aluminio)">04 — Propuesta comercial</span>
-    <img src="assets/logos/boxik-isotipo-negativo.svg" alt="" style="height:40px;margin:-8px -8px 0 0">
+    <span class="kicker" style="color:var(--humo)">04 — Propuesta comercial</span>
+    <img src="assets/logos/boxik-isotipo-color.svg" alt="" style="height:40px;margin:-8px -8px 0 0">
   </div>
 
   <h2 class="ttl display" style="top:92px;font-size:46px">Un sistema.<br><span class="or">Todo tu lavadero.</span></h2>
@@ -253,7 +242,7 @@ body{font-family:"Archivo",Arial,sans-serif;color:var(--asfalto);background:#6b7
   </div>
 
   <div class="incl">
-    <span class="kicker" style="color:var(--aluminio)">Incluye</span>
+    <span class="kicker" style="color:var(--humo)">Incluye</span>
     <ul>
       <li>Agenda y gestión de turnos</li>
       <li>Clientes y vehículos</li>
@@ -292,9 +281,9 @@ body{font-family:"Archivo",Arial,sans-serif;color:var(--asfalto);background:#6b7
 
   <div class="sign">
     <div class="l">
-      <img src="assets/logos/boxik-logo-horizontal-negativo.svg" alt="Boxik" style="height:46px;margin:-10px -8px -10px -8px">
+      <img src="assets/logos/boxik-logo-horizontal-color.svg" alt="Boxik" style="height:46px;margin:-10px -8px -10px -8px">
       <span class="sep"></span>
-      <img src="assets/logos/firma-tinta.png" alt="PRAGMA Studio" style="height:20px">
+      <img src="assets/logos/firma-crema.png" alt="PRAGMA Studio" style="height:20px">
     </div>
     <small>Boxik es un producto desarrollado por PRAGMA Studio.</small>
   </div>
@@ -332,7 +321,7 @@ const CONTACTO = {
     const qr = qrcode(0, "M"); qr.addData(waUrl); qr.make();
     const n = qr.getModuleCount(), q = 2, size = n + q * 2; let d = "";
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += "M" + (c + q) + " " + (r + q) + "h1v1h-1z";
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + size + " " + size + '" shape-rendering="crispEdges"><a href="' + waUrl + '"><rect width="' + size + '" height="' + size + '" fill="#F5F6F6"/><path d="' + d + '" fill="#101418"/></a></svg>';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + size + " " + size + '" shape-rendering="crispEdges"><a href="' + waUrl + '"><rect width="' + size + '" height="' + size + '" fill="#FFFFFF"/><path d="' + d + '" fill="#101418"/></a></svg>';
     $("c-qr-svg").innerHTML = svg;
   } else { $("c-qr").classList.add("hidden"); document.querySelector(".cta").style.gridTemplateColumns = "1fr"; }
   document.documentElement.setAttribute("data-listo", "1");
