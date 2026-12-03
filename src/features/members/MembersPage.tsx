@@ -177,7 +177,7 @@ export function MembersPage() {
       error?: string;
       invite_path?: string;
       existing_user?: boolean;
-    }>("invite-user", {
+    }>("boxik-invite-user", {
       body: {
         action: "workspace_invite",
         workspace_id: wsId,

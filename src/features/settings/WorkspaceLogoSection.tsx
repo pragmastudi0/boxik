@@ -9,7 +9,7 @@ import { getSupabaseClient } from "@/shared/lib/supabase";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 
-const BUCKET = "workspace-assets";
+const BUCKET = "boxik-workspace-assets";
 // Mismos límites que el bucket (migración 20261202000002)
 const MAX_BYTES = 2 * 1024 * 1024;
 const EXTENSIONS: Record<string, string> = {

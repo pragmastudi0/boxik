@@ -4,6 +4,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Esquemas propios y configuración de Vercel (2026-12-03)
+
+#### Cambiado
+- `public` pasa a `boxik` y `private` a `boxik_private` (`20261203000013`, ADR-0014). Bucket, trigger de Auth y Edge Function llevan prefijo `boxik`.
+
+#### Agregado
+- `supabase/shared-project/boxik_baseline.sql` y `scripts/build-shared-baseline.mjs`, para instalar en un proyecto compartido.
+- `vercel.json` con rutas y cabeceras. Sin probar en Vercel.
+
 ### Decisiones D-11 a D-16 (2026-12-03)
 
 #### Agregado

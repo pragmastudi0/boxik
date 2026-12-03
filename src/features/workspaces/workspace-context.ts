@@ -2,7 +2,7 @@ import { createContext } from "react";
 import type { Database } from "@/shared/types/database";
 
 export type UserWorkspaceSummary =
-  Database["public"]["Functions"]["get_my_workspaces"]["Returns"][number];
+  Database["boxik"]["Functions"]["get_my_workspaces"]["Returns"][number];
 
 export interface WorkspaceContextValue {
   workspaces: UserWorkspaceSummary[];

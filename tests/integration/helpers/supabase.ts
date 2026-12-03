@@ -71,9 +71,10 @@ export function getLocalSupabaseEnv(): LocalSupabaseEnv {
   return cachedEnv;
 }
 
-export function createAnonClient(): SupabaseClient<Database> {
+export function createAnonClient(): SupabaseClient<Database, "boxik"> {
   const { apiUrl, anonKey } = getLocalSupabaseEnv();
-  return createClient<Database>(apiUrl, anonKey, {
+  return createClient<Database, "boxik">(apiUrl, anonKey, {
+    db: { schema: "boxik" },
     auth: { autoRefreshToken: false, persistSession: false },
   });
 }
@@ -82,9 +83,13 @@ export function createAnonClient(): SupabaseClient<Database> {
  * SOLO para configuración/limpieza en entorno local de test o inspecciones fuera de la lógica probada.
  * Ninguna aserción de seguridad se considera válida usando este cliente.
  */
-export function createTestFixtureAdminClient(): SupabaseClient<Database> {
+export function createTestFixtureAdminClient(): SupabaseClient<
+  Database,
+  "boxik"
+> {
   const { apiUrl, serviceRoleKey } = getLocalSupabaseEnv();
-  return createClient<Database>(apiUrl, serviceRoleKey, {
+  return createClient<Database, "boxik">(apiUrl, serviceRoleKey, {
+    db: { schema: "boxik" },
     auth: { autoRefreshToken: false, persistSession: false },
   });
 }
@@ -93,7 +98,7 @@ export async function signInAs(
   email: string,
   password = LOCAL_PASSWORD,
 ): Promise<{
-  client: SupabaseClient<Database>;
+  client: SupabaseClient<Database, "boxik">;
   userId: string;
   accessToken: string;
 }> {

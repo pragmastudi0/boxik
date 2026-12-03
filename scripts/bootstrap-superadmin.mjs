@@ -30,6 +30,7 @@ if (!email || !password || password.length < 10) {
 }
 
 const admin = createClient(supabaseUrl, serviceRoleKey, {
+  db: { schema: "boxik" },
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
@@ -46,13 +47,14 @@ if (listErr) {
 let user = listData.users.find((u) => u.email?.toLowerCase() === email);
 
 if (!user) {
-  const { data: created, error: createErr } =
-    await admin.auth.admin.createUser({
+  const { data: created, error: createErr } = await admin.auth.admin.createUser(
+    {
       email,
       password,
       email_confirm: true,
       user_metadata: { full_name: fullName },
-    });
+    },
+  );
   if (createErr || !created.user) {
     console.error("Error creando usuario Auth:", createErr?.message);
     process.exit(1);

@@ -278,7 +278,7 @@ export function PlatformConsoleApp() {
       error?: string;
       workspace_name?: string;
       invite_path?: string | null;
-    }>("invite-user", {
+    }>("boxik-invite-user", {
       body: {
         action: "platform_create_workspace",
         organization_display_name: values.organizationDisplayName.trim(),
@@ -341,7 +341,7 @@ export function PlatformConsoleApp() {
     const res = await supabase.functions.invoke<{
       ok?: boolean;
       error?: string;
-    }>("invite-user", {
+    }>("boxik-invite-user", {
       body: {
         action: "platform_invite_owner",
         workspace_id: inviteOwnerTarget.workspace_id,

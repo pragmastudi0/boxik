@@ -8,7 +8,7 @@
 2. `anon` no tiene privilegios en tablas de negocio (`revoke all … from anon`).
 3. Las políticas se escriben **por operación** (`select`, `insert`, `update`, `delete`) y **por rol** (`to authenticated`), nunca `for all`.
 4. `insert` y `update` siempre llevan `WITH CHECK` equivalente a su `USING`.
-5. Las funciones auxiliares viven en el esquema `private` (no expuesto por PostgREST), son `STABLE`, `SECURITY DEFINER` y tienen `set search_path = ''` con nombres calificados.
+5. Las funciones auxiliares viven en el esquema `boxik_private` (no expuesto por PostgREST), son `STABLE`, `SECURITY DEFINER` y tienen `set search_path = ''` con nombres calificados.
 6. Las tablas sin `DELETE` de negocio simplemente **no tienen política de delete**.
 7. Las funciones `SECURITY DEFINER` revocan `EXECUTE` a `public`/`anon` y lo otorgan solo a `authenticated` cuando corresponde.
 
@@ -21,7 +21,7 @@ grant usage on schema private to authenticated;
 
 -- Workspaces donde el usuario actual tiene un permiso efectivo:
 -- membresía activa + workspace activo + permiso en el rol + módulo habilitado.
-create or replace function private.workspaces_with_permission(p_permission text)
+create or replace function boxik_private.workspaces_with_permission(p_permission text)
 returns setof uuid
 language sql
 stable
@@ -29,28 +29,28 @@ security definer
 set search_path = ''
 as $$
   select wm.workspace_id
-  from public.workspace_members wm
-  join public.workspaces w        on w.id = wm.workspace_id
-  join public.role_permissions rp on rp.role_id = wm.role_id
-  join public.permissions p       on p.code = rp.permission_code
+  from boxik.workspace_members wm
+  join boxik.workspaces w        on w.id = wm.workspace_id
+  join boxik.role_permissions rp on rp.role_id = wm.role_id
+  join boxik.permissions p       on p.code = rp.permission_code
   where wm.user_id = (select auth.uid())
     and wm.status = 'active'
     and w.status = 'active'
     and rp.permission_code = p_permission
-    and private.feature_enabled(w.id, p.module_code)
+    and boxik_private.feature_enabled(w.id, p.module_code)
 $$;
 
-create or replace function private.has_permission(p_workspace_id uuid, p_permission text)
+create or replace function boxik_private.has_permission(p_workspace_id uuid, p_permission text)
 returns boolean
 language sql
 stable
 security definer
 set search_path = ''
 as $$
-  select p_workspace_id in (select private.workspaces_with_permission(p_permission))
+  select p_workspace_id in (select boxik_private.workspaces_with_permission(p_permission))
 $$;
 
-create or replace function private.assert_permission(p_workspace_id uuid, p_permission text)
+create or replace function boxik_private.assert_permission(p_workspace_id uuid, p_permission text)
 returns void
 language plpgsql
 stable
@@ -58,13 +58,13 @@ security definer
 set search_path = ''
 as $$
 begin
-  if not private.has_permission(p_workspace_id, p_permission) then
+  if not boxik_private.has_permission(p_workspace_id, p_permission) then
     raise exception 'permission denied: %', p_permission using errcode = '42501';
   end if;
 end;
 $$;
 
-create or replace function private.is_platform_admin()
+create or replace function boxik_private.is_platform_admin()
 returns boolean
 language sql
 stable
@@ -72,7 +72,7 @@ security definer
 set search_path = ''
 as $$
   select exists (
-    select 1 from public.platform_admins pa
+    select 1 from boxik.platform_admins pa
     where pa.user_id = (select auth.uid()) and pa.revoked_at is null
   )
   -- D-07 (aprobada): MFA obligatorio para SUPERADMIN
@@ -80,48 +80,48 @@ as $$
 $$;
 ```
 
-**Rendimiento:** el patrón `workspace_id in (select private.workspaces_with_permission('…'))` se evalúa una vez por sentencia (subconsulta no correlacionada) en lugar de una vez por fila. Índices necesarios: `workspace_members (user_id, workspace_id) where status = 'active'`, `role_permissions (role_id, permission_code)` y `workspace_id` como primera columna en los índices de cada tabla de negocio.
+**Rendimiento:** el patrón `workspace_id in (select boxik_private.workspaces_with_permission('…'))` se evalúa una vez por sentencia (subconsulta no correlacionada) en lugar de una vez por fila. Índices necesarios: `workspace_members (user_id, workspace_id) where status = 'active'`, `role_permissions (role_id, permission_code)` y `workspace_id` como primera columna en los índices de cada tabla de negocio.
 
 ## 3. Templates de políticas
 
 ### 3.1 Tabla de negocio estándar (ej. `customers`)
 
 ```sql
-alter table public.customers enable row level security;
-alter table public.customers force row level security;
-revoke all on public.customers from anon;
+alter table boxik.customers enable row level security;
+alter table boxik.customers force row level security;
+revoke all on boxik.customers from anon;
 
-create policy customers_select on public.customers
+create policy customers_select on boxik.customers
   for select to authenticated
-  using (workspace_id in (select private.workspaces_with_permission('customers.read')));
+  using (workspace_id in (select boxik_private.workspaces_with_permission('customers.read')));
 
-create policy customers_insert on public.customers
+create policy customers_insert on boxik.customers
   for insert to authenticated
-  with check (workspace_id in (select private.workspaces_with_permission('customers.write')));
+  with check (workspace_id in (select boxik_private.workspaces_with_permission('customers.write')));
 
-create policy customers_update on public.customers
+create policy customers_update on boxik.customers
   for update to authenticated
-  using      (workspace_id in (select private.workspaces_with_permission('customers.write')))
-  with check (workspace_id in (select private.workspaces_with_permission('customers.write')));
+  using      (workspace_id in (select boxik_private.workspaces_with_permission('customers.write')))
+  with check (workspace_id in (select boxik_private.workspaces_with_permission('customers.write')));
 
 -- Sin política de DELETE: se archiva (archived_at) o se anonimiza por RPC.
 
--- Inmutabilidad del tenant (además del trigger private.prevent_workspace_change):
-revoke update (workspace_id, created_at, created_by) on public.customers from authenticated;
+-- Inmutabilidad del tenant (además del trigger boxik_private.prevent_workspace_change):
+revoke update (workspace_id, created_at, created_by) on boxik.customers from authenticated;
 ```
 
 ### 3.2 Tabla con alcance "asignado" (lectura de Operator)
 
 ```sql
-create policy appointments_select_assigned on public.appointments
+create policy appointments_select_assigned on boxik.appointments
   for select to authenticated
   using (
-    workspace_id in (select private.workspaces_with_permission('jobs.read_assigned'))
+    workspace_id in (select boxik_private.workspaces_with_permission('jobs.read_assigned'))
     and exists (
       select 1
-      from public.appointment_assignments aa
-      join public.employees e on e.id = aa.employee_id
-      join public.workspace_members wm on wm.id = e.member_id
+      from boxik.appointment_assignments aa
+      join boxik.employees e on e.id = aa.employee_id
+      join boxik.workspace_members wm on wm.id = e.member_id
       where aa.appointment_id = appointments.id
         and aa.unassigned_at is null
         and wm.user_id = (select auth.uid())
@@ -141,13 +141,13 @@ PostgreSQL combina con `OR` las políticas permisivas: quien tiene `agenda.read`
 
 ### 3.4 Tablas de solo inserción (auditoría)
 
-`audit_logs`: select para `audit.read` del workspace o para SUPERADMIN en eventos de plataforma; **ningún rol de API** puede actualizar ni borrar; `service_role` tampoco tiene `UPDATE`, `DELETE` ni `TRUNCATE`. Hay dos excepciones, y los triggers las admiten solo si coinciden una marca de transacción y el dueño de la tabla (`private.privileged_op`): `anonymize_customer` reescribe `before`, `after` y `metadata` y deja `redacted_at` (D-14); `private.run_audit_retention` borra operativos vencidos (D-16). Las inserciones las hacen triggers `SECURITY DEFINER`.
+`audit_logs`: select para `audit.read` del workspace o para SUPERADMIN en eventos de plataforma; **ningún rol de API** puede actualizar ni borrar; `service_role` tampoco tiene `UPDATE`, `DELETE` ni `TRUNCATE`. Hay dos excepciones, y los triggers las admiten solo si coinciden una marca de transacción y el dueño de la tabla (`boxik_private.privileged_op`): `anonymize_customer` reescribe `before`, `after` y `metadata` y deja `redacted_at` (D-14); `boxik_private.run_audit_retention` borra operativos vencidos (D-16). Las inserciones las hacen triggers `SECURITY DEFINER`.
 
 ### 3.5 Tablas de plataforma
 
 | Tabla | Select | Escritura |
 |---|---|---|
-| `organizations`, `organization_subscriptions`, `plans`, `plan_features`, `workspace_feature_overrides` | `private.is_platform_admin()` | RPC de plataforma (solo SUPERADMIN) |
+| `organizations`, `organization_subscriptions`, `plans`, `plan_features`, `workspace_feature_overrides` | `boxik_private.is_platform_admin()` | RPC de plataforma (solo SUPERADMIN) |
 | `features`, `permissions` | `authenticated` (catálogo público para la UI) | Solo migraciones |
 | `workspaces` | SUPERADMIN, o miembro activo (`workspace.read`) — los miembros de un workspace suspendido solo leen `id`, `name`, `status` mediante la RPC `get_workspace_status` | RPC (`create_organization_with_workspace`, `suspend_workspace`) y update de configuración con `workspace.settings.manage` restringido por columnas |
 | `platform_admins` | El propio usuario (para saber si es SUPERADMIN) y SUPERADMIN | Solo RPC `grant_platform_admin` / `revoke_platform_admin` |
@@ -159,24 +159,24 @@ PostgreSQL combina con `OR` las políticas permisivas: quien tiene `agenda.read`
 
 ## 4. Storage
 
-Bucket privado `workspace-assets`. Ruta obligatoria: `{workspace_id}/{categoria}/{archivo}` (ej. `…/logo/logo.png`).
+Bucket privado `boxik-workspace-assets`. Ruta obligatoria: `{workspace_id}/{categoria}/{archivo}` (ej. `…/logo/logo.png`).
 
 ```sql
 create policy workspace_assets_select on storage.objects
   for select to authenticated
   using (
-    bucket_id = 'workspace-assets'
+    bucket_id = 'boxik-workspace-assets'
     and (storage.foldername(name))[1] in (
-      select id::text from private.workspaces_with_permission('workspace.read') as t(id)
+      select id::text from boxik_private.workspaces_with_permission('workspace.read') as t(id)
     )
   );
 
 create policy workspace_assets_write on storage.objects
   for insert to authenticated
   with check (
-    bucket_id = 'workspace-assets'
+    bucket_id = 'boxik-workspace-assets'
     and (storage.foldername(name))[1] in (
-      select id::text from private.workspaces_with_permission('workspace.settings.manage') as t(id)
+      select id::text from boxik_private.workspaces_with_permission('workspace.settings.manage') as t(id)
     )
   );
 -- update/delete con la misma condición. Límite de tamaño y tipos MIME en la configuración del bucket.
@@ -189,23 +189,23 @@ Las imágenes se sirven con URLs firmadas de corta duración.
 Plantilla obligatoria de toda RPC que escribe:
 
 ```sql
-create or replace function public.void_payment(p_payment_id uuid, p_reason text)
-returns public.payments
+create or replace function boxik.void_payment(p_payment_id uuid, p_reason text)
+returns boxik.payments
 language plpgsql
 security definer
 set search_path = ''
 as $$
 declare
-  v_payment public.payments;
+  v_payment boxik.payments;
 begin
   -- 1. Cargar y bloquear la fila; el workspace sale de la fila, nunca de un parámetro.
-  select * into v_payment from public.payments where id = p_payment_id for update;
+  select * into v_payment from boxik.payments where id = p_payment_id for update;
   if not found then
     raise exception 'not found' using errcode = 'P0002';
   end if;
 
   -- 2. Autorizar sobre el workspace real de la fila.
-  perform private.assert_permission(v_payment.workspace_id, 'payments.void');
+  perform boxik_private.assert_permission(v_payment.workspace_id, 'payments.void');
 
   -- 3. Validar reglas de negocio.
   if v_payment.status <> 'confirmed' then
@@ -216,7 +216,7 @@ begin
   end if;
 
   -- 4. Efecto.
-  update public.payments
+  update boxik.payments
      set status = 'voided', void_reason = p_reason,
          voided_by = (select auth.uid()), voided_at = now()
    where id = p_payment_id
@@ -227,8 +227,8 @@ begin
 end;
 $$;
 
-revoke execute on function public.void_payment(uuid, text) from public, anon;
-grant execute on function public.void_payment(uuid, text) to authenticated;
+revoke execute on function boxik.void_payment(uuid, text) from public, anon;
+grant execute on function boxik.void_payment(uuid, text) to authenticated;
 ```
 
 Inventario de RPC expuestas a `authenticated`:

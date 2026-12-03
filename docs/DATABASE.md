@@ -79,7 +79,7 @@
 **Superposición:**
 
 ```sql
-alter table public.appointments
+alter table boxik.appointments
   add constraint appointments_no_box_overlap
   exclude using gist (
     workspace_id with =,
@@ -155,7 +155,7 @@ flowchart LR
 
 **Cobro ≤ saldo (D-12):** `register_payment` bloquea el turno, vuelve a comprobar la idempotencia y rechaza con `payment_exceeds_balance`. Tampoco se puede llegar a un sobrepago quitando servicios (`total_below_paid`) ni anulando una devolución.
 
-**Caja cerrada (D-13):** `private.require_open_cash_session` impide insertar en una sesión cerrada y `prevent_financial_mutation` impide anular sus registros. `register_correction` agrega el registro compensatorio:
+**Caja cerrada (D-13):** `boxik_private.require_open_cash_session` impide insertar en una sesión cerrada y `prevent_financial_mutation` impide anular sus registros. `register_correction` agrega el registro compensatorio:
 
 | Origen | Corrección |
 |---|---|
@@ -183,20 +183,20 @@ Registramos "se generó/abrió el enlace de WhatsApp", **no** "se envió": Boxik
 
 | Nombre | Tipo | Aplica a | Propósito |
 |---|---|---|---|
-| `private.set_updated_at()` | trigger BEFORE UPDATE | Tablas editables | Mantener `updated_at` |
-| `private.prevent_workspace_change()` | trigger BEFORE UPDATE | Todas las tablas con `workspace_id` | `workspace_id` inmutable |
-| `private.write_audit_log(...)` | función llamada desde las RPC (más triggers en `workspaces` y `workspace_settings`) | Operaciones sensibles | Escribir en `audit_logs` |
-| `private.lock_appointment_boxes()` | trigger BEFORE INSERT/UPDATE | `appointments` | Serializar reservas del mismo box |
-| `private.enforce_member_limit()` / `enforce_box_limit()` | trigger | `workspace_members`, `boxes` | Límites del plan |
-| `private.prevent_financial_mutation()` | trigger BEFORE UPDATE/DELETE | `payments`, `expenses`, `cash_movements`, `cash_sessions` cerradas | Solo permite la transición `confirmed → voided` con datos de anulación |
-| `private.record_service_price()` | trigger AFTER INSERT/UPDATE OF price_minor | `services` | Historial de precios |
-| `private.handle_new_user()` | trigger AFTER INSERT en `auth.users` | — | Crear `user_profiles` |
-| `private.workspaces_with_permission(text)` | función STABLE SECURITY DEFINER | Políticas RLS | Workspaces donde el usuario tiene el permiso, el workspace está activo y el módulo habilitado |
-| `private.has_permission(uuid, text)` | función STABLE SECURITY DEFINER | RPC | Verificación puntual |
-| `private.assert_permission(uuid, text)` | función | RPC | Lanza `42501` si no hay permiso |
-| `private.is_platform_admin()` | función STABLE SECURITY DEFINER | Políticas de plataforma | SUPERADMIN vigente con sesión `aal2` (D-07) |
-| `private.feature_enabled(uuid, text)` | función STABLE SECURITY DEFINER | Autorización | Resolución de entitlements |
-| `private.normalize_plate(text)` / `private.validate_plate(text, text)` | funciones IMMUTABLE | `vehicles` | Misma regla que en la SPA |
+| `boxik_private.set_updated_at()` | trigger BEFORE UPDATE | Tablas editables | Mantener `updated_at` |
+| `boxik_private.prevent_workspace_change()` | trigger BEFORE UPDATE | Todas las tablas con `workspace_id` | `workspace_id` inmutable |
+| `boxik_private.write_audit_log(...)` | función llamada desde las RPC (más triggers en `workspaces` y `workspace_settings`) | Operaciones sensibles | Escribir en `audit_logs` |
+| `boxik_private.lock_appointment_boxes()` | trigger BEFORE INSERT/UPDATE | `appointments` | Serializar reservas del mismo box |
+| `boxik_private.enforce_member_limit()` / `enforce_box_limit()` | trigger | `workspace_members`, `boxes` | Límites del plan |
+| `boxik_private.prevent_financial_mutation()` | trigger BEFORE UPDATE/DELETE | `payments`, `expenses`, `cash_movements`, `cash_sessions` cerradas | Solo permite la transición `confirmed → voided` con datos de anulación |
+| `boxik_private.record_service_price()` | trigger AFTER INSERT/UPDATE OF price_minor | `services` | Historial de precios |
+| `boxik_private.handle_new_user()` | trigger AFTER INSERT en `auth.users` | — | Crear `user_profiles` |
+| `boxik_private.workspaces_with_permission(text)` | función STABLE SECURITY DEFINER | Políticas RLS | Workspaces donde el usuario tiene el permiso, el workspace está activo y el módulo habilitado |
+| `boxik_private.has_permission(uuid, text)` | función STABLE SECURITY DEFINER | RPC | Verificación puntual |
+| `boxik_private.assert_permission(uuid, text)` | función | RPC | Lanza `42501` si no hay permiso |
+| `boxik_private.is_platform_admin()` | función STABLE SECURITY DEFINER | Políticas de plataforma | SUPERADMIN vigente con sesión `aal2` (D-07) |
+| `boxik_private.feature_enabled(uuid, text)` | función STABLE SECURITY DEFINER | Autorización | Resolución de entitlements |
+| `boxik_private.normalize_plate(text)` / `boxik_private.validate_plate(text, text)` | funciones IMMUTABLE | `vehicles` | Misma regla que en la SPA |
 
 Detalle de las RPC por módulo en [RLS_POLICIES.md](RLS_POLICIES.md#rpc).
 
@@ -224,10 +224,10 @@ Detalle de las RPC por módulo en [RLS_POLICIES.md](RLS_POLICIES.md#rpc).
 | Servicios | `is_active` | El precio histórico vive en `appointment_services` |
 | Membresías | `status = 'revoked'` | Auditoría de accesos |
 | Invitaciones | Vencen; se conservan como historial | |
-| `audit_logs` | La app no los borra. `private.run_audit_retention` elimina por lotes solo los operativos vencidos (D-16). **Desactivado** (`purge_enabled = false`) | Ver [DEPLOYMENT](DEPLOYMENT.md#5-limpieza-de-auditoría-d-16) |
+| `audit_logs` | La app no los borra. `boxik_private.run_audit_retention` elimina por lotes solo los operativos vencidos (D-16). **Desactivado** (`purge_enabled = false`) | Ver [DEPLOYMENT](DEPLOYMENT.md#5-limpieza-de-auditoría-d-16) |
 | Configuración (franjas horarias, categorías sin uso) | Borrado físico permitido | Sin valor histórico |
 
-Tablas de D-16 en el esquema `private`, sin acceso por API: `audit_action_policies` (categoría por acción; lo que no figura no se borra), `audit_legal_holds` (retención por incidente, por workspace o global) y `audit_retention_runs` (una fila por ejecución).
+Tablas de D-16 en el esquema `boxik_private`, sin acceso por API: `audit_action_policies` (categoría por acción; lo que no figura no se borra), `audit_legal_holds` (retención por incidente, por workspace o global) y `audit_retention_runs` (una fila por ejecución).
 
 ## 6. Estrategia de migraciones
 

@@ -7,7 +7,7 @@ select is(
     select count(*)::int
     from pg_class c
     join pg_namespace n on n.oid = c.relnamespace
-    where n.nspname = 'public'
+    where n.nspname = 'boxik'
       and c.relkind = 'r'
       and not (c.relrowsecurity and c.relforcerowsecurity)
   ),
@@ -21,7 +21,7 @@ select is(
     select count(*)::int
     from pg_proc p
     join pg_namespace n on n.oid = p.pronamespace
-    where n.nspname in ('public', 'private')
+    where n.nspname in ('boxik', 'boxik_private')
       and p.prosecdef = true
       and not ('search_path=""' = any(coalesce(p.proconfig, array[]::text[])))
   ),
@@ -32,7 +32,7 @@ select is(
 -- 3. FKs compuestas cross-tenant rechazadas incluso a nivel de esquema
 select throws_ok(
   $$
-    insert into public.vehicles (workspace_id, customer_id, plate_raw, plate_format, brand, model)
+    insert into boxik.vehicles (workspace_id, customer_id, plate_raw, plate_format, brand, model)
     values ('30000000-0000-4000-8000-000000000001', '53000000-0000-4000-8000-000000000011', 'AA 111 BB', 'mercosur_car', 'Ford', 'Ka')
   $$,
   '23503',
@@ -42,7 +42,7 @@ select throws_ok(
 
 select throws_ok(
   $$
-    insert into public.appointments (
+    insert into boxik.appointments (
       workspace_id, customer_id, vehicle_id, box_id, scheduled_start, scheduled_end, total_minor
     ) values (
       '30000000-0000-4000-8000-000000000001',
@@ -66,16 +66,16 @@ select set_config('request.jwt.claims', '{"sub":"40000000-0000-4000-8000-0000000
 select is(
   (
     select
-      (select count(*) from public.customers where workspace_id = '30000000-0000-4000-8000-000000000002')
-      + (select count(*) from public.vehicles where workspace_id = '30000000-0000-4000-8000-000000000002')
-      + (select count(*) from public.services where workspace_id = '30000000-0000-4000-8000-000000000002')
-      + (select count(*) from public.appointments where workspace_id = '30000000-0000-4000-8000-000000000002')
-      + (select count(*) from public.employees where workspace_id = '30000000-0000-4000-8000-000000000002')
-      + (select count(*) from public.cash_sessions where workspace_id = '30000000-0000-4000-8000-000000000002')
-      + (select count(*) from public.payments where workspace_id = '30000000-0000-4000-8000-000000000002')
-      + (select count(*) from public.expenses where workspace_id = '30000000-0000-4000-8000-000000000002')
-      + (select count(*) from public.customer_followups where workspace_id = '30000000-0000-4000-8000-000000000002')
-      + (select count(*) from public.message_templates where workspace_id = '30000000-0000-4000-8000-000000000002')
+      (select count(*) from boxik.customers where workspace_id = '30000000-0000-4000-8000-000000000002')
+      + (select count(*) from boxik.vehicles where workspace_id = '30000000-0000-4000-8000-000000000002')
+      + (select count(*) from boxik.services where workspace_id = '30000000-0000-4000-8000-000000000002')
+      + (select count(*) from boxik.appointments where workspace_id = '30000000-0000-4000-8000-000000000002')
+      + (select count(*) from boxik.employees where workspace_id = '30000000-0000-4000-8000-000000000002')
+      + (select count(*) from boxik.cash_sessions where workspace_id = '30000000-0000-4000-8000-000000000002')
+      + (select count(*) from boxik.payments where workspace_id = '30000000-0000-4000-8000-000000000002')
+      + (select count(*) from boxik.expenses where workspace_id = '30000000-0000-4000-8000-000000000002')
+      + (select count(*) from boxik.customer_followups where workspace_id = '30000000-0000-4000-8000-000000000002')
+      + (select count(*) from boxik.message_templates where workspace_id = '30000000-0000-4000-8000-000000000002')
   )::int,
   0,
   'owner.a ve 0 filas de Org B en todas las tablas Fases 3-7'
@@ -83,7 +83,7 @@ select is(
 
 -- 5. Solapamiento de box en Agenda rechazado por constraint GiST (23P01)
 select ok(
-  public.create_appointment(
+  boxik.create_appointment(
     '30000000-0000-4000-8000-000000000001',
     '53000000-0000-4000-8000-000000000001',
     '54000000-0000-4000-8000-000000000001',
@@ -96,7 +96,7 @@ select ok(
 
 select throws_ok(
   $$
-    select public.create_appointment(
+    select boxik.create_appointment(
       '30000000-0000-4000-8000-000000000001',
       '53000000-0000-4000-8000-000000000002',
       '54000000-0000-4000-8000-000000000002',
@@ -113,7 +113,7 @@ select throws_ok(
 -- 6. CRM: máximo 1 seguimiento abierto por cliente
 select throws_ok(
   $$
-    select public.open_followup(
+    select boxik.open_followup(
       '30000000-0000-4000-8000-000000000001',
       '53000000-0000-4000-8000-000000000003',
       'Segundo intento simultáneo'
@@ -126,14 +126,14 @@ select throws_ok(
 
 -- 7. Inmutabilidad financiera: DELETE y UPDATE directo bloqueados
 select throws_ok(
-  $$ delete from public.payments where id = '57100000-0000-4000-8000-000000000001' $$,
+  $$ delete from boxik.payments where id = '57100000-0000-4000-8000-000000000001' $$,
   '42501',
   null,
   'DELETE directo en payments bloqueado'
 );
 
 select throws_ok(
-  $$ update public.payments set amount_minor = 1 where id = '57100000-0000-4000-8000-000000000001' $$,
+  $$ update boxik.payments set amount_minor = 1 where id = '57100000-0000-4000-8000-000000000001' $$,
   '42501',
   null,
   'UPDATE directo de monto en payments bloqueado'
@@ -142,13 +142,13 @@ select throws_ok(
 -- 8. Ley 25.326: Anonimizar cliente borra PII y preserva pagos históricos
 select is(
   (select anonymized_at is not null and phone_e164 is null and full_name = 'Cliente anonimizado'
-   from public.anonymize_customer('53000000-0000-4000-8000-000000000001')),
+   from boxik.anonymize_customer('53000000-0000-4000-8000-000000000001')),
   true,
   'anonymize_customer limpia PII de Juan Pérez'
 );
 
 select is(
-  (select count(*)::int from public.payments where customer_id = '53000000-0000-4000-8000-000000000001'),
+  (select count(*)::int from boxik.payments where customer_id = '53000000-0000-4000-8000-000000000001'),
   1,
   'anonymize_customer preserva registros de pago asociados'
 );
@@ -159,24 +159,24 @@ select set_config('request.jwt.claims', '{"sub":"40000000-0000-4000-8000-0000000
 select is(
   (
     select
-      (select count(*) from public.customers)
-      + (select count(*) from public.vehicles)
-      + (select count(*) from public.payments)
-      + (select count(*) from public.expenses)
+      (select count(*) from boxik.customers)
+      + (select count(*) from boxik.vehicles)
+      + (select count(*) from boxik.payments)
+      + (select count(*) from boxik.expenses)
   )::int,
   0,
   'oper.a obtiene 0 filas al consultar customers/vehicles/payments/expenses directamente (D-08)'
 );
 
 select is(
-  (select count(*)::int from public.get_my_assigned_jobs('30000000-0000-4000-8000-000000000001', false) where vehicle_plate = 'AD123XY'),
+  (select count(*)::int from boxik.get_my_assigned_jobs('30000000-0000-4000-8000-000000000001', false) where vehicle_plate = 'AD123XY'),
   1,
   'oper.a ve su trabajo asignado en get_my_assigned_jobs'
 );
 
 -- oper.a sí puede avanzar su trabajo asignado (v_appt_a2 in_progress -> ready)
 select is(
-  public.transition_appointment('56000000-0000-4000-8000-000000000002', 'ready', null),
+  boxik.transition_appointment('56000000-0000-4000-8000-000000000002', 'ready', null),
   'ready',
   'oper.a puede marcar LISTO su trabajo asignado'
 );
@@ -185,13 +185,13 @@ select is(
 select set_config('request.jwt.claims', '{"sub":"40000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal1"}', true);
 
 select ok(
-  (public.dashboard_summary('30000000-0000-4000-8000-000000000001', 'day', current_date) ->> 'finance') is null
-  and (public.dashboard_summary('30000000-0000-4000-8000-000000000001', 'day', current_date) ->> 'has_finance_access')::boolean = false,
+  (boxik.dashboard_summary('30000000-0000-4000-8000-000000000001', 'day', current_date) ->> 'finance') is null
+  and (boxik.dashboard_summary('30000000-0000-4000-8000-000000000001', 'day', current_date) ->> 'has_finance_access')::boolean = false,
   'recep.a no recibe bloque financiero en dashboard_summary'
 );
 
 select throws_ok(
-  $$ select * from public.revenue_series('30000000-0000-4000-8000-000000000001', 'day', current_date) $$,
+  $$ select * from boxik.revenue_series('30000000-0000-4000-8000-000000000001', 'day', current_date) $$,
   '42501',
   null,
   'recep.a rechazado en revenue_series por falta de dashboard.finance'
@@ -200,7 +200,7 @@ select throws_ok(
 select set_config('request.jwt.claims', '{"sub":"40000000-0000-4000-8000-000000000005","role":"authenticated","aal":"aal1"}', true);
 
 select ok(
-  (public.dashboard_summary('30000000-0000-4000-8000-000000000001', 'day', current_date) -> 'finance') is not null,
+  (boxik.dashboard_summary('30000000-0000-4000-8000-000000000001', 'day', current_date) -> 'finance') is not null,
   'fin.a recibe bloque financiero en dashboard_summary'
 );
 
@@ -208,7 +208,7 @@ select ok(
 select set_config('request.jwt.claims', '{"sub":"40000000-0000-4000-8000-000000000011","role":"authenticated","aal":"aal1"}', true);
 
 select is(
-  public.export_suspended_workspace_data('30000000-0000-4000-8000-000000000003') ->> 'export_scope',
+  boxik.export_suspended_workspace_data('30000000-0000-4000-8000-000000000003') ->> 'export_scope',
   'full_workspace_data',
   'owner.suspended exporta estructura completa sin reactivar workspace (D-06)'
 );
@@ -217,7 +217,7 @@ select is(
 select set_config('request.jwt.claims', '{"sub":"40000000-0000-4000-8000-000000000000","role":"authenticated","aal":"aal2"}', true);
 
 select ok(
-  (select total_appointments_30d >= 3 from public.platform_operational_summary()),
+  (select total_appointments_30d >= 3 from boxik.platform_operational_summary()),
   'superadmin AAL2 obtiene resumen agregado operativo sin PII (D-09)'
 );
 

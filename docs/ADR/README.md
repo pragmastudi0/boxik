@@ -15,3 +15,4 @@
 | [ADR-0011](0011-appointment-overlap-exclusion.md) | Prevención de superposiciones con `EXCLUDE USING gist` | Aceptado | 2026-12-02 |
 | [ADR-0012](0012-business-logic-placement.md) | Ubicación de lógica de negocio: RPC PostgreSQL vs PostgREST vs Edge | Aceptado | 2026-12-02 |
 | [ADR-0013](0013-prototype-handling.md) | Manejo del prototipo Next.js previo al iniciar la Fase 1 | Aceptado (D-01) | 2026-12-02 |
+| [ADR-0014](0014-dedicated-schemas-shared-project.md) | Esquemas propios y proyecto Supabase compartido | Aceptado | 2026-12-03 |

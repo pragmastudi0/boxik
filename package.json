@@ -16,7 +16,7 @@
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "playwright test",
     "bootstrap:superadmin": "node scripts/bootstrap-superadmin.mjs",
-    "db:types": "supabase gen types typescript --local > src/shared/types/database.ts && npx prettier --write src/shared/types/database.ts"
+    "db:types": "supabase gen types typescript --local --schema boxik | sed 's/keyof Database, \"public\"/keyof Database, \"boxik\"/' > src/shared/types/database.ts && npx prettier --write src/shared/types/database.ts"
   },
   "dependencies": {
     "@date-fns/tz": "1.5.0",

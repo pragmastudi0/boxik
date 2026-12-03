@@ -122,9 +122,9 @@ Todas se aplican **en RPC del lado servidor**; no existen políticas que permita
 
 | Capa | Mecanismo |
 |---|---|
-| Lectura de tablas | Políticas RLS con `private.workspaces_with_permission('x.read')` |
+| Lectura de tablas | Políticas RLS con `boxik_private.workspaces_with_permission('x.read')` |
 | Escritura simple | Políticas `WITH CHECK` con el permiso de escritura + privilegios de columna |
-| Operaciones compuestas | RPC `SECURITY DEFINER` que llaman a `private.assert_permission(ws, 'x')` antes de cualquier efecto |
+| Operaciones compuestas | RPC `SECURITY DEFINER` que llaman a `boxik_private.assert_permission(ws, 'x')` antes de cualquier efecto |
 | Alcance `assigned` | Políticas adicionales que cruzan con `appointment_assignments` del empleado vinculado al miembro |
 | Entitlements | La misma función de autorización descarta permisos de módulos no habilitados |
 | Interfaz | `usePermission('x')` para ocultar o deshabilitar acciones — **solo experiencia** |

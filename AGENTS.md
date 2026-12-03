@@ -20,7 +20,7 @@ La base decide y la interfaz muestra ([ARCHITECTURE](docs/ARCHITECTURE.md), [ADR
 | `src/platform/` | Entrada `platform.html` (SUPERADMIN, sin Service Worker) |
 | `src/features/<modulo>/` | Páginas, secciones, esquemas y pruebas del módulo |
 | `src/shared/` | `ui/`, `components/`, `lib/`, `hooks/`, `types/database.ts` (generado) |
-| `supabase/` | Migraciones, Edge Function `invite-user`, seed local y pgTAP |
+| `supabase/` | Migraciones, Edge Function `boxik-invite-user`, seed local y pgTAP |
 | `tests/` | `integration/` y `e2e/` |
 | `brand/` | Identidad visual |
 
@@ -43,13 +43,14 @@ La base decide y la interfaz muestra ([ARCHITECTURE](docs/ARCHITECTURE.md), [ADR
 Detalle: [MULTI_TENANCY](docs/MULTI_TENANCY.md), [RBAC](docs/RBAC.md), [RLS_POLICIES](docs/RLS_POLICIES.md), [SECURITY](docs/SECURITY.md).
 
 - Toda tabla de negocio lleva `workspace_id`, RLS habilitado **y forzado**, FK compuestas `(workspace_id, x_id)` y el trigger de inmutabilidad.
-- RPC que escribe: `security definer`, `set search_path = ''`, workspace tomado de la fila bloqueada, `private.assert_permission(...)` antes de cualquier efecto, validación de cada id recibido, auditoría y `revoke execute` a `public, anon`.
+- RPC que escribe: `security definer`, `set search_path = ''`, workspace tomado de la fila bloqueada, `boxik_private.assert_permission(...)` antes de cualquier efecto, validación de cada id recibido, auditoría y `revoke execute` a `public, anon`.
 - `usePermission` es solo experiencia. Módulos y límites del plan se aplican en la base.
 - El Operador no accede a datos de contacto del cliente (D-08). SUPERADMIN exige MFA `aal2` y solo ve agregados (D-07, D-09).
 - Nunca `service_role` ni secretos en `src/` ni en variables `VITE_*`. Nada de negocio en `localStorage`. Sin scripts externos: la CSP del build los bloquea.
 
 ## Migraciones
 
+- Esquemas: `boxik` (API) y `boxik_private` (interno). **Nunca crees objetos en `public`** ni cambies sus permisos: la base de producción es compartida ([ADR-0014](docs/ADR/0014-dedicated-schemas-shared-project.md)).
 - Solo hacia adelante: **nunca edites una migración aplicada**. Creá otra con `supabase migration new`.
 - Aplicá con `supabase migration up --local` y regenerá tipos con `npm run db:types`.
 - Datos de referencia en migraciones; datos de prueba en `seed.sql`, que nunca se usa fuera de local.

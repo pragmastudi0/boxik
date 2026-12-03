@@ -10,6 +10,9 @@ Fecha: 2026-12-03. Es el único informe de estado vigente. Los de `phases/` son 
 - Los cambios están en la rama `feat/cierre-v1-decisiones-d11-d16`, a integrar por PR sobre `main` (`cf88974`).
 - Las migraciones `20261203000006` a `20261203000012` se aplicaron a la base local de forma incremental, sin reset y sin cambios en la cantidad de registros ni en los importes.
 
+- **Rama `feat/boxik-schema`, a integrar por PR:** esquemas propios (ADR-0014) y `vercel.json`. En un descartable: pgTAP 213/213 por migraciones y sobre la instalación compartida, integración 19/19 y E2E 23/23. La base local de trabajo **todavía no tiene** la migración `20261203000013`.
+- **Producción:** nada instalado ni desplegado.
+
 ## 2. Inventario de módulos
 
 | Módulo | Ruta | Estado |
