@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import {
@@ -18,14 +19,321 @@ import { mapDatabaseErrorMessage } from "@/shared/lib/errors";
 import { normalizePhoneToE164 } from "@/shared/lib/phone";
 import { workspaceQueryKey } from "@/shared/lib/query-client";
 import { getSupabaseClient } from "@/shared/lib/supabase";
+import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { FormField } from "@/shared/ui/form";
 import { Input } from "@/shared/ui/input";
 
+const WEEKDAY_NAMES = [
+  "Domingo",
+  "Lunes",
+  "Martes",
+  "Miércoles",
+  "Jueves",
+  "Viernes",
+  "Sábado",
+];
+
+function AvailabilitySettingsSection({ wsId }: { wsId: string }) {
+  const isOnline = useOnlineStatus();
+  const queryClient = useQueryClient();
+  const supabase = getSupabaseClient();
+  const [newBoxName, setNewBoxName] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const availQuery = useQuery({
+    queryKey: workspaceQueryKey(wsId, "availability-settings"),
+    enabled: Boolean(supabase && wsId),
+    queryFn: async () => {
+      if (!supabase) return { boxes: [], hours: [], defaultLocationId: null };
+      const [{ data: locs }, { data: boxes }, { data: hours }] =
+        await Promise.all([
+          supabase
+            .from("locations")
+            .select("id, is_default")
+            .eq("workspace_id", wsId)
+            .eq("is_default", true)
+            .limit(1),
+          supabase
+            .from("boxes")
+            .select("id, name, sort_order, is_active")
+            .eq("workspace_id", wsId)
+            .order("sort_order", { ascending: true })
+            .order("name", { ascending: true }),
+          supabase
+            .from("business_hours")
+            .select("id, weekday, opens_at, closes_at, is_closed")
+            .eq("workspace_id", wsId)
+            .order("weekday", { ascending: true }),
+        ]);
+      return {
+        defaultLocationId: locs?.[0]?.id ?? null,
+        boxes: boxes ?? [],
+        hours: hours ?? [],
+      };
+    },
+  });
+
+  const handleCreateBox = async () => {
+    const locId = availQuery.data?.defaultLocationId;
+    if (!supabase || !locId || newBoxName.trim().length < 1) return;
+    setBusy(true);
+    try {
+      const { error } = await supabase.from("boxes").insert({
+        workspace_id: wsId,
+        location_id: locId,
+        name: newBoxName.trim(),
+        sort_order: (availQuery.data?.boxes.length ?? 0) + 1,
+      });
+      if (error) {
+        toast.error(mapDatabaseErrorMessage(error));
+        return;
+      }
+      setNewBoxName("");
+      await queryClient.invalidateQueries({
+        queryKey: workspaceQueryKey(wsId, "availability-settings"),
+      });
+      toast.success("Box agregado.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleToggleBox = async (id: string, nextActive: boolean) => {
+    if (!supabase) return;
+    const { error } = await supabase
+      .from("boxes")
+      .update({ is_active: nextActive })
+      .eq("id", id)
+      .eq("workspace_id", wsId);
+    if (error) {
+      toast.error(mapDatabaseErrorMessage(error));
+      return;
+    }
+    await queryClient.invalidateQueries({
+      queryKey: workspaceQueryKey(wsId, "availability-settings"),
+    });
+  };
+
+  const handleToggleDayClosed = async (
+    weekday: number,
+    isClosed: boolean,
+    existingId?: string,
+  ) => {
+    if (!supabase) return;
+    const { error } = existingId
+      ? await supabase
+          .from("business_hours")
+          .update({ is_closed: isClosed })
+          .eq("id", existingId)
+          .eq("workspace_id", wsId)
+      : await supabase.from("business_hours").insert({
+          workspace_id: wsId,
+          weekday,
+          opens_at: "08:30:00",
+          closes_at: "19:30:00",
+          is_closed: isClosed,
+        });
+    if (error) {
+      toast.error(mapDatabaseErrorMessage(error));
+      return;
+    }
+    await queryClient.invalidateQueries({
+      queryKey: workspaceQueryKey(wsId, "availability-settings"),
+    });
+  };
+
+  if (availQuery.isLoading) return <LoadingSkeleton rows={3} />;
+
+  const hoursMap = new Map(
+    (availQuery.data?.hours ?? []).map((h) => [h.weekday, h]),
+  );
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <Card className="p-5 space-y-4">
+        <h2 className="text-[16px] font-semibold">Boxes de trabajo</h2>
+        <div className="flex gap-2">
+          <Input
+            placeholder="Ej. Box 3 · Pulido"
+            value={newBoxName}
+            onChange={(e) => {
+              setNewBoxName(e.target.value);
+            }}
+          />
+          <Button
+            type="button"
+            disabled={!isOnline || busy || !newBoxName.trim()}
+            onClick={() => {
+              void handleCreateBox();
+            }}
+          >
+            Agregar
+          </Button>
+        </div>
+        <div className="space-y-2">
+          {(availQuery.data?.boxes ?? []).map((b) => (
+            <div
+              key={b.id}
+              className="flex items-center justify-between rounded-[8px] border border-[var(--borde)] px-3 py-2 text-[14px]"
+            >
+              <span className="font-medium">{b.name}</span>
+              <div className="flex items-center gap-2">
+                <Badge variant={b.is_active ? "success" : "neutral"}>
+                  {b.is_active ? "Activo" : "Inactivo"}
+                </Badge>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="tertiary"
+                  disabled={!isOnline}
+                  onClick={() => {
+                    void handleToggleBox(b.id, !b.is_active);
+                  }}
+                >
+                  {b.is_active ? "Desactivar" : "Activar"}
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      <Card className="p-5 space-y-3">
+        <h2 className="text-[16px] font-semibold">Horarios semanales</h2>
+        <div className="space-y-2">
+          {WEEKDAY_NAMES.map((label, wd) => {
+            const h = hoursMap.get(wd);
+            const closed = h ? h.is_closed : wd === 0;
+            return (
+              <div
+                key={label}
+                className="flex items-center justify-between rounded-[8px] border border-[var(--borde)] px-3 py-2 text-[13px]"
+              >
+                <div>
+                  <span className="font-medium">{label}</span>
+                  <span className="ml-2 text-[var(--texto-3)]">
+                    {closed
+                      ? "Cerrado"
+                      : `${(h?.opens_at ?? "08:30:00").slice(0, 5)} – ${(h?.closes_at ?? "19:30:00").slice(0, 5)}`}
+                  </span>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="tertiary"
+                  disabled={!isOnline}
+                  onClick={() => {
+                    void handleToggleDayClosed(wd, !closed, h?.id);
+                  }}
+                >
+                  {closed ? "Abrir" : "Cerrar"}
+                </Button>
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function WhatsAppTemplatesSection({ wsId }: { wsId: string }) {
+  const isOnline = useOnlineStatus();
+  const queryClient = useQueryClient();
+  const supabase = getSupabaseClient();
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+
+  const tplQuery = useQuery({
+    queryKey: workspaceQueryKey(wsId, "whatsapp-templates"),
+    enabled: Boolean(supabase && wsId),
+    queryFn: async () => {
+      if (!supabase) return [];
+      const { data, error } = await supabase
+        .from("message_templates")
+        .select("id, template_key, title, body, is_active")
+        .eq("workspace_id", wsId)
+        .order("title", { ascending: true });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const handleSaveTemplate = async (id: string, fallbackBody: string) => {
+    const body = (drafts[id] ?? fallbackBody).trim();
+    if (!supabase || body.length < 5) return;
+    const { error } = await supabase
+      .from("message_templates")
+      .update({ body })
+      .eq("id", id)
+      .eq("workspace_id", wsId);
+    if (error) {
+      toast.error(mapDatabaseErrorMessage(error));
+      return;
+    }
+    toast.success("Plantilla guardada.");
+    await queryClient.invalidateQueries({
+      queryKey: workspaceQueryKey(wsId, "whatsapp-templates"),
+    });
+  };
+
+  if (tplQuery.isLoading) return <LoadingSkeleton rows={3} />;
+
+  return (
+    <Card className="p-5 space-y-4">
+      <div>
+        <h2 className="text-[16px] font-semibold">Plantillas de WhatsApp</h2>
+        <p className="text-[13px] text-[var(--texto-3)]">
+          Variables disponibles:{" "}
+          <code>{`{customer_name}, {vehicle_plate}, {vehicle_model}, {appointment_time}, {workspace_name}`}</code>
+        </p>
+      </div>
+      <div className="space-y-3">
+        {(tplQuery.data ?? []).map((t) => (
+          <div
+            key={t.id}
+            className="rounded-[8px] border border-[var(--borde)] p-3 space-y-2"
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-medium text-[14px]">{t.title}</span>
+              <span className="font-mono-data text-[12px] text-[var(--texto-3)]">
+                {t.template_key}
+              </span>
+            </div>
+            <textarea
+              rows={2}
+              value={drafts[t.id] ?? t.body}
+              onChange={(e) => {
+                setDrafts((prev) => ({ ...prev, [t.id]: e.target.value }));
+              }}
+              className="w-full rounded-[8px] border border-[var(--borde-campo)] bg-[var(--superficie)] p-2.5 text-[13px]"
+            />
+            <div className="flex justify-end">
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                disabled={!isOnline}
+                onClick={() => {
+                  void handleSaveTemplate(t.id, t.body);
+                }}
+              >
+                Guardar plantilla
+              </Button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
 export function WorkspaceSettingsPage() {
   const { activeWorkspace, refreshWorkspaces } = useWorkspace();
   const canManage = usePermission("workspace.settings.manage");
+  const canManageAvailability = usePermission("availability.manage");
+  const canManageTemplates = usePermission("whatsapp.templates.manage");
   const isOnline = useOnlineStatus();
   const queryClient = useQueryClient();
   const supabase = getSupabaseClient();
@@ -311,6 +619,12 @@ export function WorkspaceSettingsPage() {
           </Button>
         </form>
       </Card>
+
+      {canManageAvailability && wsId && (
+        <AvailabilitySettingsSection wsId={wsId} />
+      )}
+
+      {canManageTemplates && wsId && <WhatsAppTemplatesSection wsId={wsId} />}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import {
   BrowserRouter,
@@ -20,12 +20,8 @@ import { LoginPage } from "@/features/auth/LoginPage";
 import { ProfilePage } from "@/features/auth/ProfilePage";
 import { ResetPasswordPage } from "@/features/auth/ResetPasswordPage";
 import { useAuth } from "@/features/auth/useAuth";
-import { MembersPage } from "@/features/members/MembersPage";
-import { AuditLogsPage } from "@/features/settings/AuditLogsPage";
-import { WorkspaceSettingsPage } from "@/features/settings/WorkspaceSettingsPage";
 import { NoWorkspacePage } from "@/features/workspaces/NoWorkspacePage";
 import { SuspendedWorkspacePage } from "@/features/workspaces/SuspendedWorkspacePage";
-import { WorkspaceOverviewPage } from "@/features/workspaces/WorkspaceOverviewPage";
 import { WorkspaceSelectorPage } from "@/features/workspaces/WorkspaceSelectorPage";
 import { useWorkspace } from "@/features/workspaces/useWorkspace";
 import { AppShell, type ShellNavGroup } from "@/shared/components/AppShell";
@@ -42,6 +38,82 @@ import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { FormField } from "@/shared/ui/form";
 import { Input } from "@/shared/ui/input";
+
+// Code-splitting por módulo de negocio (mantiene bundle inicial PWA liviano)
+const DashboardPage = lazy(() =>
+  import("@/features/dashboard/DashboardPage").then((m) => ({
+    default: m.DashboardPage,
+  })),
+);
+const AgendaPage = lazy(() =>
+  import("@/features/agenda/AgendaPage").then((m) => ({
+    default: m.AgendaPage,
+  })),
+);
+const MyJobsPage = lazy(() =>
+  import("@/features/jobs/MyJobsPage").then((m) => ({
+    default: m.MyJobsPage,
+  })),
+);
+const CustomersPage = lazy(() =>
+  import("@/features/customers/CustomersPage").then((m) => ({
+    default: m.CustomersPage,
+  })),
+);
+const VehiclesPage = lazy(() =>
+  import("@/features/vehicles/VehiclesPage").then((m) => ({
+    default: m.VehiclesPage,
+  })),
+);
+const ServicesPage = lazy(() =>
+  import("@/features/services/ServicesPage").then((m) => ({
+    default: m.ServicesPage,
+  })),
+);
+const FinancePage = lazy(() =>
+  import("@/features/finance/FinancePage").then((m) => ({
+    default: m.FinancePage,
+  })),
+);
+const CrmPage = lazy(() =>
+  import("@/features/crm/CrmPage").then((m) => ({
+    default: m.CrmPage,
+  })),
+);
+const EmployeesPage = lazy(() =>
+  import("@/features/employees/EmployeesPage").then((m) => ({
+    default: m.EmployeesPage,
+  })),
+);
+const MembersPage = lazy(() =>
+  import("@/features/members/MembersPage").then((m) => ({
+    default: m.MembersPage,
+  })),
+);
+const WorkspaceSettingsPage = lazy(() =>
+  import("@/features/settings/WorkspaceSettingsPage").then((m) => ({
+    default: m.WorkspaceSettingsPage,
+  })),
+);
+const AuditLogsPage = lazy(() =>
+  import("@/features/settings/AuditLogsPage").then((m) => ({
+    default: m.AuditLogsPage,
+  })),
+);
+
+function RouteSuspense({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense
+      fallback={
+        <div className="py-4">
+          <LoadingSkeleton rows={6} />
+        </div>
+      }
+    >
+      {children}
+    </Suspense>
+  );
+}
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -86,7 +158,6 @@ function WorkspaceRouteShell() {
   const { slug = "" } = useParams();
   const navigate = useNavigate();
   const { signOut } = useAuth();
-  const { theme, toggleTheme } = useAppTheme();
   const {
     workspaces,
     workspacesLoading,
@@ -94,6 +165,7 @@ function WorkspaceRouteShell() {
     setActiveSlug,
     hasPermission,
   } = useWorkspace();
+  const { theme, toggleTheme } = useAppTheme();
 
   useEffect(() => {
     setActiveSlug(slug || null);
@@ -122,12 +194,90 @@ function WorkspaceRouteShell() {
   }
 
   const basePath = `/w/${matched.slug}`;
-  const navItems: ShellNavGroup["items"] = [
-    { to: basePath, label: "Inicio", shortLabel: "Inicio", icon: "turno" },
-  ];
+  const operationItems: ShellNavGroup["items"] = [];
+  const managementItems: ShellNavGroup["items"] = [];
+  const adminItems: ShellNavGroup["items"] = [];
+
+  if (hasPermission("dashboard.read")) {
+    operationItems.push({
+      to: basePath,
+      label: "Panel",
+      shortLabel: "Panel",
+      icon: "turno",
+    });
+  }
+  if (hasPermission("agenda.read")) {
+    operationItems.push({
+      to: `${basePath}/agenda`,
+      label: "Agenda",
+      shortLabel: "Agenda",
+      icon: "agenda",
+    });
+  }
+  if (hasPermission("jobs.read_assigned")) {
+    operationItems.push({
+      to: `${basePath}/trabajos`,
+      label: "Mis trabajos",
+      shortLabel: "Trabajos",
+      icon: "trabajos",
+    });
+  }
+  if (hasPermission("customers.read")) {
+    operationItems.push({
+      to: `${basePath}/clientes`,
+      label: "Clientes",
+      shortLabel: "Clientes",
+      icon: "cliente",
+    });
+  }
+  if (hasPermission("vehicles.read")) {
+    operationItems.push({
+      to: `${basePath}/vehiculos`,
+      label: "Vehículos",
+      shortLabel: "Autos",
+      icon: "vehiculo",
+    });
+  }
+
+  if (hasPermission("services.read")) {
+    managementItems.push({
+      to: `${basePath}/servicios`,
+      label: "Servicios",
+      shortLabel: "Servicios",
+      icon: "servicios",
+    });
+  }
+  if (
+    hasPermission("cash.read") ||
+    hasPermission("payments.create") ||
+    hasPermission("finance.reports")
+  ) {
+    managementItems.push({
+      to: `${basePath}/caja`,
+      label: "Caja y finanzas",
+      shortLabel: "Caja",
+      icon: "caja",
+    });
+  }
+  if (hasPermission("crm.read")) {
+    managementItems.push({
+      to: `${basePath}/crm`,
+      label: "CRM y WhatsApp",
+      shortLabel: "CRM",
+      icon: "fidelizacion",
+    });
+  }
+  if (hasPermission("employees.read")) {
+    managementItems.push({
+      to: `${basePath}/personal`,
+      label: "Personal",
+      shortLabel: "Personal",
+      icon: "equipo",
+    });
+  }
 
   if (hasPermission("members.read")) {
-    navItems.push({
+    adminItems.push({
       to: `${basePath}/equipo`,
       label: "Equipo y roles",
       shortLabel: "Equipo",
@@ -135,7 +285,7 @@ function WorkspaceRouteShell() {
     });
   }
   if (hasPermission("workspace.settings.manage")) {
-    navItems.push({
+    adminItems.push({
       to: `${basePath}/configuracion`,
       label: "Configuración",
       shortLabel: "Ajustes",
@@ -143,37 +293,56 @@ function WorkspaceRouteShell() {
     });
   }
   if (hasPermission("audit.read")) {
-    navItems.push({
+    adminItems.push({
       to: `${basePath}/auditoria`,
       label: "Auditoría",
       shortLabel: "Auditoría",
       icon: "reportes",
     });
   }
-
-  navItems.push({
+  adminItems.push({
     to: `${basePath}/pwa`,
     label: "PWA y red",
     shortLabel: "PWA",
     icon: "box",
   });
 
-  const navGroups: ShellNavGroup[] = [
-    { title: matched.role_name.toUpperCase(), items: navItems },
-  ];
+  const navGroups: ShellNavGroup[] = [];
+  if (operationItems.length > 0) {
+    navGroups.push({ title: "OPERACIÓN", items: operationItems });
+  }
+  if (managementItems.length > 0) {
+    navGroups.push({ title: "GESTIÓN", items: managementItems });
+  }
+  navGroups.push({
+    title: matched.role_name.toUpperCase(),
+    items: adminItems,
+  });
 
   return (
     <AppShell
       workspaceTitle={activeWorkspace?.name ?? matched.name}
       workspaceSubtitle={matched.role_name}
       workspaceInitials={getInitials(matched.name)}
-      homePath={basePath}
+      homePath={
+        hasPermission("dashboard.read")
+          ? basePath
+          : hasPermission("jobs.read_assigned")
+            ? `${basePath}/trabajos`
+            : basePath
+      }
       navGroups={navGroups}
       theme={theme}
       onToggleTheme={toggleTheme}
-      primaryActionLabel="Perfil y sesión"
+      primaryActionLabel={
+        hasPermission("appointments.create") ? "Ir a agenda" : "Mi perfil"
+      }
       onPrimaryAction={() => {
-        void navigate("/perfil");
+        void navigate(
+          hasPermission("appointments.create")
+            ? `${basePath}/agenda`
+            : "/perfil",
+        );
       }}
       onSwitchWorkspace={
         workspaces.length > 1
@@ -500,10 +669,102 @@ export function AppRouter() {
           <Route path="/perfil" element={<ProfilePage />} />
 
           <Route path="/w/:slug" element={<WorkspaceRouteShell />}>
-            <Route index element={<WorkspaceOverviewPage />} />
-            <Route path="equipo" element={<MembersPage />} />
-            <Route path="configuracion" element={<WorkspaceSettingsPage />} />
-            <Route path="auditoria" element={<AuditLogsPage />} />
+            <Route
+              index
+              element={
+                <RouteSuspense>
+                  <DashboardPage />
+                </RouteSuspense>
+              }
+            />
+            <Route
+              path="agenda"
+              element={
+                <RouteSuspense>
+                  <AgendaPage />
+                </RouteSuspense>
+              }
+            />
+            <Route
+              path="trabajos"
+              element={
+                <RouteSuspense>
+                  <MyJobsPage />
+                </RouteSuspense>
+              }
+            />
+            <Route
+              path="clientes"
+              element={
+                <RouteSuspense>
+                  <CustomersPage />
+                </RouteSuspense>
+              }
+            />
+            <Route
+              path="vehiculos"
+              element={
+                <RouteSuspense>
+                  <VehiclesPage />
+                </RouteSuspense>
+              }
+            />
+            <Route
+              path="servicios"
+              element={
+                <RouteSuspense>
+                  <ServicesPage />
+                </RouteSuspense>
+              }
+            />
+            <Route
+              path="caja"
+              element={
+                <RouteSuspense>
+                  <FinancePage />
+                </RouteSuspense>
+              }
+            />
+            <Route
+              path="crm"
+              element={
+                <RouteSuspense>
+                  <CrmPage />
+                </RouteSuspense>
+              }
+            />
+            <Route
+              path="personal"
+              element={
+                <RouteSuspense>
+                  <EmployeesPage />
+                </RouteSuspense>
+              }
+            />
+            <Route
+              path="equipo"
+              element={
+                <RouteSuspense>
+                  <MembersPage />
+                </RouteSuspense>
+              }
+            />
+            <Route
+              path="configuracion"
+              element={
+                <RouteSuspense>
+                  <WorkspaceSettingsPage />
+                </RouteSuspense>
+              }
+            />
+            <Route
+              path="auditoria"
+              element={
+                <RouteSuspense>
+                  <AuditLogsPage />
+                </RouteSuspense>
+              }
+            />
             <Route path="pwa" element={<PwaStatusPage />} />
           </Route>
         </Route>

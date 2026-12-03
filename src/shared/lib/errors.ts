@@ -44,6 +44,34 @@ const DOMAIN_ERROR_MESSAGES: Record<string, string> = {
     "La plataforma debe conservar al menos un SUPERADMIN activo.",
   owner_required_for_export:
     "Solo un Propietario activo del espacio puede exportar sus datos.",
+  customer_not_found: "No encontramos el cliente solicitado.",
+  vehicle_not_found: "No encontramos el vehículo solicitado.",
+  vehicle_belongs_to_another_customer:
+    "El vehículo seleccionado pertenece a otro cliente.",
+  service_not_found_or_inactive:
+    "Alguno de los servicios elegidos no existe o está inactivo.",
+  box_not_found_or_inactive: "El box seleccionado no existe o está inactivo.",
+  appointment_not_found: "No encontramos el turno solicitado.",
+  appointment_version_conflict:
+    "El turno fue modificado por otro usuario. Actualizá la vista antes de guardar.",
+  invalid_status_transition:
+    "Ese cambio de estado no está permitido desde el estado actual.",
+  transition_reason_required:
+    "Ingresá un motivo para realizar este cambio de estado.",
+  walk_ins_disabled:
+    "La recepción directa sin turno está deshabilitada en la configuración del espacio.",
+  employee_not_found: "No encontramos el empleado solicitado.",
+  employee_inactive: "El empleado seleccionado está inactivo.",
+  cash_session_not_found: "No encontramos la sesión de caja.",
+  cash_session_not_open: "La sesión de caja ya se encuentra cerrada.",
+  no_open_cash_session:
+    "Necesitás abrir una sesión de caja antes de operar en efectivo.",
+  refund_exceeds_net_paid:
+    "La devolución no puede superar el importe neto cobrado en el turno.",
+  void_reason_required: "Indicá un motivo para anular el movimiento.",
+  already_voided: "Este movimiento ya fue anulado anteriormente.",
+  open_followup_already_exists:
+    "Este cliente ya tiene un seguimiento CRM abierto.",
 };
 
 export function mapDatabaseErrorMessage(err: unknown): string {

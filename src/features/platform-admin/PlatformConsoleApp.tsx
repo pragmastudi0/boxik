@@ -134,13 +134,19 @@ export function PlatformConsoleApp() {
     enabled: Boolean(supabase && isAal2),
     queryFn: async () => {
       if (!supabase) return null;
-      const { data, error } = await supabase.rpc("platform_metrics");
+      const [{ data, error }, { data: opData, error: opErr }] =
+        await Promise.all([
+          supabase.rpc("platform_metrics"),
+          supabase.rpc("platform_operational_summary"),
+        ]);
       if (error) throw error;
+      if (opErr) throw opErr;
       const row = data[0] ?? null;
+      const opRow = opData[0] ?? null;
       if (row) {
         setRetentionDaysInput(String(row.audit_retention_days));
       }
-      return row;
+      return row ? { ...row, op: opRow } : null;
     },
   });
 
@@ -600,7 +606,7 @@ export function PlatformConsoleApp() {
         ) : (
           <div className="space-y-6">
             {/* Métricas agregadas (sin datos operativos ni impersonación — D-09) */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
               <Card
                 className="p-4"
                 style={{
@@ -655,6 +661,21 @@ export function PlatformConsoleApp() {
                 </div>
                 <div className="text-[24px] font-bold">
                   {metricsQuery.data?.total_active_members ?? "—"}
+                </div>
+              </Card>
+              <Card
+                className="p-4"
+                style={{
+                  backgroundColor: "#1A2026",
+                  borderColor: "rgba(245, 246, 246, 0.12)",
+                  color: "#F5F6F6",
+                }}
+              >
+                <div className="text-[12px] text-[#A9B0B6]">
+                  Turnos agregados (30d)
+                </div>
+                <div className="text-[24px] font-bold">
+                  {metricsQuery.data?.op?.total_appointments_30d ?? "—"}
                 </div>
               </Card>
             </div>
