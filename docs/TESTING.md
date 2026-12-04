@@ -85,6 +85,8 @@ A medida que cada fase se completa, se vincula cada requisito obligatorio (`REQU
 
 | Onboarding | Bienvenida, recorridos por rol y módulo, puesta en marcha, ayuda, persistencia y aislamiento | `supabase/tests/06_onboarding.test.sql`, `src/features/onboarding/__tests__/*`, `tests/e2e/onboarding.spec.ts` | ✅ En verde ([resultados](PROJECT_STATUS.md)) |
 
+| Alta rápida en el turno | Búsqueda por patente, teléfono o nombre; alta de cliente y vehículo atómica e idempotente; patentes duplicadas y de otro titular; permisos separados; aislamiento | `supabase/tests/07_appointment_intake.test.sql`, `tests/integration/appointment-intake.test.ts` (mismas claves, misma patente y mismo box en paralelo), `src/features/agenda/__tests__/*`, `tests/e2e/appointment-intake.spec.ts` | ✅ En verde ([resultados](PROJECT_STATUS.md)) |
+
 La cobertura es por suite y grupo de requisitos; no hay una prueba individual por cada ID.
 
 ## 6. Limitaciones conocidas del entorno de testing

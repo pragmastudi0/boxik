@@ -81,6 +81,88 @@ export type Database = {
           },
         ];
       };
+      appointment_intake_requests: {
+        Row: {
+          appointment_id: string;
+          created_at: string;
+          created_by: string | null;
+          created_customer: boolean;
+          created_vehicle: boolean;
+          customer_id: string;
+          id: string;
+          idempotency_key: string;
+          vehicle_id: string;
+          workspace_id: string;
+        };
+        Insert: {
+          appointment_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          created_customer: boolean;
+          created_vehicle: boolean;
+          customer_id: string;
+          id?: string;
+          idempotency_key: string;
+          vehicle_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          appointment_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          created_customer?: boolean;
+          created_vehicle?: boolean;
+          customer_id?: string;
+          id?: string;
+          idempotency_key?: string;
+          vehicle_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "appointment_intake_requests_workspace_id_appointment_id_fkey";
+            columns: ["workspace_id", "appointment_id"];
+            isOneToOne: false;
+            referencedRelation: "appointment_balances";
+            referencedColumns: ["workspace_id", "appointment_id"];
+          },
+          {
+            foreignKeyName: "appointment_intake_requests_workspace_id_appointment_id_fkey";
+            columns: ["workspace_id", "appointment_id"];
+            isOneToOne: false;
+            referencedRelation: "appointments";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "appointment_intake_requests_workspace_id_customer_id_fkey";
+            columns: ["workspace_id", "customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customer_stats";
+            referencedColumns: ["workspace_id", "customer_id"];
+          },
+          {
+            foreignKeyName: "appointment_intake_requests_workspace_id_customer_id_fkey";
+            columns: ["workspace_id", "customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "appointment_intake_requests_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "appointment_intake_requests_workspace_id_vehicle_id_fkey";
+            columns: ["workspace_id", "vehicle_id"];
+            isOneToOne: false;
+            referencedRelation: "vehicles";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
+      };
       appointment_services: {
         Row: {
           appointment_id: string;
@@ -2475,6 +2557,23 @@ export type Database = {
         };
         Returns: string;
       };
+      create_appointment_with_intake: {
+        Args: {
+          p_box_id?: string;
+          p_customer_id?: string;
+          p_idempotency_key: string;
+          p_is_walk_in?: boolean;
+          p_new_customer?: Json;
+          p_new_vehicle?: Json;
+          p_notes?: string;
+          p_off_hours_reason?: string;
+          p_scheduled_start?: string;
+          p_service_ids?: string[];
+          p_vehicle_id?: string;
+          p_workspace_id: string;
+        };
+        Returns: Json;
+      };
       create_custom_role: {
         Args: {
           p_description: string;
@@ -3089,6 +3188,10 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      search_intake: {
+        Args: { p_limit?: number; p_term: string; p_workspace_id: string };
+        Returns: Json;
       };
       set_followup_next_action: {
         Args: { p_followup_id: string; p_next_action_at: string };

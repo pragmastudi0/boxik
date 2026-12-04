@@ -10,6 +10,12 @@ async function login(page: Page, email: string) {
   await expect(page).toHaveURL(/\/w\/del-parque/);
 }
 
+/** Cliente y vehículo del seed, buscados por patente en el formulario. */
+async function pickSeedVehicle(page: Page) {
+  await page.fill("#ag-search", "AE 456 BC");
+  await expect(page.getByTestId("intake-selected")).toContainText("Juan Pérez");
+}
+
 // PNG de 1x1 válido
 const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
@@ -32,8 +38,7 @@ test.describe("Cierre funcional V1", () => {
 
     await page.getByLabel("Fecha de la agenda").fill(date);
     await page.getByRole("button", { name: "Nuevo turno" }).first().click();
-    await page.selectOption("#ag-cust", { index: 1 });
-    await page.selectOption("#ag-veh", { index: 1 });
+    await pickSeedVehicle(page);
     await page.fill("#ag-date", date);
     await page.fill("#ag-time", "10:00");
     const create = page.getByRole("dialog");
@@ -97,8 +102,7 @@ test.describe("Cierre funcional V1", () => {
       await page.goto("/w/del-parque/agenda");
       await page.getByLabel("Fecha de la agenda").fill(date);
       await page.getByRole("button", { name: "Nuevo turno" }).first().click();
-      await page.selectOption("#ag-cust", { index: 1 });
-      await page.selectOption("#ag-veh", { index: 1 });
+      await pickSeedVehicle(page);
       await page.fill("#ag-date", date);
       await page.fill("#ag-time", "22:00");
       await expect(

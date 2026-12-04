@@ -4,6 +4,29 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Alta rápida de cliente y vehículo en el turno (2026-12-04)
+
+#### Agregado
+- **Búsqueda única** en *Nuevo turno o recepción*, por patente, teléfono o nombre. Corre en el servidor (`boxik.search_intake`, con RLS de quien busca), con espera de 300 ms y sin descargar la cartera.
+- **Alta en el mismo formulario**: cliente y vehículo nuevos, u otro vehículo para un cliente existente. Usa las reglas de Clientes y Vehículos: patente normalizada, extranjera o sin patente, y teléfono E.164.
+- **Aviso de patente de otro titular**: no duplica ni transfiere solo. Ofrece usar el titular registrado o transferir con motivo mediante `transfer_vehicle_owner`.
+- Migración `20261203000015`:
+  - RPC `create_appointment_with_intake`, que crea cliente, vehículo y turno en una sola transacción reutilizando `create_appointment`;
+  - permisos `customers.write` y `vehicles.write` exigidos aparte;
+  - idempotencia por clave en `boxik.appointment_intake_requests`, una tabla sin acceso directo;
+  - auditoría `customer.created` y `vehicle.created` sin datos personales.
+- Pruebas:
+  - `supabase/tests/07_appointment_intake.test.sql`;
+  - `tests/integration/appointment-intake.test.ts`, que cubre concurrencia;
+  - `src/features/agenda/__tests__/`;
+  - `tests/e2e/appointment-intake.spec.ts`.
+
+#### Cambiado
+- El botón principal del formulario indica qué se guarda. La recepción directa ahora dice **Confirmar recepción**.
+- La agenda deja de descargar todos los clientes y vehículos.
+- La guía de Agenda (versión 2) y el recorrido general (versión 2) enseñan el circuito nuevo y ya no piden cargar clientes y vehículos antes.
+- Las opciones de patente y tipo de vehículo, y la regla de nombre del cliente, pasan a `vehicles/vehicle-options.ts` y `customers/customer-rules.ts`. Las comparten las pantallas y el formulario.
+
 ### Onboarding interactivo y ayuda (2026-12-03)
 
 #### Agregado

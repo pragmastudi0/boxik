@@ -9,6 +9,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { useAuth } from "@/features/auth/useAuth";
+import { customerFullNameSchema } from "@/features/customers/customer-rules";
 import {
   usePermission,
   useWorkspace,
@@ -50,10 +51,7 @@ import { Input } from "@/shared/ui/input";
 const LIST_PAGE = 50;
 
 const customerSchema = z.object({
-  fullName: z
-    .string()
-    .trim()
-    .min(2, "Ingresá nombre y apellido (mín. 2 caracteres)."),
+  fullName: customerFullNameSchema,
   phone: z.string().trim(),
   email: z
     .string()

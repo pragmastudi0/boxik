@@ -46,6 +46,27 @@ const DOMAIN_ERROR_MESSAGES: Record<string, string> = {
     "La plataforma debe conservar al menos un SUPERADMIN activo.",
   owner_required_for_export:
     "Solo un Propietario activo del espacio puede exportar sus datos.",
+  vehicle_plate_already_registered:
+    "Esa patente ya está registrada en tu espacio. Buscala y usá el vehículo existente.",
+  vehicle_plate_invalid:
+    "Revisá la patente: no coincide con el formato elegido.",
+  vehicle_type_invalid: "Elegí un tipo de vehículo válido.",
+  vehicle_brand_model_required:
+    "Ingresá la marca y el modelo del vehículo nuevo.",
+  customer_name_invalid:
+    "Ingresá nombre y apellido del cliente nuevo (mín. 2 caracteres).",
+  customer_phone_invalid:
+    "El teléfono del cliente nuevo no es válido. Incluí el código de área.",
+  intake_customer_required: "Elegí un cliente existente o registrá uno nuevo.",
+  intake_vehicle_required: "Elegí un vehículo existente o registrá uno nuevo.",
+  idempotency_key_required:
+    "No pudimos identificar la operación. Cerrá el formulario y volvé a intentarlo.",
+  idempotency_key_conflict:
+    "Esta operación ya fue usada por otra persona. Cerrá el formulario y volvé a intentarlo.",
+  "permission_denied: customers.write":
+    "Tu rol no permite registrar clientes nuevos. Elegí un cliente existente.",
+  "permission_denied: vehicles.write":
+    "Tu rol no permite registrar vehículos nuevos. Elegí un vehículo existente.",
   customer_not_found: "No encontramos el cliente solicitado.",
   vehicle_not_found: "No encontramos el vehículo solicitado.",
   vehicle_belongs_to_another_customer:

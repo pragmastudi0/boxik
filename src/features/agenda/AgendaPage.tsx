@@ -158,39 +158,15 @@ export function AgendaPage() {
     enabled: Boolean(supabase && wsId && canRead),
     queryFn: async () => {
       if (!supabase) return null;
-      const [customers, vehicles, { data: services, error: sErr }] =
-        await Promise.all([
-          fetchAllPages((from, to) =>
-            supabase
-              .from("customers")
-              .select("id, full_name")
-              .eq("workspace_id", wsId)
-              .is("archived_at", null)
-              .is("anonymized_at", null)
-              .order("full_name", { ascending: true })
-              .order("id", { ascending: true })
-              .range(from, to),
-          ),
-          fetchAllPages((from, to) =>
-            supabase
-              .from("vehicles")
-              .select(
-                "id, customer_id, plate_normalized, plate_format, brand, model",
-              )
-              .eq("workspace_id", wsId)
-              .is("archived_at", null)
-              .order("id", { ascending: true })
-              .range(from, to),
-          ),
-          supabase
-            .from("services")
-            .select("id, name, price_minor, estimated_minutes")
-            .eq("workspace_id", wsId)
-            .eq("is_active", true)
-            .order("name", { ascending: true }),
-        ]);
+      // Clientes y vehículos no se descargan: el formulario los busca en el servidor
+      const { data: services, error: sErr } = await supabase
+        .from("services")
+        .select("id, name, price_minor, estimated_minutes")
+        .eq("workspace_id", wsId)
+        .eq("is_active", true)
+        .order("name", { ascending: true });
       if (sErr) throw sErr;
-      return { customers, vehicles, services };
+      return { services };
     },
   });
 
@@ -508,8 +484,6 @@ export function AgendaPage() {
           wsId={wsId}
           timeZone={timeZone}
           defaultDateStr={refDateStr}
-          customers={catalog.customers}
-          vehicles={catalog.vehicles}
           boxes={data.boxes}
           services={catalog.services}
           onCreated={refresh}

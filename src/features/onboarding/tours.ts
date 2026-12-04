@@ -130,7 +130,7 @@ const S = {
     target: "agenda-new",
     anyPermission: ["appointments.create"],
     title: "Nuevo turno o recepción",
-    body: "Reservá un turno o recibí un vehículo que llegó sin turno. El cliente y el vehículo tienen que estar cargados antes.",
+    body: "Reservá un turno o recibí un vehículo que llegó sin turno. Buscás el cliente por patente, teléfono o nombre y, si es nuevo, lo registrás en el mismo formulario.",
   },
   customersSearch: {
     id: "customers-search",
@@ -436,7 +436,7 @@ const GENERAL_ORDER: Record<RoleProfile, StepKey[]> = {
 };
 
 export const GENERAL_TOUR_ID = "general";
-export const GENERAL_TOUR_VERSION = 1;
+export const GENERAL_TOUR_VERSION = 2;
 
 export function getGeneralTour(profile: RoleProfile): TourDefinition {
   return {
@@ -469,7 +469,7 @@ export const MODULE_TOURS: TourDefinition[] = [
   },
   {
     id: "module.agenda",
-    version: 1,
+    version: 2,
     title: "Agenda y turnos",
     summary:
       "Navegá fechas, consultá disponibilidad y creá un turno paso a paso.",
@@ -493,13 +493,30 @@ export const MODULE_TOURS: TourDefinition[] = [
         body: "Marcá recepción directa y el vehículo entra como Recibido, con la hora actual.",
       },
       {
+        id: "appointment-search",
+        route: "agenda",
+        target: "appointment-search",
+        anyPermission: ["appointments.create"],
+        fallback: "center",
+        title: "1. Buscá por patente, teléfono o nombre",
+        body: "Con la patente exacta, Boxik completa el cliente y el vehículo. Si hay varias coincidencias, elegís vos cuál corresponde.",
+      },
+      {
         id: "appointment-customer",
         route: "agenda",
         target: "appointment-customer",
         anyPermission: ["appointments.create"],
         fallback: "center",
-        title: "Cliente y vehículo",
-        body: "Elegí el cliente: el vehículo muestra solo los suyos. Si no está cargado, registralo antes en Clientes y Vehículos.",
+        title: "2. Elegí o registrá en el momento",
+        body: "Tocá el cliente o su vehículo. Si no existe, usá Registrar nuevo cliente y vehículo, o Registrar otro vehículo para un cliente que ya tenés: no hace falta salir de la agenda.",
+        actions: (ctx) =>
+          [
+            can(ctx, "customers.write") &&
+              "Registrar un cliente nuevo con su vehículo.",
+            can(ctx, "vehicles.write") &&
+              "Sumar otro vehículo a un cliente existente.",
+            "Usar el titular registrado si la patente ya existe.",
+          ].filter((a): a is string => Boolean(a)),
       },
       {
         id: "appointment-services",
@@ -507,7 +524,7 @@ export const MODULE_TOURS: TourDefinition[] = [
         target: "appointment-services",
         anyPermission: ["appointments.create"],
         fallback: "center",
-        title: "Servicios",
+        title: "3. Servicios",
         body: "Marcá uno o varios. Boxik suma la duración y el precio, que queda congelado en el turno.",
       },
       {
@@ -516,7 +533,7 @@ export const MODULE_TOURS: TourDefinition[] = [
         target: "appointment-schedule",
         anyPermission: ["appointments.create"],
         fallback: "center",
-        title: "Box, fecha y hora",
+        title: "4. Box, fecha y hora",
         body: "Elegí el box y la fecha. Dos turnos no pueden pisarse en el mismo box.",
       },
       {
@@ -533,8 +550,8 @@ export const MODULE_TOURS: TourDefinition[] = [
         target: "appointment-submit",
         anyPermission: ["appointments.create"],
         fallback: "center",
-        title: "Confirmá vos",
-        body: "El turno se crea recién cuando tocás Confirmar. Si solo estabas mirando, cerrá con Cancelar: no queda nada guardado.",
+        title: "5. Confirmá el turno o la recepción",
+        body: "Todo se guarda recién al confirmar: si registraste cliente o vehículo, se crean junto con el turno, en una sola operación. Si cancelás, no queda nada guardado.",
       },
       {
         id: "agenda-detail",

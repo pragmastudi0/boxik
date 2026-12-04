@@ -99,13 +99,6 @@ async function advance(page: Page): Promise<"next" | "done"> {
   return "next";
 }
 
-async function finishTour(page: Page, maxSteps = 20) {
-  for (let i = 0; i < maxSteps; i++) {
-    if ((await advance(page)) === "done") return;
-  }
-  throw new Error("El recorrido no terminó");
-}
-
 async function businessCounts(workspaceId: string) {
   const admin = createTestFixtureAdminClient();
   const counts: Record<string, number> = {};
@@ -374,13 +367,31 @@ test.describe("Onboarding", () => {
     }
     await page.locator('[data-tour="agenda-new"]').click();
     await expect(tourPopover(page)).toContainText(
-      /¿Llegó sin turno\?|Cliente y vehículo/,
+      /¿Llegó sin turno\?|Buscá por patente/,
     );
     await expect(
       page.getByRole("dialog", { name: "Nuevo turno o recepción" }),
     ).toBeVisible();
 
-    await finishTour(page);
+    // Enseña el circuito nuevo, en orden y sobre el formulario real
+    const seen: string[] = [];
+    for (let i = 0; i < 20; i++) {
+      seen.push((await tourPopover(page).textContent()) ?? "");
+      if ((await advance(page)) === "done") break;
+    }
+    const steps = [
+      "1. Buscá por patente, teléfono o nombre",
+      "2. Elegí o registrá en el momento",
+      "3. Servicios",
+      "4. Box, fecha y hora",
+      "5. Confirmá el turno o la recepción",
+    ].map((t) => seen.findIndex((s) => s.includes(t)));
+    expect(steps.every((i) => i >= 0)).toBe(true);
+    expect([...steps].sort((a, b) => a - b)).toEqual(steps);
+    expect(seen.join(" ")).toContain(
+      "Registrar un cliente nuevo con su vehículo.",
+    );
+    expect(seen.join(" ")).not.toMatch(/cargados antes|registralo antes/);
     // El formulario sigue abierto: confirmar es decisión de la persona
     const form = page.getByRole("dialog", { name: "Nuevo turno o recepción" });
     await expect(form).toBeVisible();

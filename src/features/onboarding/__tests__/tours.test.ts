@@ -54,6 +54,18 @@ function ctxFor(
   };
 }
 
+const progressRow: TourProgressRow = {
+  tour_id: "module.agenda",
+  tour_version: 1,
+  status: "completed",
+  last_step_id: null,
+  last_step_index: 0,
+  collapsed: false,
+  started_at: null,
+  completed_at: null,
+  skipped_at: null,
+};
+
 function allSteps(ctx: TourContext) {
   return [getGeneralTour(ctx.roleProfile), ...MODULE_TOURS]
     .filter((t) => isTourAvailable(t, ctx))
@@ -194,6 +206,48 @@ describe("recorridos por módulo", () => {
       const ids = tour.steps.map((s) => s.id);
       expect(new Set(ids).size).toBe(ids.length);
     }
+  });
+
+  it("la guía de Agenda enseña el alta rápida, sin cargar clientes antes", () => {
+    const agenda = MODULE_TOURS.find((t) => t.id === "module.agenda");
+    if (!agenda) throw new Error("falta module.agenda");
+    const recep = resolveTour(agenda, ctxFor("receptionist"));
+    const ids = recep.steps.map((s) => s.id);
+    const order = [
+      "appointment-search",
+      "appointment-customer",
+      "appointment-services",
+      "appointment-schedule",
+      "appointment-submit",
+    ].map((id) => ids.indexOf(id));
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(
+      recep.steps.find((s) => s.id === "appointment-customer")?.actions,
+    ).toContain("Registrar un cliente nuevo con su vehículo.");
+
+    const texts = [agenda, getGeneralTour("owner")]
+      .flatMap((t) => resolveTour(t, ctxFor("owner")).steps)
+      .map((s) => `${s.title} ${s.body}`);
+    for (const t of texts) {
+      expect(t).not.toMatch(/cargados antes|registralo antes/i);
+    }
+    // Quien ya completó la guía ve que hay novedades
+    expect(hasUpdate(agenda, { ...progressRow, tour_id: agenda.id })).toBe(
+      true,
+    );
+
+    // Sin permiso de alta, no se promete
+    const custom: TourContext = {
+      permissions: new Set(["agenda.read", "appointments.create"]),
+      roleProfile: "custom",
+      isMobile: false,
+    };
+    const actions =
+      resolveTour(agenda, custom).steps.find(
+        (s) => s.id === "appointment-customer",
+      )?.actions ?? [];
+    expect(actions.join(" ")).not.toMatch(/Registrar|Sumar/);
   });
 
   it("no afirma envíos automáticos de WhatsApp", () => {
