@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test.describe("Fases 3-7 — Operación integral, finanzas, CRM WhatsApp, D-08 y Dashboard", () => {
   test("owner.a recorre flujo operativo completo y visualiza Dashboard con gráficos Recharts", async ({

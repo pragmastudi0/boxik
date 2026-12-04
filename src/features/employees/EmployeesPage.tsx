@@ -346,6 +346,7 @@ export function EmployeesPage() {
         {canManage && (
           <Button
             type="button"
+            data-tour="employees-new"
             disabled={!isOnline}
             onClick={() => {
               setEditing(null);

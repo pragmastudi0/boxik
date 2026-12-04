@@ -355,6 +355,7 @@ export function MembersPage() {
           {canInvite && (
             <Button
               type="button"
+              data-tour="members-invite"
               disabled={!isOnline}
               onClick={() => {
                 setInviteOpen(true);

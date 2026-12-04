@@ -139,6 +139,21 @@ PostgreSQL combina con `OR` las políticas permisivas: quien tiene `agenda.read`
 - **Sin** políticas de insert/update/delete para `authenticated`.
 - Escritura exclusiva por RPC `SECURITY DEFINER` que verifican permisos, bloquean filas y auditan.
 
+### 3.3.1 Progreso del onboarding
+
+`onboarding_progress` es por persona, no por workspace: la política de select exige `user_id = auth.uid()` y, además, membresía vigente (`workspace_id` en `workspaces_with_permission('workspace.read')`, que excluye miembros revocados y workspaces suspendidos) o, para las filas de plataforma (`workspace_id` nulo), `is_platform_admin()` con `aal2`. Ni siquiera el Dueño ve el progreso de otra persona. No hay grants de escritura: todo pasa por `save_onboarding_progress`, que verifica lo mismo antes de escribir (`assert_permission(..., 'workspace.read')` o `assert_platform_admin()`).
+
+### 3.3.2 Alta rápida desde el turno
+
+`appointment_intake_requests` tiene RLS forzado, sin políticas y sin grants: `authenticated` no la lee ni la escribe. La usa solo `create_appointment_with_intake`, que es `security definer` y comprueba los permisos por separado:
+- `appointments.create` siempre;
+- `customers.write` si da de alta un cliente;
+- `vehicles.write` si da de alta un vehículo.
+
+Una clave de idempotencia ajena (`created_by` distinto) no devuelve datos.
+
+`search_intake` es `security invoker`: no amplía lo que cada rol ya podía leer de `customers` y `vehicles`. El Operador (D-08) recibe una lista vacía.
+
 ### 3.4 Tablas de solo inserción (auditoría)
 
 `audit_logs`: select para `audit.read` del workspace o para SUPERADMIN en eventos de plataforma; **ningún rol de API** puede actualizar ni borrar; `service_role` tampoco tiene `UPDATE`, `DELETE` ni `TRUNCATE`. Hay dos excepciones, y los triggers las admiten solo si coinciden una marca de transacción y el dueño de la tabla (`boxik_private.privileged_op`): `anonymize_customer` reescribe `before`, `after` y `metadata` y deja `redacted_at` (D-14); `boxik_private.run_audit_retention` borra operativos vencidos (D-16). Las inserciones las hacen triggers `SECURITY DEFINER`.
@@ -237,11 +252,12 @@ Inventario de RPC expuestas a `authenticated`:
 |---|---|
 | Plataforma (SUPERADMIN `aal2`) | `create_organization_with_workspace`, `suspend_workspace`, `reactivate_workspace`, `platform_save_plan`, `platform_assign_plan`, `platform_invite_owner`, `platform_list_workspaces`, `platform_metrics`, `platform_operational_summary`, `platform_update_audit_retention`, `platform_audit_retention_preview`, `platform_run_audit_retention`, `platform_set_audit_purge_enabled`, `platform_set_audit_hold`, `platform_release_audit_hold`, `grant_platform_admin`, `revoke_platform_admin`, `get_my_platform_status` |
 | Identidad y equipo | `create_invitation`, `revoke_invitation`, `accept_invitation`, `get_invitation_preview`, `list_workspace_members`, `change_member_role`, `revoke_member`, `reactivate_member`, `transfer_ownership`, `leave_workspace`, `create_custom_role`, `update_custom_role_permissions`, `get_my_workspaces`, `get_my_permissions`, `get_workspace_status`, `export_suspended_workspace_data` |
-| Clientes, vehículos y agenda | `archive_customer`, `anonymize_customer`, `archive_vehicle`, `transfer_vehicle_owner`, `create_appointment`, `update_appointment_details`, `reschedule_appointment`, `transition_appointment`, `cancel_appointment`, `check_availability` |
+| Clientes, vehículos y agenda | `archive_customer`, `anonymize_customer`, `archive_vehicle`, `transfer_vehicle_owner`, `create_appointment`, `create_appointment_with_intake`, `search_intake` (`security invoker`, solo lectura con la RLS de quien busca), `update_appointment_details`, `reschedule_appointment`, `transition_appointment`, `cancel_appointment`, `check_availability` |
 | Empleados | `assign_employee`, `unassign_employee`, `link_employee_to_member`, `get_my_assigned_jobs`, `productivity_by_employee` |
 | Finanzas | `open_cash_session`, `close_cash_session`, `register_payment`, `register_refund`, `void_payment`, `register_expense`, `void_expense`, `register_cash_movement`, `void_cash_movement`, `register_correction`, `finance_report`, `finance_inconsistencies` |
 | CRM | `crm_segmented_customers`, `crm_loyalty_metrics`, `open_followup`, `log_followup_activity`, `set_followup_next_action`, `update_followup_status` |
 | Dashboard | `dashboard_summary`, `revenue_series` |
+| Onboarding | `save_onboarding_progress`, `get_workspace_setup_status` (solo lectura) |
 
 ## 6. Matriz de verificación
 

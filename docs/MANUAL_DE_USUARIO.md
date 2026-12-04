@@ -2,7 +2,7 @@
 
 Guía para usar Boxik en el día a día. Describe solo lo que el sistema hace hoy. Los menús que ves dependen de tu rol: si algo de este manual no te aparece, tu usuario no tiene ese permiso.
 
-- [Ingresar](#ingresar) · [Qué hace cada perfil](#qué-hace-cada-perfil)
+- [Ingresar](#ingresar) · [Qué hace cada perfil](#qué-hace-cada-perfil) · [Ayuda y recorridos](#ayuda-y-recorridos)
 - Puesta en marcha: [configuración](#1-configuración-inicial) · [usuarios](#2-alta-de-usuarios) · [servicios](#3-servicios) · [boxes y horarios](#4-boxes-y-horarios)
 - Todos los días: [clientes y vehículos](#5-clientes-y-vehículos) · [turnos](#6-turnos) · [recepción](#7-recepción) · [asignación](#8-asignación-del-trabajo) · [finalización y entrega](#9-finalización-y-entrega)
 - Plata: [abrir caja](#10-apertura-de-caja) · [cobros](#11-cobros-y-devoluciones) · [egresos](#12-egresos-y-movimientos-internos) · [cerrar caja](#13-cierre-de-caja)
@@ -29,6 +29,29 @@ Boxik se puede instalar como app desde el navegador (en iPhone: Compartir → Ag
 | **Operador** | Solo **Mis trabajos**: los vehículos que tiene asignados, sin datos de contacto del cliente. Inicia el lavado y lo marca como listo. |
 | **Finanzas** | Caja completa: apertura, cierre, cobros, devoluciones, egresos, medios de pago y resultados. Consulta agenda, clientes y personal. |
 | **SUPERADMIN de PRAGMA** | Administra la plataforma desde una [consola aparte](#consola-de-pragma-superadmin). No ve clientes, turnos ni caja de los lavaderos. |
+
+## Ayuda y recorridos
+
+La primera vez que entrás a un lavadero, Boxik te da la bienvenida y te ofrece un **recorrido** por las pantallas reales, pensado para tu rol. Podés **comenzarlo** o **explorar por tu cuenta**: la bienvenida no vuelve a aparecer, en ningún dispositivo.
+
+- **Durante el recorrido:** se resalta un elemento por vez. Usá **Siguiente** y **Anterior** (o las flechas del teclado). **Esc** o la cruz lo **pausan**, y después lo retomás desde el mismo paso, incluso en otro dispositivo. **Omitir recorrido** lo da por terminado.
+- **Nada se guarda solo:** las guías muestran botones y formularios, y a veces te piden abrirlos, pero confirmar un turno, un cobro o un cambio lo hacés siempre vos.
+- **Si tu rol no tiene un permiso,** el recorrido saltea ese paso.
+- **Botón Ayuda** (barra lateral, o el ícono **?** en el celular): **Guía de esta pantalla**, **Retomar recorrido**, **Recorrido de bienvenida** y **Cómo usar Boxik**.
+- **Cómo usar Boxik:** todas las guías por módulo que corresponden a tu rol, con su estado (sin empezar, en curso, completada u omitida) y la marca **Actualizado** cuando una guía cambió. También incluye este manual.
+- **Cada lavadero tiene su propio avance:** si trabajás en dos espacios, cada uno guarda el suyo.
+
+### Preparemos tu lavadero
+
+El Dueño y el Administrador ven en el **Panel** una lista de puesta en marcha. Cada paso se marca **solo, a partir de los datos reales** del lavadero; nada se crea para completarla.
+
+- **Indispensable:** datos del lavadero (teléfono y dirección), horarios, boxes, servicios, primer cliente y primer turno.
+- **Recomendado:** revisar los medios de pago y abrir la caja por primera vez (solo si tu rol maneja caja).
+- **Opcional:** cargar al personal e invitar al equipo.
+
+Podés **minimizarla** u **ocultarla**; se recuerda en todos tus dispositivos. Para volver a verla, andá a **Ayuda → Cómo usar Boxik → Mostrar en el Panel**. Cuando completás lo indispensable, Boxik te avisa que el lavadero está listo para operar.
+
+La consola de PRAGMA tiene su propia guía, que se ofrece la primera vez que se entra con MFA.
 
 ## 1. Configuración inicial
 
@@ -91,9 +114,19 @@ Cambiar un precio **no modifica los turnos ya cargados**. En **Historial** ves l
 *Dueño, Administrador o Recepcionista → **Agenda**.* Podés ver **Día**, **Semana** o **Mes**.
 
 1. Tocá **Nuevo turno / recepción**.
-2. Elegí cliente y vehículo (tienen que estar cargados antes).
-3. Elegí servicios, box y fecha. Aparecen los **horarios libres**: tocá uno o escribí la hora.
-4. Agregá notas para el equipo y confirmá.
+2. **Buscá por patente, teléfono o nombre.** Si escribís una patente exacta, Boxik completa el cliente y el vehículo: verificalos y seguí. Si hay varias coincidencias (por ejemplo, un teléfono compartido), elegí vos la correcta.
+3. **Elegí o registrá en el momento**, sin salir de la agenda:
+   - Tocá el cliente o uno de sus vehículos.
+   - **Registrar otro vehículo**: suma un vehículo al cliente elegido, sin duplicarlo.
+   - **Registrar nuevo cliente y vehículo**: si no hay coincidencias. Pide nombre y apellido, teléfono (opcional), patente, marca, modelo, tipo y color (opcional). Admite patente extranjera y vehículos **sin patente**.
+4. Elegí servicios, box y fecha. Aparecen los **horarios libres**: tocá uno o escribí la hora.
+5. Agregá notas para el equipo y confirmá. El botón dice qué se va a guardar: **Confirmar turno**, **Registrar vehículo y turno**, **Registrar cliente, vehículo y turno** o **Confirmar recepción**.
+
+**Nada se guarda hasta confirmar.** Cliente, vehículo y turno se crean juntos: si el turno no se puede reservar (por ejemplo, el box se ocupó), no queda ningún cliente ni vehículo a medias y el formulario conserva lo que cargaste para corregir. Si cancelás, no se guarda nada.
+
+**Patente ya registrada a nombre de otra persona:** Boxik avisa y no crea un vehículo duplicado. Podés **Usar el titular registrado** o, si se vendió el vehículo y tu rol lo permite, **Transferir titularidad** con un motivo. La transferencia se registra en el momento, aunque después no confirmes el turno.
+
+Registrar clientes o vehículos desde acá exige los mismos permisos que en Clientes y Vehículos: reservar turnos no alcanza.
 
 **Dos turnos no pueden pisarse en el mismo box.** Si alguien lo ocupó un segundo antes, te avisa y elegís otro. 
 
@@ -106,7 +139,7 @@ Estados: **Reservado → Recibido → En proceso → Listo → Entregado**, más
 ## 7. Recepción
 
 - **Con turno:** abrí el turno y tocá **Recibir vehículo**.
-- **Sin turno:** en **Nuevo turno / recepción** marcá **Recepción directa sin turno previo**. Entra como Recibido.
+- **Sin turno:** en **Nuevo turno / recepción** marcá **Recepción directa sin turno previo**, buscá o registrá el cliente y el vehículo igual que en un turno y tocá **Confirmar recepción**. Entra como Recibido.
 
 ## 8. Asignación del trabajo
 
@@ -235,3 +268,5 @@ Se entra por `/platform.html`, con usuario propio y **código de seis dígitos**
 | No aparecen horarios libres | Revisá horarios, feriados y boxes en Configuración. |
 | Cobré mal | Dueño o Finanzas lo anulan con motivo; después cargalo de nuevo. |
 | Aviso de versión nueva | Terminá lo que estás haciendo y tocá **Actualizar**. |
+| Cerré la bienvenida y quiero el recorrido | **Ayuda → Recorrido de bienvenida**. |
+| Un paso del recorrido no aparece | Tu rol no tiene ese permiso, o la pantalla no tiene ese dato todavía. |

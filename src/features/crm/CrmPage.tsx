@@ -359,7 +359,7 @@ export function CrmPage() {
       </div>
 
       {loyalty && (
-        <Card className="p-4">
+        <Card className="p-4" data-tour="crm-loyalty">
           <div className="text-[12px] text-[var(--texto-3)] mb-2">
             Fidelización · últimos 90 días
           </div>
@@ -395,7 +395,7 @@ export function CrmPage() {
         </Card>
       )}
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2" data-tour="crm-segments">
         {(
           [
             { id: "all", label: `Todos (${String(customers.length)})` },
@@ -422,14 +422,14 @@ export function CrmPage() {
       </div>
 
       {filtered.length === 0 ? (
-        <Card>
+        <Card data-tour="crm-list">
           <EmptyState
             title="Sin clientes en este segmento"
             description="Cambiá el filtro o ajustá los días de segmentación en Configuración."
           />
         </Card>
       ) : (
-        <Card className="overflow-x-auto">
+        <Card className="overflow-x-auto" data-tour="crm-list">
           <table className="w-full text-left border-collapse min-w-[700px]">
             <thead>
               <tr className="border-b border-[var(--borde)] text-[12px] uppercase tracking-wider text-[var(--texto-3)]">

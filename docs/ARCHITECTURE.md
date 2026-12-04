@@ -177,3 +177,28 @@ Toda dependencia nueva fuera de esta tabla requiere justificación en el informe
 5. Actualizar RBAC.md, DATABASE.md, ERD.md y CHANGELOG.md.
 
 No se necesita tocar la infraestructura ni crear instalaciones por cliente.
+
+## 10. Onboarding y recorridos guiados
+
+Motor propio en `src/features/onboarding/`, sin dependencias nuevas. Driver.js y similares no resuelven navegar entre rutas, esperar datos que cargan, filtrar por permiso ni convivir con los diálogos de Radix, y suman código externo que la CSP obliga a empaquetar igual.
+
+| Pieza | Archivo |
+|---|---|
+| Definiciones de recorridos y pasos | `tours.ts` (workspace) y `platform-admin/platform-tour.ts` (consola) |
+| Filtro por rol y permisos, reanudación y versiones | `resolve.ts` |
+| Motor: navega, espera el elemento, saltea lo ausente y guarda | `TourProvider.tsx` |
+| Resaltado, globo, panel inferior en celular y teclado | `TourOverlay.tsx`, `dom.ts` |
+| Persistencia | `useOnboardingProgress.ts` → `boxik.save_onboarding_progress` |
+| Lista "Preparemos tu lavadero." | `setup-tasks.ts`, `SetupChecklist.tsx` → `boxik.get_workspace_setup_status` |
+| Bienvenida, menú Ayuda y centro de ayuda | `WelcomeDialog.tsx`, `HelpMenu.tsx`, `HelpCenterPage.tsx` (`/w/:slug/ayuda`) |
+
+**Cómo agregar o cambiar un recorrido:**
+
+1. Marcá el elemento real con `data-tour="modulo-elemento"` (minúsculas y guiones). No agregues elementos solo para la guía.
+2. Sumá el paso a `S` en `tours.ts`: `route` (relativa al workspace; `""` es el Panel), `target`, `title`, `body` y, si hace falta, `anyPermission` o `allPermissions`, `mobileTarget`, `actions` (cada una con su permiso), `fallback: "center"` para explicar sin elemento, o `interactive` + `advanceOn` para que la persona abra el formulario real y la guía la siga.
+3. Usalo en `GENERAL_ORDER` (bienvenida por rol) o en el `steps` de un `MODULE_TOURS`. El recorrido se ofrece solo si la persona tiene su `anyPermission`.
+4. **Subí `version`** si el cambio merece volver a mostrarse: quien lo completó ve "Actualizado". Quien lo omitió no recibe avisos.
+5. Los textos van en voseo, sin datos de negocio inventados. Nunca digas que WhatsApp envía solo, y no describas acciones que el rol no tiene.
+6. `src/features/onboarding/__tests__/tours.test.ts` falla si un `target` no existe como `data-tour` en el código, si un id se repite o si un Operador recibe pasos de caja o de contacto.
+
+Un paso cuyo elemento no aparece en 6 s se saltea, salvo que la pantalla siga mostrando su esqueleto de carga (`aria-busy="true"`): en ese caso espera hasta 20 s y muestra "Cargando la pantalla…" con la opción de pausar.

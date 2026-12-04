@@ -30,6 +30,8 @@ Todas las pruebas de base de datos, integración y E2E usan como mínimo **dos o
   - `revoked@test.local`: membresía revocada en A (valida corte inmediato).
   - `superadmin@pragma.test.local`: SUPERADMIN de plataforma.
 
+**Bienvenida del onboarding en E2E:** los usuarios del seed no tienen progreso guardado, así que ven la bienvenida al entrar. Las specs de flujos importan `test` desde `tests/e2e/fixtures.ts`, que la descarta con "Explorar por mi cuenta" si aparece (`page.addLocatorHandler`). `onboarding.spec.ts` no usa ese fixture: crea un usuario nuevo por prueba con `auth.admin.createUser` y lo suma a A o B, para medir el primer ingreso real sin tocar a los del seed. Esos usuarios (Dueños incluidos) quedan en el stack: **después de correr E2E, `npm run test:db` necesita un stack recién reseteado**, porque pgTAP verifica, por ejemplo, que A tenga un único Owner.
+
 ## 3. Cobertura obligatoria por categoría
 
 1. **Autenticación:** login válido/inválido, usuario no verificado, aceptación de invitación válida/vencida/ya usada/email distinto, revocación de sesión.
@@ -80,6 +82,10 @@ A medida que cada fase se completa, se vincula cada requisito obligatorio (`REQU
 | Cierre v1 | FR-AGD-02/06, FR-FIN-04, FR-CRM-01/02, FR-PLT-08, FR-PLT-10, FR-VEH-05, CSP (ADR-0009) | `supabase/tests/04_v1_functional_closure.test.sql`, `tests/e2e/v1-closure.spec.ts`, `tests/e2e/pwa.spec.ts`, `tests/integration/operations-and-finance.test.ts` (8 reservas simultáneas), `src/shared/lib/__tests__/{workspace-time,fetch-all,search}.test.ts` | ✅ En verde ([resultados](PROJECT_STATUS.md)) |
 
 | Decisiones D-11 a D-16 | FR-AGD-03, FR-FIN-02/04/07/08, FR-CLI-05, FR-DSH-01, retención | `supabase/tests/05_decisions_d11_d16.test.sql`, `tests/integration/operations-and-finance.test.ts` (cobros simultáneos), `tests/e2e/v1-closure.spec.ts` | ✅ En verde ([resultados](PROJECT_STATUS.md)) |
+
+| Onboarding | Bienvenida, recorridos por rol y módulo, puesta en marcha, ayuda, persistencia y aislamiento | `supabase/tests/06_onboarding.test.sql`, `src/features/onboarding/__tests__/*`, `tests/e2e/onboarding.spec.ts` | ✅ En verde ([resultados](PROJECT_STATUS.md)) |
+
+| Alta rápida en el turno | Búsqueda por patente, teléfono o nombre; alta de cliente y vehículo atómica e idempotente; patentes duplicadas y de otro titular; permisos separados; aislamiento | `supabase/tests/07_appointment_intake.test.sql`, `tests/integration/appointment-intake.test.ts` (mismas claves, misma patente y mismo box en paralelo), `src/features/agenda/__tests__/*`, `tests/e2e/appointment-intake.spec.ts` | ✅ En verde ([resultados](PROJECT_STATUS.md)) |
 
 La cobertura es por suite y grupo de requisitos; no hay una prueba individual por cada ID.
 

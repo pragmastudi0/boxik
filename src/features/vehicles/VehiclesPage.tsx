@@ -9,6 +9,11 @@ import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import {
+  PLATE_FORMAT_OPTIONS,
+  VEHICLE_TYPE_VALUES,
+  VEHICLE_TYPES,
+} from "@/features/vehicles/vehicle-options";
+import {
   usePermission,
   useWorkspace,
 } from "@/features/workspaces/useWorkspace";
@@ -49,24 +54,6 @@ import { Input } from "@/shared/ui/input";
 
 const LIST_PAGE = 50;
 
-const PLATE_FORMAT_OPTIONS: Array<{ value: PlateFormat; label: string }> = [
-  { value: "mercosur_car", label: "Mercosur auto (AB 123 CD)" },
-  { value: "mercosur_moto", label: "Mercosur moto (A 123 BCD)" },
-  { value: "old_1995", label: "Patente 1995 (ABC 123)" },
-  { value: "other_foreign", label: "Extranjera / especial" },
-  { value: "unplated", label: "Sin patente" },
-];
-
-const VEHICLE_TYPES = [
-  { value: "car", label: "Auto" },
-  { value: "suv", label: "SUV" },
-  { value: "pickup", label: "Pickup" },
-  { value: "van", label: "Utilitario / Van" },
-  { value: "motorcycle", label: "Moto" },
-  { value: "truck", label: "Camión" },
-  { value: "other", label: "Otro" },
-] as const;
-
 const vehicleSchema = z.object({
   customerId: z.string().min(1, "Seleccioná un cliente propietario."),
   plateFormat: z.enum([
@@ -77,15 +64,7 @@ const vehicleSchema = z.object({
     "unplated",
   ]),
   plateRaw: z.string().trim(),
-  vehicleType: z.enum([
-    "car",
-    "suv",
-    "pickup",
-    "van",
-    "motorcycle",
-    "truck",
-    "other",
-  ]),
+  vehicleType: z.enum(VEHICLE_TYPE_VALUES),
   brand: z.string().trim().min(1, "Ingresá la marca."),
   model: z.string().trim().min(1, "Ingresá el modelo."),
   color: z.string().trim(),
@@ -676,6 +655,7 @@ export function VehiclesPage() {
         {canWrite && (
           <Button
             type="button"
+            data-tour="vehicles-new"
             disabled={!isOnline || customers.length === 0}
             onClick={() => {
               setEditing(null);
@@ -687,7 +667,7 @@ export function VehiclesPage() {
         )}
       </div>
 
-      <Card className="p-4">
+      <Card className="p-4" data-tour="vehicles-search">
         <Input
           placeholder="Buscar por patente, marca, modelo o propietario..."
           value={search}
@@ -699,7 +679,7 @@ export function VehiclesPage() {
       </Card>
 
       {filtered.length === 0 ? (
-        <Card>
+        <Card data-tour="vehicles-list">
           <EmptyState
             title="Sin vehículos registrados"
             description="Asociá un vehículo a un cliente para poder agendar turnos o recepciones."
@@ -717,7 +697,7 @@ export function VehiclesPage() {
           />
         </Card>
       ) : (
-        <Card className="overflow-x-auto">
+        <Card className="overflow-x-auto" data-tour="vehicles-list">
           <table className="w-full text-left border-collapse min-w-[680px]">
             <thead>
               <tr className="border-b border-[var(--borde)] text-[12px] uppercase tracking-wider text-[var(--texto-3)]">

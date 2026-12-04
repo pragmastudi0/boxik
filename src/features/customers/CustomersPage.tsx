@@ -9,6 +9,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { useAuth } from "@/features/auth/useAuth";
+import { customerFullNameSchema } from "@/features/customers/customer-rules";
 import {
   usePermission,
   useWorkspace,
@@ -50,10 +51,7 @@ import { Input } from "@/shared/ui/input";
 const LIST_PAGE = 50;
 
 const customerSchema = z.object({
-  fullName: z
-    .string()
-    .trim()
-    .min(2, "Ingresá nombre y apellido (mín. 2 caracteres)."),
+  fullName: customerFullNameSchema,
   phone: z.string().trim(),
   email: z
     .string()
@@ -489,6 +487,7 @@ export function CustomersPage() {
         {canWrite && (
           <Button
             type="button"
+            data-tour="customers-new"
             disabled={!isOnline}
             onClick={() => {
               setEditing(null);
@@ -500,7 +499,10 @@ export function CustomersPage() {
         )}
       </div>
 
-      <Card className="p-4 flex flex-wrap items-center gap-3">
+      <Card
+        className="p-4 flex flex-wrap items-center gap-3"
+        data-tour="customers-search"
+      >
         <div className="flex-1 min-w-[220px]">
           <Input
             placeholder="Buscar por nombre, teléfono o correo..."
@@ -524,7 +526,7 @@ export function CustomersPage() {
       </Card>
 
       {filtered.length === 0 ? (
-        <Card>
+        <Card data-tour="customers-list">
           <EmptyState
             title="Sin clientes para mostrar"
             description="Registrá el primer cliente del lavadero o ajustá el filtro de búsqueda."
@@ -540,7 +542,7 @@ export function CustomersPage() {
           />
         </Card>
       ) : (
-        <Card className="overflow-x-auto">
+        <Card className="overflow-x-auto" data-tour="customers-list">
           <table className="w-full text-left border-collapse min-w-[680px]">
             <thead>
               <tr className="border-b border-[var(--borde)] text-[12px] uppercase tracking-wider text-[var(--texto-3)]">

@@ -192,7 +192,7 @@ export function DashboardPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5" data-tour="dashboard-period">
           {(
             [
               { id: "day", label: "Día" },
@@ -225,7 +225,10 @@ export function DashboardPage() {
       </div>
 
       {/* KPIs Operativos (FR-DSH-01) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div
+        className="grid grid-cols-2 lg:grid-cols-4 gap-4"
+        data-tour="dashboard-ops-kpis"
+      >
         {(
           [
             ["Turnos programados", summary.operations.total_appointments],
@@ -255,7 +258,10 @@ export function DashboardPage() {
       {/* KPIs y gráfico financiero solo si dashboard.finance */}
       {summary.has_finance_access && summary.finance && (
         <>
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+          <div
+            className="grid grid-cols-2 lg:grid-cols-3 gap-4"
+            data-tour="dashboard-finance"
+          >
             <Card className="p-4">
               <div className="text-[12px] uppercase tracking-wide text-[var(--texto-3)]">
                 Ingresos netos
@@ -282,7 +288,10 @@ export function DashboardPage() {
             </Card>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div
+            className="grid grid-cols-1 sm:grid-cols-3 gap-4"
+            data-tour="dashboard-balances"
+          >
             <Card className="p-4">
               <div className="text-[12px] uppercase tracking-wide text-[var(--texto-3)]">
                 Pendiente de cobro
@@ -377,7 +386,7 @@ export function DashboardPage() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <Card className="p-5 space-y-3">
+        <Card className="p-5 space-y-3" data-tour="dashboard-status-chart">
           <div className="flex items-center justify-between">
             <h2 className="text-[16px] font-semibold">
               Vehículos por estado operativo
@@ -414,7 +423,7 @@ export function DashboardPage() {
           )}
         </Card>
 
-        <Card className="p-5 space-y-3">
+        <Card className="p-5 space-y-3" data-tour="dashboard-productivity">
           <h2 className="text-[16px] font-semibold">
             Productividad por operario (puntos ponderados)
           </h2>

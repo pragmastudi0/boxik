@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import type { AgendaService } from "@/features/agenda/agenda-model";
 import { AvailabilityPicker } from "@/features/agenda/AvailabilityPicker";
+import { IntakePicker } from "@/features/agenda/IntakePicker";
+import { submitLabel } from "@/features/agenda/intake-model";
+import { useAppointmentIntake } from "@/features/agenda/useAppointmentIntake";
 import { usePermission } from "@/features/workspaces/useWorkspace";
 import { useOnlineStatus } from "@/shared/hooks/useOnlineStatus";
 import { mapDatabaseErrorMessage } from "@/shared/lib/errors";
 import { formatMoneyFromMinor } from "@/shared/lib/money";
-import { formatPlateForDisplay, type PlateFormat } from "@/shared/lib/plate";
 import { getSupabaseClient } from "@/shared/lib/supabase";
 import { zonedToIso } from "@/shared/lib/workspace-time";
 import { Button } from "@/shared/ui/button";
@@ -26,8 +28,6 @@ export function CreateAppointmentModal({
   wsId,
   timeZone,
   defaultDateStr,
-  customers,
-  vehicles,
   boxes,
   services,
   onCreated,
@@ -37,15 +37,6 @@ export function CreateAppointmentModal({
   wsId: string;
   timeZone: string;
   defaultDateStr: string;
-  customers: Array<{ id: string; full_name: string }>;
-  vehicles: Array<{
-    id: string;
-    customer_id: string;
-    brand: string;
-    model: string;
-    plate_normalized: string | null;
-    plate_format: string;
-  }>;
   boxes: Array<{ id: string; name: string }>;
   services: AgendaService[];
   onCreated: () => Promise<void>;
@@ -55,9 +46,11 @@ export function CreateAppointmentModal({
   const isOnline = useOnlineStatus();
   const supabase = getSupabaseClient();
 
-  const [customerId, setCustomerId] = useState(customers[0]?.id ?? "");
-  const customerVehicles = vehicles.filter((v) => v.customer_id === customerId);
-  const [vehicleId, setVehicleId] = useState(customerVehicles[0]?.id ?? "");
+  const intake = useAppointmentIntake(wsId);
+  const searchRef = useRef<HTMLInputElement>(null);
+  // Una clave por apertura del formulario: el doble clic y los reintentos no duplican nada
+  const [idempotencyKey] = useState(() => crypto.randomUUID());
+  const [showErrors, setShowErrors] = useState(false);
   const [boxId, setBoxId] = useState(boxes[0]?.id ?? "");
   const [dateStr, setDateStr] = useState(defaultDateStr);
   const [timeStr, setTimeStr] = useState("10:00");
@@ -68,12 +61,6 @@ export function CreateAppointmentModal({
   const [notes, setNotes] = useState("");
   const [offHoursReason, setOffHoursReason] = useState("");
   const [busy, setBusy] = useState(false);
-
-  const handleCustomerChange = (nextCustId: string) => {
-    setCustomerId(nextCustId);
-    const firstVeh = vehicles.find((v) => v.customer_id === nextCustId);
-    setVehicleId(firstVeh?.id ?? "");
-  };
 
   const toggleService = (svcId: string) => {
     setSelectedServiceIds((prev) =>
@@ -90,9 +77,22 @@ export function CreateAppointmentModal({
     .filter((s) => selectedServiceIds.includes(s.id))
     .reduce((acc, s) => acc + s.estimated_minutes, 0);
 
+  const payload = intake.payload;
+  const label = submitLabel({
+    isWalkIn,
+    newCustomer: intake.selection?.customer.kind === "new",
+    newVehicle: intake.selection?.vehicle?.kind === "new",
+  });
+
   const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
-    if (!supabase || !wsId || !customerId || !vehicleId) return;
+    if (busy || !supabase || !wsId) return;
+    if (!payload) {
+      setShowErrors(true);
+      toast.error(intake.blocker ?? "Completá el cliente y el vehículo.");
+      if (!intake.selection) searchRef.current?.focus();
+      return;
+    }
     if (selectedServiceIds.length === 0) {
       toast.error("Seleccioná al menos un servicio.");
       return;
@@ -107,11 +107,30 @@ export function CreateAppointmentModal({
         ? new Date().toISOString()
         : zonedToIso(dateStr, timeStr, timeZone);
 
-      const { error } = await supabase.rpc("create_appointment", {
+      // Una sola operación atómica: si la reserva falla, no queda ningún alta
+      const { error } = await supabase.rpc("create_appointment_with_intake", {
         p_workspace_id: wsId,
-        p_customer_id: customerId,
-        p_vehicle_id: vehicleId,
-        p_box_id: (boxId || null) as unknown as string,
+        p_idempotency_key: idempotencyKey,
+        p_customer_id: payload.customerId,
+        p_new_customer: payload.newCustomer
+          ? {
+              full_name: payload.newCustomer.full_name,
+              phone_raw: payload.newCustomer.phone_raw,
+              phone_e164: payload.newCustomer.phone_e164,
+            }
+          : undefined,
+        p_vehicle_id: payload.vehicleId,
+        p_new_vehicle: payload.newVehicle
+          ? {
+              plate_raw: payload.newVehicle.plate_raw,
+              plate_format: payload.newVehicle.plate_format,
+              vehicle_type: payload.newVehicle.vehicle_type,
+              brand: payload.newVehicle.brand,
+              model: payload.newVehicle.model,
+              color: payload.newVehicle.color,
+            }
+          : undefined,
+        p_box_id: boxId || undefined,
         p_scheduled_start: startIso,
         p_service_ids: selectedServiceIds,
         p_is_walk_in: isWalkIn,
@@ -120,6 +139,7 @@ export function CreateAppointmentModal({
       });
 
       if (error) {
+        // Los datos cargados se conservan para corregir y reintentar
         toast.error(mapDatabaseErrorMessage(error));
         return;
       }
@@ -136,7 +156,13 @@ export function CreateAppointmentModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[580px]">
+      <DialogContent
+        className="max-w-[580px]"
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          searchRef.current?.focus();
+        }}
+      >
         <DialogHeader>
           <DialogTitle>Nuevo turno o recepción</DialogTitle>
         </DialogHeader>
@@ -147,7 +173,10 @@ export function CreateAppointmentModal({
           className="px-6 py-4 space-y-4 max-h-[75vh] overflow-y-auto"
         >
           {canReceive && (
-            <label className="flex items-center gap-2 text-[14px] font-medium cursor-pointer">
+            <label
+              className="flex items-center gap-2 text-[14px] font-medium cursor-pointer"
+              data-tour="appointment-walkin"
+            >
               <input
                 type="checkbox"
                 checked={isWalkIn}
@@ -161,49 +190,16 @@ export function CreateAppointmentModal({
             </label>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <FormField label="Cliente" htmlFor="ag-cust" required>
-              <select
-                id="ag-cust"
-                value={customerId}
-                onChange={(e) => {
-                  handleCustomerChange(e.target.value);
-                }}
-                className="w-full h-10 rounded-[8px] border border-[var(--borde-campo)] bg-[var(--superficie)] px-3 text-[14px]"
-              >
-                <option value="">Seleccionar cliente...</option>
-                {customers.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.full_name}
-                  </option>
-                ))}
-              </select>
-            </FormField>
+          <IntakePicker
+            intake={intake}
+            showErrors={showErrors}
+            searchRef={searchRef}
+          />
 
-            <FormField label="Vehículo" htmlFor="ag-veh" required>
-              <select
-                id="ag-veh"
-                value={vehicleId}
-                onChange={(e) => {
-                  setVehicleId(e.target.value);
-                }}
-                className="w-full h-10 rounded-[8px] border border-[var(--borde-campo)] bg-[var(--superficie)] px-3 text-[14px]"
-              >
-                <option value="">Seleccionar vehículo...</option>
-                {customerVehicles.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {formatPlateForDisplay(
-                      v.plate_normalized,
-                      v.plate_format as PlateFormat,
-                    )}{" "}
-                    · {v.brand} {v.model}
-                  </option>
-                ))}
-              </select>
-            </FormField>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div
+            className="grid grid-cols-1 md:grid-cols-3 gap-3"
+            data-tour="appointment-schedule"
+          >
             <FormField label="Box" htmlFor="ag-box">
               <select
                 id="ag-box"
@@ -247,7 +243,7 @@ export function CreateAppointmentModal({
             </FormField>
           </div>
 
-          <div>
+          <div data-tour="appointment-services">
             <div className="text-[13px] font-medium mb-2">
               Servicios ({selectedServiceIds.length} seleccionados ·{" "}
               {selectedTotalMinutes} min ·{" "}
@@ -285,18 +281,20 @@ export function CreateAppointmentModal({
           </div>
 
           {!isWalkIn && (
-            <AvailabilityPicker
-              wsId={wsId}
-              timeZone={timeZone}
-              boxId={boxId}
-              dateStr={dateStr}
-              timeStr={timeStr}
-              durationMinutes={selectedTotalMinutes}
-              onPick={setTimeStr}
-              canAuthorizeOffHours={canAuthorizeOffHours}
-              offHoursReason={offHoursReason}
-              onOffHoursReasonChange={setOffHoursReason}
-            />
+            <div data-tour="appointment-availability">
+              <AvailabilityPicker
+                wsId={wsId}
+                timeZone={timeZone}
+                boxId={boxId}
+                dateStr={dateStr}
+                timeStr={timeStr}
+                durationMinutes={selectedTotalMinutes}
+                onPick={setTimeStr}
+                canAuthorizeOffHours={canAuthorizeOffHours}
+                offHoursReason={offHoursReason}
+                onOffHoursReasonChange={setOffHoursReason}
+              />
+            </div>
           )}
 
           {isWalkIn && canAuthorizeOffHours && (
@@ -325,7 +323,7 @@ export function CreateAppointmentModal({
             />
           </FormField>
 
-          <DialogFooter className="px-0 pb-0">
+          <DialogFooter className="px-0 pb-0" data-tour="appointment-submit">
             <Button
               type="button"
               variant="secondary"
@@ -335,12 +333,8 @@ export function CreateAppointmentModal({
             >
               Cancelar
             </Button>
-            <Button
-              type="submit"
-              disabled={!isOnline || !customerId || !vehicleId}
-              loading={busy}
-            >
-              {isWalkIn ? "Recibir vehículo" : "Confirmar turno"}
+            <Button type="submit" disabled={!isOnline} loading={busy}>
+              {label}
             </Button>
           </DialogFooter>
         </form>

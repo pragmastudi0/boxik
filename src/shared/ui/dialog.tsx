@@ -6,9 +6,18 @@ export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
+// Capas que conviven con un diálogo abierto sin cerrarlo (por ejemplo, la guía de Boxik)
+function isFromCoexistingLayer(target: EventTarget | null): boolean {
+  return (
+    target instanceof Element && target.closest("[data-tour-layer]") !== null
+  );
+}
+
 export function DialogContent({
   className,
   children,
+  onInteractOutside,
+  onFocusOutside,
   ...props
 }: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>) {
   return (
@@ -19,6 +28,20 @@ export function DialogContent({
           "fixed left-1/2 top-1/2 z-50 w-[calc(100%-24px)] max-w-[480px] -translate-x-1/2 -translate-y-1/2 rounded-[16px] border border-[var(--borde)] bg-[var(--superficie)] text-[var(--texto)] shadow-[var(--sombra)] focus:outline-none",
           className,
         )}
+        onInteractOutside={(e) => {
+          if (isFromCoexistingLayer(e.target)) {
+            e.preventDefault();
+            return;
+          }
+          onInteractOutside?.(e);
+        }}
+        onFocusOutside={(e) => {
+          if (isFromCoexistingLayer(e.target)) {
+            e.preventDefault();
+            return;
+          }
+          onFocusOutside?.(e);
+        }}
         {...props}
       >
         {children}

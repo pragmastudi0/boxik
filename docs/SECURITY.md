@@ -82,6 +82,8 @@ Se auditan como mínimo: membresías, roles, permisos, invitaciones, configuraci
 
 Cada registro guarda actor, si actuó como SUPERADMIN, acción, entidad, estado anterior y posterior (**evitando acumular datos personales innecesarios, credenciales, tokens o información sensible dentro de los logs**), workspace y fecha. `audit_logs` no admite modificaciones ni borrados desde la app; su retención se gobierna mediante una **política de retención configurable a nivel de plataforma** (**D-10 aprobada**). D-16 fija 24 meses para la auditoría operativa e implementa la limpieza, **desactivada** hasta su aprobación ([DEPLOYMENT](DEPLOYMENT.md#5-limpieza-de-auditoría-d-16)).
 
+**Excepción — onboarding:** `save_onboarding_progress` no audita. Guarda el paso de un recorrido y si la lista de puesta en marcha está minimizada: preferencias de interfaz de la propia persona, sin datos de negocio. Las tablas y RPC del onboarding no amplían permisos: los recorridos y el centro de ayuda filtran los pasos con los permisos que ya resuelve la base (`get_my_permissions`), y ninguna guía ejecuta operaciones. La persona abre los formularios reales y confirma ella misma. Los textos no incluyen datos de clientes.
+
 ## 10. Privacidad (Ley 25.326)
 
 - Minimización: solo se piden los datos necesarios (email del cliente es opcional).

@@ -75,7 +75,7 @@ Ser SUPERADMIN **no** convierte a nadie en miembro de un workspace, y ser Owner 
 | `services.read` | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `services.manage` | ✅ | ✅ | — | — | — |
 | `agenda.read` | ✅ | ✅ | ✅ | — | ✅ |
-| `appointments.create/update/cancel` | ✅ | ✅ | ✅ | — | — |
+| `appointments.create/update/cancel` ⁴ | ✅ | ✅ | ✅ | — | — |
 | `appointments.schedule_exception` | ✅ | ✅ | — | — | — |
 | `appointments.receive/deliver` | ✅ | ✅ | ✅ | — | — |
 | `appointments.work` | ✅ | ✅ | — | ✅ | — |
@@ -104,6 +104,8 @@ Ser SUPERADMIN **no** convierte a nadie en miembro de un workspace, y ser Owner 
 > Admin no tiene permisos financieros sensibles por defecto: el pedido lo define como "administrador operativo". Un Owner puede crear un rol personalizado que los combine.
 
 ³ `anonymize_customer` exige además el rol Owner: otorgar el permiso a un rol personalizado no alcanza (D-14). Las correcciones de caja cerrada (D-13) usan los permisos existentes: `payments.void`, `expenses.manage` y `cash.operate`.
+
+⁴ Para dar de alta un cliente o un vehículo desde el formulario del turno (`create_appointment_with_intake`), además de `appointments.create` hacen falta `customers.write` o `vehicles.write`, según corresponda; la recepción directa exige también `appointments.receive`. Un rol personalizado que solo reserva puede buscar y usar registros existentes, pero no crearlos.
 
 ## 5. Reglas contra el escalamiento de privilegios
 

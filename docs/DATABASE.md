@@ -113,6 +113,25 @@ stateDiagram-v2
   delivered --> [*]
 ```
 
+#### Alta rápida desde el turno (`20261203000015`)
+
+| Tabla | Propósito | Reglas |
+|---|---|---|
+| `appointment_intake_requests` | Idempotencia de la operación completa | `idempotency_key`, `appointment_id`, `customer_id`, `vehicle_id`, `created_customer`, `created_vehicle`, `created_by`. Único `(workspace_id, idempotency_key)`; FK compuestas a turno, cliente y vehículo. RLS forzado y **sin acceso directo**: solo la RPC la usa |
+
+- `boxik.create_appointment_with_intake(p_workspace_id, p_idempotency_key, p_customer_id | p_new_customer, p_vehicle_id | p_new_vehicle, p_box_id, p_scheduled_start, p_service_ids, p_is_walk_in, p_notes, p_off_hours_reason)` devuelve `jsonb {appointment_id, customer_id, vehicle_id, created_customer, created_vehicle, replayed}`.
+  - Exige `appointments.create`. Si hay alta, exige además `customers.write` o `vehicles.write`: el permiso de reservar no habilita a dar altas.
+  - Valida nombre, teléfono E.164 y patente según su formato (`boxik_private.validate_plate`).
+  - Inserta cliente y vehículo, audita `customer.created` y `vehicle.created` sin datos personales y llama a `create_appointment`, que conserva sus reglas de disponibilidad, superposición, horario, recepción, titularidad y auditoría.
+  - Todo ocurre en la misma transacción: si la reserva falla, no queda ningún alta.
+  - **Idempotencia:** toma un bloqueo transaccional por clave. Si la clave ya existe y es de la misma persona, devuelve el resultado con `replayed = true`; si es de otra, devuelve `idempotency_key_conflict`.
+  - **Patentes:** una patente activa repetida devuelve `vehicle_plate_already_registered` y nunca cambia el titular.
+  - **Otros errores:** `intake_customer_required`, `intake_vehicle_required`, `customer_name_invalid`, `customer_phone_invalid`, `vehicle_plate_invalid`, `vehicle_type_invalid`, `vehicle_brand_model_required` e `idempotency_key_required`.
+- `boxik.search_intake(p_workspace_id, p_term, p_limit)` es `security invoker`: aplica la RLS de quien busca, así que el Operador no ve nada.
+  - Busca por prefijo de patente normalizada, dígitos del teléfono o nombre (`ilike` con comodines escapados).
+  - Excluye archivados y anonimizados.
+  - Devuelve hasta 20 clientes con sus vehículos activos y marca la patente exacta.
+
 ### 2.5 Empleados y trabajos (Fase 4)
 
 | Tabla | Propósito | Notas |
@@ -178,6 +197,17 @@ Las correcciones no tienen `cash_session_id`, llevan la fecha real y restan en l
 | `message_templates` | Plantillas | `template_key` (`confirm_appointment`, `remind_appointment`, `vehicle_received`, `vehicle_ready`, `thank_you`, `recover_customer`), `title`, `body`, `is_active`; `unique (workspace_id, template_key)` |
 
 Registramos "se generó/abrió el enlace de WhatsApp", **no** "se envió": Boxik no puede saber si el usuario envió el mensaje.
+
+### 2.8 Onboarding (`20261203000014`)
+
+| Tabla | Propósito | Reglas |
+|---|---|---|
+| `onboarding_progress` | Avance de cada persona en los recorridos guiados y la lista de puesta en marcha | `user_id`, `workspace_id` (nulo solo para `platform.*`, la consola SUPERADMIN), `tour_id`, `tour_version`, `status` (`in_progress`/`completed`/`skipped`; sin fila = sin empezar), `last_step_id`, `last_step_index`, `collapsed`, `started_at`, `completed_at`, `skipped_at`. Único `nulls not distinct (user_id, workspace_id, tour_id)`. Check: `workspace_id` nulo si y solo si `tour_id` empieza con `platform.` |
+
+- No guarda datos de negocio: es una preferencia de interfaz de cada persona. Se borra en cascada con el usuario o el workspace.
+- Escritura solo por `boxik.save_onboarding_progress(p_workspace_id, p_tour_id, p_tour_version, p_status, p_step_id, p_step_index, p_collapsed)`. Es un upsert de la fila de `auth.uid()`; volver a empezar reinicia `started_at` y limpia `skipped_at`; `p_collapsed` nulo conserva el valor. Errores: `onboarding_invalid_tour` y `onboarding_invalid_status` (`22023`).
+- **Sin auditoría, a propósito:** no es una operación sensible y se escribe en cada paso de un recorrido. Queda como [decisión pendiente](PROJECT_STATUS.md#8-decisiones).
+- `boxik.get_workspace_setup_status(p_workspace_id)` es de solo lectura y exige `workspace.settings.manage`. Devuelve un `jsonb` de booleanos calculados con datos reales: `business_profile` (dirección y teléfono), `business_hours`, `boxes`, `services` (activos), `payment_methods` (alguno editado o algún cobro), `cash`, `employees`, `team` (más de un miembro activo o una invitación vigente), `customers` y `appointments`.
 
 ## 3. Funciones y triggers estándar
 
