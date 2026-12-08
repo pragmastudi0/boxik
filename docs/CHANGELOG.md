@@ -4,6 +4,26 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Equipo unificado: el puesto es el rol (2026-12-08)
+
+#### Cambiado
+- **Equipo y roles** y **Personal** pasan a ser una sola pantalla, **Equipo** (`/w/:slug/equipo`), con una fila por persona: ficha de personal, cuenta, invitación y puesto juntos. `/personal` redirige.
+- **El puesto es el rol.** Se quita el puesto de texto libre:
+  - si la persona tiene cuenta, su puesto es el rol de la cuenta y **Cambiar rol** cambia ambos;
+  - sin cuenta, se elige un rol del catálogo y se propone al darle acceso.
+- **Dar acceso** desde la fila invita con la ficha asociada. Al aceptar, la cuenta queda vinculada sola. **Invitar** puede crear la ficha y la invitación juntas, y **Sumar al personal** crea la ficha de una cuenta existente.
+- Una sola entrada de menú, **Equipo**, en Gestión, visible con `employees.read` o `members.read`. La guía de Equipo pasa a la versión 2.
+
+#### Agregado
+- Migración `20261203000016`:
+  - `employees.role_id`, con backfill desde la cuenta vinculada u Operador;
+  - triggers que imponen el rol de la membresía a la ficha vinculada, validan el workspace del rol y reservan el puesto Propietario a un Owner;
+  - `workspace_invitations.employee_id`;
+  - `create_invitation` con `p_employee_id` opcional;
+  - vinculación auditada al aceptar.
+- `employees.position` queda como columna heredada, sin escritura.
+- Pruebas: `supabase/tests/08_team_role_as_position.test.sql`, `src/features/team/__tests__/team-model.test.ts` y `tests/e2e/team.spec.ts`.
+
 ### Alta rápida de cliente y vehículo en el turno (2026-12-04)
 
 #### Agregado

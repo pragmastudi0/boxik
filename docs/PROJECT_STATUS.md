@@ -14,6 +14,7 @@ Fecha: 2026-12-04. Es el único informe de estado vigente. Los de `phases/` son 
 - **Pendiente de publicar:** corrección de los enlaces de invitación y plantillas de correo (rama `feat/correos-marca`). Hasta entonces, una persona nueva no puede activar su cuenta desde el correo.
 - La base local de trabajo puede no tener la migración `20261203000013`: verificalo antes de usarla.
 - **Onboarding y alta rápida en el turno (rama `feat/onboarding`, PR #5):** migraciones `20261203000014` y `20261203000015` aplicadas y probadas solo en un stack descartable. **No están aplicadas** en la base local de trabajo ni en producción.
+- **Equipo unificado, puesto = rol (2026-12-08):** migración `20261203000016` y cambio en `boxik-invite-user`. Aplicados solo en un stack descartable.
 
 ## 2. Inventario de módulos
 
@@ -26,7 +27,7 @@ Fecha: 2026-12-04. Es el único informe de estado vigente. Los de `phases/` son 
 | Clientes · Vehículos · Servicios | `/clientes`, `/vehiculos`, `/servicios` | COMPLETO |
 | Caja y finanzas | `/caja` | COMPLETO |
 | CRM y WhatsApp manual | `/crm` | COMPLETO |
-| Personal · Equipo y roles | `/personal`, `/equipo` | COMPLETO |
+| Equipo (personal, accesos y roles) | `/equipo` (`/personal` redirige) | COMPLETO |
 | Configuración | `/configuracion` | COMPLETO |
 | Auditoría | `/auditoria` | COMPLETO; limpieza por retención implementada y desactivada (D-16) |
 | Consola SUPERADMIN | `/platform.html` | COMPLETO |
@@ -150,6 +151,24 @@ Mismo stack descartable `boxik-onb`, con las 20 migraciones. Orden: integración
 - **Verificación visual** con capturas: escritorio claro y oscuro, celular de 390 px sin scroll horizontal, y aviso de patente de otro titular.
 - **No se ejecutó** contra la base local de trabajo.
 
+### Equipo unificado, puesto = rol (2026-12-08)
+
+Stack descartable `boxiktmp` (puertos 5552x), copia del repo con las 21 migraciones. Orden: reset, `test:db`, integración y E2E con un worker.
+
+| Comando | Dónde | Resultado |
+|---|---|---|
+| `npm run format:check`, `lint`, `typecheck` | Repo | ✅ |
+| `npm test` | Repo | ✅ 106/106, 8 de `team-model` |
+| `npm run test:db` | Descartable | ✅ 359/359, 29 de `08_team_role_as_position` |
+| `npm run test:integration` | Descartable | ✅ 24/24, 1 nueva: Dar acceso por la Edge Function |
+| `npm run test:e2e` | Descartable | ✅ 40/40, 2 de `team.spec.ts` |
+| `npm run build` | Repo | ✅ |
+
+- **pgTAP detectó** que `workspace_invitations` tiene permisos de lectura por columna: sin otorgar `employee_id`, la pantalla no cargaba. Corregido en la misma migración.
+- **Verificación visual** a 320 px, en claro y oscuro, sin scroll horizontal.
+- Durante la corrida, otra sesión apagó Docker Desktop. Se volvió a encender con autorización y hubo que reiniciar a mano el runtime de Edge Functions del descartable.
+- **No se ejecutó** contra la base local de trabajo, que sigue sin las migraciones 13 a 16.
+
 ## 8. Decisiones
 
 D-11 a D-16 están aprobadas e implementadas en local ([REQUIREMENTS](REQUIREMENTS.md#4-decisiones-de-negocio-aprobadas-d-11-a-d-16)). **Inconsistencias históricas en la base local:** ninguna (0 sobrepagos, 0 anulaciones posteriores a un cierre, 0 clientes anonimizados con el alcance anterior, 0 reservas vencidas).
@@ -165,6 +184,8 @@ Pendientes de PRAGMA:
 | 5 | Onboarding fuera de REQUIREMENTS | Se implementó por pedido directo de PRAGMA. Falta sumarlo como requisito |
 | 6 | Publicar el onboarding y el alta rápida | Aplicar `20261203000014` y `20261203000015`, en ese orden, en la base local y en el proyecto compartido. Sin la 14, la app funciona pero no muestra bienvenida, puesta en marcha ni estado de las guías. **Sin la 15 no se pueden crear turnos desde la agenda**: el formulario usa `search_intake` y `create_appointment_with_intake`. Publicar el frontend solo después de la migración |
 | 7 | Alta rápida fuera de REQUIREMENTS | Se implementó por pedido directo de PRAGMA. Falta sumarla como requisito de FR-AGD |
+| 9 | Publicar Equipo unificado | Aplicar `20261203000016` después de la 15, redesplegar `boxik-invite-user` y recién entonces el frontend. La función desplegada hoy sigue funcionando con la migración nueva (el parámetro `p_employee_id` es opcional), pero sin redesplegarla **Dar acceso** no vincula la ficha al aceptar |
+| 10 | Puesto de texto libre | `employees.position` queda sin uso y sin escritura. Los textos anteriores (por ejemplo, "Lavador senior") no se migran a roles: cada ficha sin cuenta pasó a Operador. Si se quiere conservar la especialidad, hace falta un campo nuevo o roles personalizados |
 | 8 | Transferencia de titularidad desde el turno | Se registra al confirmarla, aunque después no se reserve el turno: es un cambio explícito, con motivo y auditado, por la RPC existente. Confirmar si debe ir dentro de la misma operación del turno |
 
 ## 9. Requisitos para producción

@@ -208,6 +208,83 @@ describe("autenticación, invitaciones, Mailpit, MFA SUPERADMIN y bundles", () =
     }
   });
 
+  it("Dar acceso desde Equipo: la invitación lleva la ficha y al aceptarse la vincula con su puesto", async () => {
+    const { client: ownerA } = await signInAs("owner.a@test.local");
+    const { client: nomember } = await signInAs("nomember@test.local");
+
+    const { data: employee, error: insertErr } = await ownerA
+      .from("employees")
+      .insert({
+        workspace_id: WS_A_ID,
+        full_name: `Ficha ${String(Date.now())}`,
+        role_id: ROLE_RECEP_ID,
+      })
+      .select("id, role_id")
+      .single();
+    expect(insertErr).toBeNull();
+    const employeeId = employee?.id ?? "";
+    expect(employee?.role_id).toBe(ROLE_RECEP_ID);
+
+    let memberId: string | null = null;
+    let invitationId: string | null = null;
+    try {
+      const inviteRes = await ownerA.functions.invoke<{
+        ok: boolean;
+        invitation_id: string;
+        invite_path: string;
+      }>("boxik-invite-user", {
+        body: {
+          action: "workspace_invite",
+          workspace_id: WS_A_ID,
+          email: "nomember@test.local",
+          role_id: ROLE_OPER_ID,
+          employee_id: employeeId,
+          app_origin: "http://127.0.0.1:5173",
+        },
+      });
+      expect(inviteRes.error).toBeNull();
+      expect(inviteRes.data?.ok).toBe(true);
+      invitationId = inviteRes.data?.invitation_id ?? null;
+
+      const { data: invRow } = await ownerA
+        .from("workspace_invitations")
+        .select("employee_id, status")
+        .eq("id", invitationId ?? "")
+        .single();
+      expect(invRow).toEqual({ employee_id: employeeId, status: "pending" });
+
+      const token =
+        inviteRes.data?.invite_path.split("/invitacion/")[1]?.split("?")[0] ??
+        "";
+      const { data: acceptRows, error: acceptErr } = await nomember.rpc(
+        "accept_invitation",
+        { p_token: token },
+      );
+      expect(acceptErr).toBeNull();
+      memberId = acceptRows?.[0]?.member_id ?? null;
+
+      const { data: linked } = await ownerA
+        .from("employees")
+        .select("member_id, role_id")
+        .eq("id", employeeId)
+        .single();
+      expect(linked?.member_id).toBe(memberId);
+      // El rol de la invitación pasa a ser el puesto de la ficha
+      expect(linked?.role_id).toBe(ROLE_OPER_ID);
+    } finally {
+      await adminClient.from("employees").delete().eq("id", employeeId);
+      if (memberId) {
+        await adminClient.from("workspace_members").delete().eq("id", memberId);
+      }
+      if (invitationId) {
+        await adminClient
+          .from("workspace_invitations")
+          .delete()
+          .eq("id", invitationId);
+      }
+    }
+  });
+
   it("SUPERADMIN exige MFA TOTP aal2 en backend, crea espacios idempotentes y no hereda acceso operativo", async () => {
     const { client: superadmin } = await signInAs(
       "superadmin@pragma.test.local",

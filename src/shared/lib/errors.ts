@@ -23,6 +23,13 @@ const DOMAIN_ERROR_MESSAGES: Record<string, string> = {
     "Ese correo ya pertenece a un integrante activo de este espacio.",
   pending_invitation_exists:
     "Ya existe una invitación pendiente vigente para ese correo en este espacio.",
+  invalid_role_for_workspace: "Ese rol no pertenece a este espacio.",
+  member_invalid_for_workspace:
+    "Esa cuenta no está activa en este espacio o ya no existe.",
+  employee_invalid_for_invitation:
+    "Esa persona ya tiene una cuenta vinculada o no pertenece a este espacio.",
+  employee_invitation_pending:
+    "Esa persona ya tiene una invitación pendiente. Revocala para enviar otra.",
   invitation_already_used: "Esta invitación ya fue utilizada anteriormente.",
   invitation_revoked: "Esta invitación fue revocada por el administrador.",
   invitation_expired:

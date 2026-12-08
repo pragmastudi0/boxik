@@ -13,6 +13,7 @@ type RequestBody =
       workspace_id: string;
       email: string;
       role_id: string;
+      employee_id?: string | null;
       expires_in_days?: number;
       app_origin?: string;
     }
@@ -184,6 +185,7 @@ Deno.serve(async (req: Request) => {
           p_email: payload.email,
           p_role_id: payload.role_id,
           p_expires_in_days: payload.expires_in_days ?? 7,
+          p_employee_id: payload.employee_id ?? null,
         },
       );
 
