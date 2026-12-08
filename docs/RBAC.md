@@ -29,7 +29,7 @@ Ser SUPERADMIN **no** convierte a nadie en miembro de un workspace, y ser Owner 
 | core | `members.invite` | Invitar usuarios |
 | core | `members.manage` | Cambiar roles, suspender, revocar |
 | core | `roles.manage` | Crear y editar roles personalizados |
-| core | `audit.read` | Ver auditoría del espacio |
+| core | `audit.read` | Leer `audit_logs` del espacio (sin pantalla en la app desde el 2026-12-08) |
 | core | `dashboard.read` | Ver indicadores operativos |
 | customers | `customers.read` · `customers.write` · `customers.archive` · `customers.anonymize` | Clientes |
 | customers | `vehicles.read` · `vehicles.write` · `vehicles.archive` | Vehículos |

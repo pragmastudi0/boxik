@@ -45,9 +45,7 @@ test.describe("Fase 2 — Auth, Multi-workspace, RBAC y SUPERADMIN", () => {
     await expect(
       page.getByRole("link", { name: "Configuración", exact: true }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Auditoría", exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "Auditoría" })).toHaveCount(0);
 
     // Cambiar a Workspace B (Operador): permisos administrativos desaparecen por completo
     await page.getByRole("button", { name: "Cambiar espacio" }).first().click();

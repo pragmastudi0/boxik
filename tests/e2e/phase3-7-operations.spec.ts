@@ -73,12 +73,9 @@ test.describe("Fases 3-7 — Operación integral, finanzas, CRM WhatsApp, D-08 y
     await expect(waLink).toHaveAttribute("rel", /noopener/);
     await page.getByRole("button", { name: "Cerrar" }).click();
 
-    // Auditoría
-    await page.getByRole("link", { name: "Auditoría", exact: true }).click();
-    await expect(page).toHaveURL(/\/w\/del-parque\/auditoria$/);
-    await expect(
-      page.getByRole("heading", { name: /Auditoría/i }),
-    ).toBeVisible();
+    // Auditoría y PWA no tienen pantalla: la auditoría se registra solo en la base
+    await expect(page.getByRole("link", { name: "Auditoría" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "PWA y red" })).toHaveCount(0);
   });
 
   test("oper.a (D-08) accede únicamente a Mis trabajos sin exposición de clientes ni caja", async ({
