@@ -119,6 +119,7 @@ Todas se aplican **en RPC del lado servidor**; no existen políticas que permita
 6. **`platform_admins` no tiene políticas de escritura** para `authenticated`. Solo `grant_platform_admin`, que exige ser SUPERADMIN vigente con MFA (`aal2`, D-07), y queda auditada.
 7. **Un miembro con `members.manage` no puede modificar a otro con más permisos** que él (Admin no puede tocar a un Owner).
 8. **Invitaciones:** el rol queda fijado en la invitación; aceptar no permite elegir otro rol.
+9. **Puesto = rol:** el puesto de una ficha de personal (`employees.role_id`) es un rol. No otorga permisos por sí mismo; solo se convierte en acceso mediante una invitación, que vuelve a aplicar las reglas 1 y 2. Una ficha vinculada siempre toma el rol de su membresía; sin cuenta, el rol debe ser de sistema o del mismo workspace, y el puesto Propietario solo lo asigna un Owner. Lo aplican triggers en la base.
 
 ## 6. Cómo se aplica
 
@@ -128,6 +129,7 @@ Todas se aplican **en RPC del lado servidor**; no existen políticas que permita
 | Escritura simple | Políticas `WITH CHECK` con el permiso de escritura + privilegios de columna |
 | Operaciones compuestas | RPC `SECURITY DEFINER` que llaman a `boxik_private.assert_permission(ws, 'x')` antes de cualquier efecto |
 | Alcance `assigned` | Políticas adicionales que cruzan con `appointment_assignments` del empleado vinculado al miembro |
+| Pantalla Equipo | Visible con `employees.read` o `members.read`; cada acción pide su permiso: fichas con `employees.manage`, invitar con `members.invite`, cambiar rol o revocar con `members.manage`, roles personalizados con `roles.manage` |
 | Entitlements | La misma función de autorización descarta permisos de módulos no habilitados |
 | Interfaz | `usePermission('x')` para ocultar o deshabilitar acciones — **solo experiencia** |
 

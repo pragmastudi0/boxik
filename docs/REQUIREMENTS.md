@@ -127,7 +127,7 @@ Cada requisito tiene un identificador estable para trazarlo con pruebas y fases.
 
 | ID | Requisito | Prio |
 |---|---|---|
-| FR-EMP-01 | Empleados por workspace, con o sin usuario de sistema. | M |
+| FR-EMP-01 | Empleados por workspace, con o sin usuario de sistema. El puesto de cada persona es su rol: el de su cuenta si la tiene o uno del catálogo de roles si no. Personal y accesos se gestionan en una sola pantalla, con una fila por persona. | M |
 | FR-EMP-02 | Por visita: quién recibió, quién trabajó (uno o varios), quién entregó, con horarios. | M |
 | FR-EMP-03 | Asignación y reasignación con historial (nunca se pisa la asignación anterior). | M |
 | FR-EMP-04 | Un Operator ve los trabajos que tiene asignados. | M |

@@ -295,10 +295,11 @@ begin
   on conflict (id) do nothing;
 
   -- Empleados vinculados a operadores
-  insert into boxik.employees (id, workspace_id, member_id, full_name, phone_e164, position, hired_at) values
-    (v_emp_a1, v_ws_a, v_mem_oper_a, 'Tomás Operador A', '+5491140000004', 'Lavador senior', '2025-03-01'),
-    (v_emp_a2, v_ws_a, null,         'Mateo Detailing',  '+5491140000099', 'Especialista estética', '2025-06-15'),
-    (v_emp_b1, v_ws_b, v_mem_oper_b, 'Bruno Operador B', '+5491140000008', 'Operador Norte', '2025-04-10')
+  -- El puesto es el rol: los vinculados toman el de su cuenta y Mateo, sin cuenta, el de Operador
+  insert into boxik.employees (id, workspace_id, member_id, full_name, phone_e164, role_id, hired_at) values
+    (v_emp_a1, v_ws_a, v_mem_oper_a, 'Tomás Operador A', '+5491140000004', '10000000-0000-4000-8000-000000000004', '2025-03-01'),
+    (v_emp_a2, v_ws_a, null,         'Mateo Detailing',  '+5491140000099', '10000000-0000-4000-8000-000000000004', '2025-06-15'),
+    (v_emp_b1, v_ws_b, v_mem_oper_b, 'Bruno Operador B', '+5491140000008', '10000000-0000-4000-8000-000000000004', '2025-04-10')
   on conflict (id) do nothing;
 
   -- Turnos en distintos estados (Org A + Org B)

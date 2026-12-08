@@ -42,7 +42,7 @@
 | `roles` | Roles de sistema y personalizados | `id`, `workspace_id` (null = rol de sistema), `key`, `name`, `description`, `is_system` | `unique (workspace_id, key)`; roles de sistema inmutables |
 | `role_permissions` | Permisos de cada rol | `role_id`, `permission_code` | PK compuesta |
 | `workspace_members` | Membresía usuario ↔ workspace | `id`, `workspace_id`, `user_id`, `role_id`, `status` (`active`/`suspended`/`revoked`), `invited_by`, `joined_at`, `revoked_at`, `revoked_by` | `unique (workspace_id, user_id)`; índice `(user_id, workspace_id) where status = 'active'`; el rol debe ser de sistema o del mismo workspace |
-| `workspace_invitations` | Invitaciones | `id`, `workspace_id`, `email` (citext), `role_id`, `token_hash` (bytea, unique), `status`, `expires_at`, `invited_by`, `accepted_by`, `accepted_at` | Índice único parcial: una invitación pendiente por `(workspace_id, email)` |
+| `workspace_invitations` | Invitaciones | `id`, `workspace_id`, `email` (citext), `role_id`, `employee_id` (nullable, FK compuesta a `employees`), `token_hash` (bytea, unique), `status`, `expires_at`, `invited_by`, `accepted_by`, `accepted_at` | Índices únicos parciales: una invitación pendiente por `(workspace_id, email)` y por `(workspace_id, employee_id)`. Al aceptarse, un trigger vincula la ficha con la nueva membresía y audita `employee.member_linked` |
 | `audit_logs` | Auditoría append-only | `id` (bigint identity), `workspace_id` (null = evento de plataforma), `actor_user_id`, `actor_is_platform_admin`, `action`, `entity_type`, `entity_id`, `before`, `after` (jsonb), `metadata`, `created_at` | Índices `(workspace_id, created_at desc)`, `(entity_type, entity_id)`; sin UPDATE/DELETE para nadie; particionado mensual cuando el volumen lo justifique |
 
 ### 2.2 Configuración del workspace (Fases 2–3)
@@ -136,7 +136,7 @@ stateDiagram-v2
 
 | Tabla | Propósito | Notas |
 |---|---|---|
-| `employees` | Personas del equipo | `member_id` (nullable: un lavador puede no tener usuario), `full_name`, `phone_e164`, `position`, `is_active`, `hired_at`; único parcial por `member_id` |
+| `employees` | Personas del equipo | `member_id` (nullable: un lavador puede no tener usuario), `full_name`, `phone_e164`, `role_id` (puesto = rol; por defecto Operador), `is_active`, `hired_at`; único parcial por `member_id`. Con cuenta vinculada, un trigger impone el rol de la membresía y `change_member_role` lo arrastra; sin cuenta, el rol debe ser de sistema o del mismo workspace y solo un Propietario asigna Propietario. `position` es heredada: no se escribe desde la aplicación |
 | `appointment_assignments` | Quién recibió, trabajó y entregó | `appointment_id`, `appointment_service_id` (nullable), `employee_id`, `assignment_role` (`receiver`/`worker`/`deliverer`), `assigned_at`, `unassigned_at`, `assigned_by`. Reasignar = cerrar la vigente (`unassigned_at`) e insertar otra. Único parcial: un receptor y un entregador vigentes por visita |
 
 **Productividad:** se mide en **puntos de complejidad** completados (`complexity_points_snapshot` de los servicios entregados), repartidos en partes iguales entre los trabajadores asignados a ese servicio, y se acompaña con minutos estimados y cantidad de vehículos como métricas secundarias. Así un pulido con sellado no vale lo mismo que un lavado exterior.

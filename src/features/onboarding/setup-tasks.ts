@@ -113,8 +113,8 @@ export const SETUP_TASKS: SetupTask[] = [
     tier: "optional",
     title: "Registrá a tu personal",
     description: "Si trabajás con más gente, para asignar y medir el trabajo.",
-    route: "personal",
-    actionLabel: "Ir a Personal",
+    route: "equipo",
+    actionLabel: "Ir a Equipo",
     permission: "employees.manage",
   },
   {

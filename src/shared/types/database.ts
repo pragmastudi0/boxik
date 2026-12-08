@@ -898,6 +898,7 @@ export type Database = {
           member_id: string | null;
           phone_e164: string | null;
           position: string | null;
+          role_id: string;
           updated_at: string;
           workspace_id: string;
         };
@@ -910,6 +911,7 @@ export type Database = {
           member_id?: string | null;
           phone_e164?: string | null;
           position?: string | null;
+          role_id?: string;
           updated_at?: string;
           workspace_id: string;
         };
@@ -922,10 +924,18 @@ export type Database = {
           member_id?: string | null;
           phone_e164?: string | null;
           position?: string | null;
+          role_id?: string;
           updated_at?: string;
           workspace_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "employees_role_id_fkey";
+            columns: ["role_id"];
+            isOneToOne: false;
+            referencedRelation: "roles";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "employees_workspace_id_fkey";
             columns: ["workspace_id"];
@@ -2131,6 +2141,7 @@ export type Database = {
           accepted_by: string | null;
           created_at: string;
           email: string;
+          employee_id: string | null;
           expires_at: string;
           id: string;
           invited_by: string;
@@ -2147,6 +2158,7 @@ export type Database = {
           accepted_by?: string | null;
           created_at?: string;
           email: string;
+          employee_id?: string | null;
           expires_at: string;
           id?: string;
           invited_by: string;
@@ -2163,6 +2175,7 @@ export type Database = {
           accepted_by?: string | null;
           created_at?: string;
           email?: string;
+          employee_id?: string | null;
           expires_at?: string;
           id?: string;
           invited_by?: string;
@@ -2175,6 +2188,13 @@ export type Database = {
           workspace_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "workspace_invitations_employee_fkey";
+            columns: ["workspace_id", "employee_id"];
+            isOneToOne: false;
+            referencedRelation: "employees";
+            referencedColumns: ["workspace_id", "id"];
+          },
           {
             foreignKeyName: "workspace_invitations_role_id_fkey";
             columns: ["role_id"];
@@ -2602,6 +2622,7 @@ export type Database = {
       create_invitation: {
         Args: {
           p_email: string;
+          p_employee_id?: string;
           p_expires_in_days?: number;
           p_role_id: string;
           p_workspace_id: string;
@@ -2806,6 +2827,7 @@ export type Database = {
           member_id: string | null;
           phone_e164: string | null;
           position: string | null;
+          role_id: string;
           updated_at: string;
           workspace_id: string;
         };
@@ -3100,6 +3122,7 @@ export type Database = {
           accepted_by: string | null;
           created_at: string;
           email: string;
+          employee_id: string | null;
           expires_at: string;
           id: string;
           invited_by: string;

@@ -121,7 +121,7 @@ export function WorkspaceOverviewPage() {
               to={`${basePath}/equipo`}
               className="px-3 py-2 rounded-[8px] border border-[var(--borde)] text-[13px] font-medium hover:bg-[var(--superficie-2)]"
             >
-              Equipo e invitaciones
+              Equipo
             </Link>
           )}
           {canManageSettings && (

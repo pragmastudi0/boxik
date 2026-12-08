@@ -40,7 +40,7 @@ test.describe("Fase 2 — Auth, Multi-workspace, RBAC y SUPERADMIN", () => {
       page.getByRole("heading", { name: "Lavadero Del Parque" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Equipo y roles", exact: true }),
+      page.getByRole("link", { name: "Equipo", exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Configuración", exact: true }),
@@ -61,7 +61,7 @@ test.describe("Fase 2 — Auth, Multi-workspace, RBAC y SUPERADMIN", () => {
       page.getByRole("heading", { name: "Mis trabajos asignados" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Equipo y roles" }),
+      page.getByRole("link", { name: "Equipo", exact: true }),
     ).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Configuración" })).toHaveCount(
       0,

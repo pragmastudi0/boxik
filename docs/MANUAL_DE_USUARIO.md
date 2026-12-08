@@ -3,7 +3,7 @@
 Guía para usar Boxik en el día a día. Describe solo lo que el sistema hace hoy. Los menús que ves dependen de tu rol: si algo de este manual no te aparece, tu usuario no tiene ese permiso.
 
 - [Ingresar](#ingresar) · [Qué hace cada perfil](#qué-hace-cada-perfil) · [Ayuda y recorridos](#ayuda-y-recorridos)
-- Puesta en marcha: [configuración](#1-configuración-inicial) · [usuarios](#2-alta-de-usuarios) · [servicios](#3-servicios) · [boxes y horarios](#4-boxes-y-horarios)
+- Puesta en marcha: [configuración](#1-configuración-inicial) · [equipo](#2-equipo-personal-y-accesos) · [servicios](#3-servicios) · [boxes y horarios](#4-boxes-y-horarios)
 - Todos los días: [clientes y vehículos](#5-clientes-y-vehículos) · [turnos](#6-turnos) · [recepción](#7-recepción) · [asignación](#8-asignación-del-trabajo) · [finalización y entrega](#9-finalización-y-entrega)
 - Plata: [abrir caja](#10-apertura-de-caja) · [cobros](#11-cobros-y-devoluciones) · [egresos](#12-egresos-y-movimientos-internos) · [cerrar caja](#13-cierre-de-caja)
 - Clientes que vuelven: [seguimiento](#14-seguimiento-de-clientes) · [WhatsApp](#15-whatsapp) · [indicadores](#16-indicadores)
@@ -63,21 +63,24 @@ La consola de PRAGMA tiene su propia guía, que se ofrece la primera vez que se 
 4. Definí el **bloque de agenda** en minutos y los plazos del CRM: reciente, recuperar e inactivo (de fábrica, 30, 60 y 90 días).
 5. Tocá **Guardar configuración**.
 
-Orden recomendado para arrancar: configuración → boxes y horarios → servicios → usuarios → personal → medios de pago.
+Orden recomendado para arrancar: configuración → boxes y horarios → servicios → equipo → medios de pago.
 
-## 2. Alta de usuarios
+## 2. Equipo: personal y accesos
 
-*Dueño o Administrador → **Equipo y roles**.*
+*Dueño o Administrador → **Equipo**. Recepción y Finanzas lo consultan sin modificarlo.*
 
-1. Invitá a la persona con su correo y el rol que va a tener.
-2. Hasta que acepte, la invitación figura pendiente. Si te equivocaste, revocala.
-3. Desde la lista podés **cambiar el rol**, **revocar el acceso** (se corta en el momento) o **reactivarlo**.
+En una sola lista ves a cada persona con su **puesto**, que es su rol (Operador, Recepción, Administrador o un rol personalizado), y si tiene acceso al sistema.
+
+1. **Nueva persona:** cargá su nombre, teléfono y puesto. No necesita cuenta para que le asignes trabajos.
+2. **Dar acceso:** desde su fila, ingresá su correo. El rol propuesto es su puesto. Hasta que acepte, la fila muestra la invitación pendiente; si te equivocaste, revocala. Al aceptar, la cuenta queda vinculada sola.
+3. **Invitar:** para alguien que todavía no cargaste. Marcá **Sumarla también al personal** si le vas a asignar trabajos.
+4. Desde la fila podés **cambiar el rol** (cambia también el puesto), **revocar el acceso** (se corta en el momento) o **reactivarlo**. Una cuenta que no figura en el personal se suma con **Sumar al personal**.
 
 Nadie puede dar permisos que no tiene, y siempre queda al menos un Dueño. Si el plan tiene un máximo de integrantes, el sistema no te deja pasarlo.
 
-**Roles personalizados (solo Dueño):** con **Nuevo rol personalizado** armás, por ejemplo, un "Encargado de turno". Los permisos se cambian con **Editar permisos**. Los roles de fábrica no se modifican.
+**Roles personalizados (solo Dueño):** en **Roles y permisos**, con **Nuevo rol personalizado** armás, por ejemplo, un "Encargado de turno", que queda disponible como puesto. Los permisos se cambian con **Editar permisos**. Los roles de fábrica no se modifican.
 
-**Usuario no es lo mismo que empleado.** En **Personal** cargás a quienes trabajan, tengan o no acceso al sistema. Para que un operador vea sus trabajos, **vinculá el empleado con su cuenta**.
+El puesto de una persona con cuenta siempre es el rol de esa cuenta: para cambiarlo usá **Cambiar rol**. La ruta anterior **Personal** lleva a **Equipo**.
 
 ## 3. Servicios
 
@@ -147,7 +150,7 @@ Estados: **Reservado → Recibido → En proceso → Listo → Entregado**, más
 
 Elegí la tarea (**Recibió**, **Trabajó** o **Entregó**), el empleado y tocá **Asignar**. Pueden trabajar varios en el mismo vehículo. Si cambia alguien, quitalo y asigná al otro: lo anterior queda en el historial.
 
-El operador lo ve en **Mis trabajos** si su empleado está vinculado a su cuenta.
+El operador lo ve en **Mis trabajos** si en **Equipo** figura con acceso, es decir, con su ficha vinculada a su cuenta.
 
 ## 9. Finalización y entrega
 

@@ -85,14 +85,9 @@ const CrmPage = lazy(() =>
     default: m.CrmPage,
   })),
 );
-const EmployeesPage = lazy(() =>
-  import("@/features/employees/EmployeesPage").then((m) => ({
-    default: m.EmployeesPage,
-  })),
-);
-const MembersPage = lazy(() =>
-  import("@/features/members/MembersPage").then((m) => ({
-    default: m.MembersPage,
+const TeamPage = lazy(() =>
+  import("@/features/team/TeamPage").then((m) => ({
+    default: m.TeamPage,
   })),
 );
 const WorkspaceSettingsPage = lazy(() =>
@@ -296,23 +291,15 @@ function WorkspaceRouteShell() {
       icon: "fidelizacion",
     });
   }
-  if (hasPermission("employees.read")) {
+  if (hasPermission("employees.read") || hasPermission("members.read")) {
     managementItems.push({
-      to: `${basePath}/personal`,
-      label: "Personal",
-      shortLabel: "Personal",
-      icon: "equipo",
-    });
-  }
-
-  if (hasPermission("members.read")) {
-    adminItems.push({
       to: `${basePath}/equipo`,
-      label: "Equipo y roles",
+      label: "Equipo",
       shortLabel: "Equipo",
       icon: "equipo",
     });
   }
+
   if (hasPermission("workspace.settings.manage")) {
     adminItems.push({
       to: `${basePath}/configuracion`,
@@ -776,17 +763,13 @@ export function AppRouter() {
             />
             <Route
               path="personal"
-              element={
-                <RouteSuspense>
-                  <EmployeesPage />
-                </RouteSuspense>
-              }
+              element={<Navigate to="../equipo" replace />}
             />
             <Route
               path="equipo"
               element={
                 <RouteSuspense>
-                  <MembersPage />
+                  <TeamPage />
                 </RouteSuspense>
               }
             />
