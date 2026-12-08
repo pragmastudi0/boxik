@@ -14,7 +14,7 @@ Fecha: 2026-12-04. Es el único informe de estado vigente. Los de `phases/` son 
 - **Pendiente de publicar:** corrección de los enlaces de invitación y plantillas de correo (rama `feat/correos-marca`). Hasta entonces, una persona nueva no puede activar su cuenta desde el correo.
 - La base local de trabajo puede no tener la migración `20261203000013`: verificalo antes de usarla.
 - **Onboarding y alta rápida en el turno (rama `feat/onboarding`, PR #5):** migraciones `20261203000014` y `20261203000015` aplicadas y probadas solo en un stack descartable. **No están aplicadas** en la base local de trabajo ni en producción.
-- **Equipo unificado, puesto = rol (2026-12-08):** migración `20261203000016` y cambio en `boxik-invite-user`. Aplicados solo en un stack descartable.
+- **Equipo unificado, puesto = rol (2026-12-08, PR #6):** en producción la migración `20261203000016`, `boxik-invite-user` (versión 2) y el frontend. La base local de trabajo sigue sin las migraciones 13 a 16.
 
 ## 2. Inventario de módulos
 
@@ -184,7 +184,7 @@ Pendientes de PRAGMA:
 | 5 | Onboarding fuera de REQUIREMENTS | Se implementó por pedido directo de PRAGMA. Falta sumarlo como requisito |
 | 6 | Publicar el onboarding y el alta rápida | Aplicar `20261203000014` y `20261203000015`, en ese orden, en la base local y en el proyecto compartido. Sin la 14, la app funciona pero no muestra bienvenida, puesta en marcha ni estado de las guías. **Sin la 15 no se pueden crear turnos desde la agenda**: el formulario usa `search_intake` y `create_appointment_with_intake`. Publicar el frontend solo después de la migración |
 | 7 | Alta rápida fuera de REQUIREMENTS | Se implementó por pedido directo de PRAGMA. Falta sumarla como requisito de FR-AGD |
-| 9 | Publicar Equipo unificado | Aplicar `20261203000016` después de la 15, redesplegar `boxik-invite-user` y recién entonces el frontend. La función desplegada hoy sigue funcionando con la migración nueva (el parámetro `p_employee_id` es opcional), pero sin redesplegarla **Dar acceso** no vincula la ficha al aceptar |
+| 9 | Equipo unificado en producción | Publicado el 2026-12-08: la migración `20261203000016` ya estaba aplicada, `boxik-invite-user` se redesplegó (versión 2, `verify_jwt = false`) y el frontend de `main` ya incluye la pantalla Equipo. Falta probar Dar acceso de punta a punta con una invitación real |
 | 10 | Puesto de texto libre | `employees.position` queda sin uso y sin escritura. Los textos anteriores (por ejemplo, "Lavador senior") no se migran a roles: cada ficha sin cuenta pasó a Operador. Si se quiere conservar la especialidad, hace falta un campo nuevo o roles personalizados |
 | 8 | Transferencia de titularidad desde el turno | Se registra al confirmarla, aunque después no se reserve el turno: es un cambio explícito, con motivo y auditado, por la RPC existente. Confirmar si debe ir dentro de la misma operación del turno |
 
