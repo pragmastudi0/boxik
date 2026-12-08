@@ -16,7 +16,6 @@ export function WorkspaceOverviewPage() {
     useWorkspace();
   const canReadMembers = usePermission("members.read");
   const canManageSettings = usePermission("workspace.settings.manage");
-  const canReadAudit = usePermission("audit.read");
 
   if (!activeWorkspace || permissionsLoading) {
     return <LoadingSkeleton rows={5} />;
@@ -130,14 +129,6 @@ export function WorkspaceOverviewPage() {
               className="px-3 py-2 rounded-[8px] border border-[var(--borde)] text-[13px] font-medium hover:bg-[var(--superficie-2)]"
             >
               Configuración del espacio
-            </Link>
-          )}
-          {canReadAudit && (
-            <Link
-              to={`${basePath}/auditoria`}
-              className="px-3 py-2 rounded-[8px] border border-[var(--borde)] text-[13px] font-medium hover:bg-[var(--superficie-2)]"
-            >
-              Registro de auditoría
             </Link>
           )}
           <Link

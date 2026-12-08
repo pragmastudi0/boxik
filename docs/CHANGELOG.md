@@ -4,6 +4,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Sin pantallas de Auditoría ni de PWA y red (2026-12-08)
+
+#### Quitado
+- **Auditoría** (`/w/:slug/auditoria`) y su enlace en el resumen del espacio. La auditoría se sigue registrando en `audit_logs` y el permiso `audit.read` sigue vigente en la base.
+- **PWA y red**: la pantalla de diagnóstico, tanto en el espacio (`/w/:slug/pwa`) como en las rutas públicas (`/pwa`). La PWA, el aviso de nueva versión y el indicador sin conexión siguen igual.
+- El grupo del rol en el menú se oculta cuando queda vacío.
+
 ### Equipo unificado: el puesto es el rol (2026-12-08)
 
 #### Cambiado

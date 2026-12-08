@@ -100,11 +100,6 @@ const HelpCenterPage = lazy(() =>
     default: m.HelpCenterPage,
   })),
 );
-const AuditLogsPage = lazy(() =>
-  import("@/features/settings/AuditLogsPage").then((m) => ({
-    default: m.AuditLogsPage,
-  })),
-);
 
 function RouteSuspense({ children }: { children: React.ReactNode }) {
   return (
@@ -308,20 +303,6 @@ function WorkspaceRouteShell() {
       icon: "ajustes",
     });
   }
-  if (hasPermission("audit.read")) {
-    adminItems.push({
-      to: `${basePath}/auditoria`,
-      label: "Auditoría",
-      shortLabel: "Auditoría",
-      icon: "reportes",
-    });
-  }
-  adminItems.push({
-    to: `${basePath}/pwa`,
-    label: "PWA y red",
-    shortLabel: "PWA",
-    icon: "box",
-  });
 
   const navGroups: ShellNavGroup[] = [];
   if (operationItems.length > 0) {
@@ -330,10 +311,12 @@ function WorkspaceRouteShell() {
   if (managementItems.length > 0) {
     navGroups.push({ title: "GESTIÓN", items: managementItems });
   }
-  navGroups.push({
-    title: matched.role_name.toUpperCase(),
-    items: adminItems,
-  });
+  if (adminItems.length > 0) {
+    navGroups.push({
+      title: matched.role_name.toUpperCase(),
+      items: adminItems,
+    });
+  }
 
   return (
     <WorkspaceOnboarding
@@ -404,7 +387,6 @@ const DIAGNOSTIC_NAV: ShellNavGroup[] = [
         shortLabel: "Visual",
         icon: "box",
       },
-      { to: "/pwa", label: "PWA y red", shortLabel: "PWA", icon: "ajustes" },
       {
         to: "/login",
         label: "Iniciar sesión",
@@ -594,63 +576,6 @@ function DesignSystemPage() {
   );
 }
 
-function PwaStatusPage() {
-  const isOnline = useOnlineStatus();
-  const [swState, setSwState] = useState<string>("Verificando...");
-
-  const checkServiceWorker = async () => {
-    if (!("serviceWorker" in navigator)) {
-      setSwState("Navegador sin soporte de Service Worker");
-      return;
-    }
-    const reg = await navigator.serviceWorker.getRegistration();
-    if (!reg) {
-      setSwState(
-        "Sin registro activo (en dev Vite SW solo se activa en preview)",
-      );
-      return;
-    }
-    setSwState(
-      `Activo en scope ${reg.scope} (${reg.active ? "active" : "instalando"})`,
-    );
-  };
-
-  return (
-    <div className="space-y-5 max-w-[680px]">
-      <div>
-        <h1 className="font-display text-[24px] leading-[32px]">
-          PWA y conectividad
-        </h1>
-        <p className="text-[13px] text-[var(--texto-3)] mt-1">
-          Manifest, Service Worker Workbox (NetworkOnly para APIs) y aislamiento
-          de platform.html.
-        </p>
-      </div>
-      <Card className="p-5 space-y-3">
-        <div className="flex items-center justify-between">
-          <span className="text-[14px] font-medium">Estado de red</span>
-          <Badge variant={isOnline ? "success" : "warning"}>
-            {isOnline ? "En línea" : "Sin conexión"}
-          </Badge>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--borde)]">
-          <span className="text-[13px] text-[var(--texto-2)]">{swState}</span>
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            onClick={() => {
-              void checkServiceWorker();
-            }}
-          >
-            Consultar Service Worker
-          </Button>
-        </div>
-      </Card>
-    </div>
-  );
-}
-
 export function AppRouter() {
   return (
     <BrowserRouter>
@@ -675,14 +600,6 @@ export function AppRouter() {
           element={
             <DiagnosticLayout>
               <DesignSystemPage />
-            </DiagnosticLayout>
-          }
-        />
-        <Route
-          path="/pwa"
-          element={
-            <DiagnosticLayout>
-              <PwaStatusPage />
             </DiagnosticLayout>
           }
         />
@@ -782,14 +699,6 @@ export function AppRouter() {
               }
             />
             <Route
-              path="auditoria"
-              element={
-                <RouteSuspense>
-                  <AuditLogsPage />
-                </RouteSuspense>
-              }
-            />
-            <Route
               path="ayuda"
               element={
                 <RouteSuspense>
@@ -797,7 +706,6 @@ export function AppRouter() {
                 </RouteSuspense>
               }
             />
-            <Route path="pwa" element={<PwaStatusPage />} />
           </Route>
         </Route>
 

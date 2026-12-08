@@ -29,9 +29,9 @@ Fecha: 2026-12-04. Es el único informe de estado vigente. Los de `phases/` son 
 | CRM y WhatsApp manual | `/crm` | COMPLETO |
 | Equipo (personal, accesos y roles) | `/equipo` (`/personal` redirige) | COMPLETO |
 | Configuración | `/configuracion` | COMPLETO |
-| Auditoría | `/auditoria` | COMPLETO; limpieza por retención implementada y desactivada (D-16) |
+| Auditoría | Sin pantalla (2026-12-08, por pedido de PRAGMA) | Se registra en `audit_logs`; limpieza por retención implementada y desactivada (D-16) |
 | Consola SUPERADMIN | `/platform.html` | COMPLETO |
-| PWA | — | Implementada; falta verificar en dispositivos físicos |
+| PWA | — | Implementada; falta verificar en dispositivos físicos. Sin pantalla de diagnóstico «PWA y red» desde el 2026-12-08 |
 | Onboarding y ayuda | `/w/:slug/ayuda`, bienvenida, recorridos y puesta en marcha en el Panel | COMPLETO en local; sin publicar |
 
 ## 3. Matriz de cumplimiento

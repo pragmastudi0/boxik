@@ -246,9 +246,9 @@ Muestra la operación, los vehículos por estado, la productividad por operario 
 
 En **Caja → Resultados**, **Registros a revisar** lista turnos cobrados de más y anulaciones posteriores a un cierre.
 
-La **productividad** se mide en puntos de complejidad, repartidos entre quienes trabajaron. El detalle está en **Personal**.
+La **productividad** se mide en puntos de complejidad, repartidos entre quienes trabajaron. El detalle está en **Equipo**.
 
-En **Auditoría** (Dueño y Administrador) queda quién hizo cada operación sensible.
+Cada operación sensible queda registrada en la auditoría de la base, con quién la hizo. No tiene pantalla en la app.
 
 ## Consola de PRAGMA (SUPERADMIN)
 
